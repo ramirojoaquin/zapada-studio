@@ -45,7 +45,7 @@ from zapada.app.mixer.multitrack_canvas import (
     MultitrackCanvas,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, make_toggle_letter
+from zapada.app.mixer.tracks_panel import MUTE_SOLO_SIZE, TrackVolume, locked_solo_tooltip, make_toggle_letter
 from zapada.app.player.transport import shortcut_tip
 from zapada.app.ui import theme
 from zapada.app.ui.compact_bar import CompactBar
@@ -92,12 +92,14 @@ class LaneHeader(QFrame):
     texts_changed = Signal()
     read_as_requested = Signal(str, QPoint)  # "View as" of a part: its track and the global point under the button
     family_toggled = Signal(str, bool)  # the caret of a family lane: its track and whether it opens
+    curation_requested = Signal(str, str)  # Split or Join of a family or section lane: its track and the action
 
     def __init__(self, lane: LaneContent, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.lane = lane
         self.track = lane.track
         self.is_strip = False
+        self._lock_reason = ""
         self.setObjectName("LaneHeader")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -121,6 +123,10 @@ class LaneHeader(QFrame):
         self.open_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.open_button.setFixedHeight(OPEN_BUTTON_HEIGHT)
         bind_text(self.open_button, lambda: translate("Multitrack", "Open"))
+        self.options_button = IconButton("ph.dots-three-vertical",
+                                         lambda: translate("Multitrack", "Split or join this track"))
+        self.options_button.setObjectName("LaneOptions")
+        self.options_menu: QMenu | None = None
         self.read_as_button = QToolButton()
         self.read_as_button.setObjectName("LaneReadAs")
         self.read_as_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -129,10 +135,13 @@ class LaneHeader(QFrame):
         self.read_as_button.setIconSize(QSize(14, 14))
         self.read_as_button.setFixedSize(OPEN_BUTTON_HEIGHT, OPEN_BUTTON_HEIGHT)
         self.mute_button = make_toggle_letter(lambda: translate("TracksPanel", "M", "mute"), "MuteButton",
-                                              lambda: translate("TracksPanel", "Mute this track"))
-        self.solo_button = make_toggle_letter(lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
-                                              lambda: translate("TracksPanel", "Solo: hear only the soloed tracks"))
+                                              lambda: self._lock_reason or translate("TracksPanel", "Mute this track"))
+        self.solo_button = make_toggle_letter(
+            lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
+            lambda: locked_solo_tooltip() if self._lock_reason else translate(
+                "TracksPanel", "Solo: hear only the soloed tracks"))
         self.volume = TrackVolume(lane.color)
+        self.volume.lock_text = lambda: self._lock_reason
         self.pan = PanControl()
         self.pan.setFixedWidth(PAN_WIDTH)
         self.meter = ChannelMeter(bar_width=3)
@@ -146,6 +155,7 @@ class LaneHeader(QFrame):
         first_line.addWidget(self.instrument_label, 1)
         first_line.addWidget(self.read_as_button)
         first_line.addWidget(self.open_button)
+        first_line.addWidget(self.options_button)
         second_line = QHBoxLayout()
         second_line.setContentsMargins(0, 0, 0, 0)
         second_line.setSpacing(theme.SPACE_1)
@@ -184,6 +194,7 @@ class LaneHeader(QFrame):
         self.pan.value_changed.connect(lambda value: self.pan_changed.emit(self.track, value))
         self.mine_switch.toggled.connect(lambda checked: self.mine_toggled.emit(self.track, checked))
         self.open_button.clicked.connect(lambda: self.open_requested.emit(self.track))
+        self.options_button.clicked.connect(self._show_options)
         self.read_as_button.clicked.connect(
             lambda: self.read_as_requested.emit(self.track, self.read_as_button.mapToGlobal(
                 QPoint(0, self.read_as_button.height()))))
@@ -197,6 +208,36 @@ class LaneHeader(QFrame):
         enable_reset_on_right_click(self.mine_switch, lambda: self.mine_switch.setChecked(False),
                                     lambda: translate("TracksPanel", "off"))
 
+    def _show_options(self) -> None:
+        """The menu of Split or Join: the Tracks panel's commands for this track."""
+        menu = QMenu(self)
+        menu.setObjectName("LaneOptionsMenu")
+        for command in self.lane.curation_commands():
+            menu.addAction(command.menu_text, lambda command=command: self.curation_requested.emit(
+                command.key, command.action))
+        if self.options_menu is not None:
+            self.options_menu.deleteLater()
+        self.options_menu = menu
+        menu.popup(self.options_button.mapToGlobal(QPoint(0, self.options_button.height())))
+
+    def _refresh_options_button(self) -> None:
+        self.options_button.setVisible(not self.is_strip and bool(self.lane.curation_commands()))
+
+    def set_locked(self, reason: str) -> None:
+        """A percussion instrument whose sound is inside its group's recording cannot be muted, leveled or panned alone:
+        `reason` says why in their tooltips. Its S stays on, it plays the instrument as MIDI. Empty `reason` leaves the
+        controls as the caller enabled them."""
+        self._lock_reason = reason
+        if reason:
+            for widget in (self.mute_button, self.volume, self.pan):
+                widget.setEnabled(False)
+        self.pan.set_lock_reason(reason)
+        set_tooltip_keeping_reset_hint(self.mute_button, reason or translate("TracksPanel", "Mute this track"))
+        set_tooltip_keeping_reset_hint(
+            self.solo_button, locked_solo_tooltip() if reason else translate(
+                "TracksPanel", "Solo: hear only the soloed tracks"))
+        self.volume.refresh_tooltip()
+
     def set_lane(self, lane: LaneContent) -> None:
         """The new content of the same lane (name, notes, state, color): the header and its controls are kept."""
         self.lane = lane
@@ -204,6 +245,7 @@ class LaneHeader(QFrame):
         self.volume.meter.color = lane.color
         size = STRIP_ICON_SIZE if self.is_strip else LANE_ICON_SIZE
         self.icon_label.setPixmap(lane.icon.pixmap(QSize(size, size)))
+        self._refresh_options_button()
         self.refresh_texts()
 
     def refresh_texts(self) -> None:
@@ -228,7 +270,7 @@ class LaneHeader(QFrame):
         self.ensurePolished()
         texts = self.name_label.sizeHint().width() + self.instrument_label.sizeHint().width()
         first_line = (texts + self.open_button.sizeHint().width() + self.read_as_button.width()
-                      + 3 * theme.SPACE_1)
+                      + self.options_button.sizeHint().width() + 4 * theme.SPACE_1)
         second = (self.mute_button.width() + self.solo_button.width() + self.volume.minimumSizeHint().width()
                   + PAN_WIDTH + self.mine_switch.sizeHint().width() + self.mine_label.sizeHint().width()
                   + 5 * theme.SPACE_1)
@@ -249,6 +291,7 @@ class LaneHeader(QFrame):
         self.instrument_label.setVisible(not is_strip and not is_compact)
         self.open_button.setVisible(not is_strip and not self.lane.is_family)
         self.read_as_button.setVisible(not is_strip and not self.lane.is_family)
+        self._refresh_options_button()
         if self.caret is not None:
             self.caret.setVisible(not is_strip)
         for widget in (self.mine_switch, self.mine_label):
@@ -369,6 +412,7 @@ class MultitrackView(QWidget):
     chord_options_requested = Signal(str, str, bool)  # source, style and whether it simplifies
     chord_sheet_requested = Signal()
     read_as_requested = Signal(str, QPoint)
+    curation_requested = Signal(str, str)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -663,6 +707,7 @@ class MultitrackView(QWidget):
         header.open_requested.connect(self.open_requested)
         header.read_as_requested.connect(self.read_as_requested)
         header.family_toggled.connect(self.set_family_open)
+        header.curation_requested.connect(self.curation_requested)
         header.clicked.connect(self._on_header_clicked)
         header.texts_changed.connect(self._fit_header_width)
         header.show()

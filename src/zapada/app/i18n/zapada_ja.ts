@@ -7447,67 +7447,67 @@
         <translation>このトラックのイコライザー</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Low</source>
         <translation>低域</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Mid</source>
         <translation>中域</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>Mid Hz</source>
         <translation>中域 Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>High</source>
         <translation>高域</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="274"/>
+        <location filename="../mixer/mixer_dock.py" line="275"/>
         <source>High-pass</source>
         <translation>ハイパス</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="413"/>
+        <location filename="../mixer/mixer_dock.py" line="416"/>
         <source>Master</source>
         <translation>マスター</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="417"/>
+        <location filename="../mixer/mixer_dock.py" line="420"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="458"/>
+        <location filename="../mixer/mixer_dock.py" line="461"/>
         <source>Close the mixer</source>
         <translation>ミキサーを閉じる</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="475"/>
+        <location filename="../mixer/mixer_dock.py" line="478"/>
         <source>Metronome</source>
         <translation>メトロノーム</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="505"/>
+        <location filename="../mixer/mixer_dock.py" line="508"/>
         <source>restored</source>
         <translation>復元済み</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="509"/>
+        <location filename="../mixer/mixer_dock.py" line="512"/>
         <source>Mixer</source>
         <translation>ミキサー</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Restore the mixer</source>
         <translation>ミキサーを元の大きさに戻す</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Maximize the mixer</source>
         <translation>ミキサーを最大化</translation>
     </message>
@@ -7516,25 +7516,25 @@
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="175"/>
-        <location filename="../mixer/multitrack_view.py" line="123"/>
+        <location filename="../mixer/multitrack_view.py" line="125"/>
         <source>Open</source>
         <translation>開く</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="260"/>
-        <location filename="../mixer/multitrack_view.py" line="215"/>
+        <location filename="../mixer/multitrack_view.py" line="257"/>
         <source>I play</source>
         <translation>自分が弾く</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="261"/>
-        <location filename="../mixer/multitrack_view.py" line="216"/>
+        <location filename="../mixer/multitrack_view.py" line="258"/>
         <source>I play this part</source>
         <translation>このパートは自分が弾く</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="263"/>
-        <location filename="../mixer/multitrack_view.py" line="220"/>
+        <location filename="../mixer/multitrack_view.py" line="262"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>ビューアーで開く(レーンをダブルクリック)</translation>
     </message>
@@ -7554,42 +7554,42 @@
         <translation>ここに注釈を追加</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="152"/>
+        <location filename="../mixer/multitrack_lanes.py" line="159"/>
         <source>Queued for transcription</source>
         <translation>採譜待ち</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="154"/>
+        <location filename="../mixer/multitrack_lanes.py" line="161"/>
         <source>Transcribing... {percent}</source>
         <translation>採譜中... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="157"/>
+        <location filename="../mixer/multitrack_lanes.py" line="164"/>
         <source>Could not transcribe</source>
         <translation>採譜できませんでした</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="158"/>
+        <location filename="../mixer/multitrack_lanes.py" line="165"/>
         <source>No notes yet</source>
         <translation>音符はまだありません</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="165"/>
+        <location filename="../mixer/multitrack_lanes.py" line="172"/>
         <source>Retry</source>
         <translation>再試行</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="167"/>
+        <location filename="../mixer/multitrack_lanes.py" line="174"/>
         <source>Transcribe</source>
         <translation>採譜</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="174"/>
+        <location filename="../mixer/multitrack_lanes.py" line="181"/>
         <source>Muted: you play it</source>
         <translation>ミュート中: 自分が弾きます</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="175"/>
+        <location filename="../mixer/multitrack_lanes.py" line="182"/>
         <source>Guide, {percent} %</source>
         <translation>ガイド、{percent}%</translation>
     </message>
@@ -7614,194 +7614,199 @@
         <translation>セクションを検出中... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="362"/>
+        <location filename="../mixer/multitrack_section.py" line="363"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%nパート</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="170"/>
+        <location filename="../mixer/multitrack_view.py" line="127"/>
+        <source>Split or join this track</source>
+        <translation>このトラックを分割または結合</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="180"/>
         <source>Show or hide its parts</source>
         <translation>パートの表示と非表示を切り替えます</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="217"/>
+        <location filename="../mixer/multitrack_view.py" line="259"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>このパートは自分が弾く(音符はまだありません)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="222"/>
+        <location filename="../mixer/multitrack_view.py" line="264"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>このパートを任意の楽器として表示(フルート、バイオリンなど)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="387"/>
+        <location filename="../mixer/multitrack_view.py" line="431"/>
         <source>Bars</source>
         <translation>小節</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="388"/>
+        <location filename="../mixer/multitrack_view.py" line="432"/>
         <source>A-B loop: drag</source>
         <translation>A-Bループ: ドラッグ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="389"/>
-        <location filename="../mixer/multitrack_view.py" line="548"/>
+        <location filename="../mixer/multitrack_view.py" line="433"/>
+        <location filename="../mixer/multitrack_view.py" line="592"/>
         <source>Chords</source>
         <translation>コード</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="391"/>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Sections</source>
         <translation>セクション</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="392"/>
+        <location filename="../mixer/multitrack_view.py" line="436"/>
         <source>Click: loop</source>
         <translation>クリック: ループ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="451"/>
+        <location filename="../mixer/multitrack_view.py" line="495"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>レーンをダブルクリックするか「開く」を押すと、ビューアーで表示します</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="455"/>
+        <location filename="../mixer/multitrack_view.py" line="499"/>
         <source>Lane height</source>
         <translation>レーンの高さ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="461"/>
+        <location filename="../mixer/multitrack_view.py" line="505"/>
         <source>Height of the lanes</source>
         <translation>レーンの高さ</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="466"/>
+        <location filename="../mixer/multitrack_view.py" line="510"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>縮小(Ctrl+ホイール)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="471"/>
+        <location filename="../mixer/multitrack_view.py" line="515"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>拡大(Ctrl+ホイール)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="472"/>
+        <location filename="../mixer/multitrack_view.py" line="516"/>
         <source>Follow playhead</source>
         <translation>再生位置を追従</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="473"/>
+        <location filename="../mixer/multitrack_view.py" line="517"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>再生中、レーンが再生位置に追従します</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="476"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Mixer</source>
         <translation>ミキサー</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="501"/>
-        <location filename="../mixer/multitrack_view.py" line="503"/>
+        <location filename="../mixer/multitrack_view.py" line="545"/>
+        <location filename="../mixer/multitrack_view.py" line="547"/>
         <source>the whole work</source>
         <translation>作品全体</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="505"/>
+        <location filename="../mixer/multitrack_view.py" line="549"/>
         <source>closed</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="507"/>
+        <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>on</source>
         <translation>オン</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="549"/>
+        <location filename="../mixer/multitrack_view.py" line="593"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>コードのオプション: 取得元、名前か度数、簡略化</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="555"/>
+        <location filename="../mixer/multitrack_view.py" line="599"/>
         <source>Source</source>
         <translation>取得元</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="556"/>
+        <location filename="../mixer/multitrack_view.py" line="600"/>
         <source>Audio</source>
         <translation>音声</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="557"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="559"/>
+        <location filename="../mixer/multitrack_view.py" line="603"/>
         <source>Written as</source>
         <translation>表記</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="560"/>
+        <location filename="../mixer/multitrack_view.py" line="604"/>
         <source>Names</source>
         <translation>名前</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="561"/>
+        <location filename="../mixer/multitrack_view.py" line="605"/>
         <source>Degrees</source>
         <translation>度数</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="562"/>
+        <location filename="../mixer/multitrack_view.py" line="606"/>
         <source>Both</source>
         <translation>両方</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="567"/>
+        <location filename="../mixer/multitrack_view.py" line="611"/>
         <source>Simplify</source>
         <translation>簡略化</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="569"/>
+        <location filename="../mixer/multitrack_view.py" line="613"/>
         <source>Read again</source>
         <translation>再読み取り</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="572"/>
+        <location filename="../mixer/multitrack_view.py" line="616"/>
         <source>Chord sheet</source>
         <translation>コードシート</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="579"/>
+        <location filename="../mixer/multitrack_view.py" line="623"/>
         <source>audio, names, not simplified</source>
         <translation>音声、名前、簡略化なし</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>クリック: ループ · ダブルクリック: 名前を変更 · 端をドラッグして移動</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="616"/>
+        <location filename="../mixer/multitrack_view.py" line="660"/>
         <source>Find again</source>
         <translation>再検出</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="629"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>All parts</source>
         <translation>すべてのパート</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="630"/>
+        <location filename="../mixer/multitrack_view.py" line="674"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%nトラック</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="903"/>
+        <location filename="../mixer/multitrack_view.py" line="948"/>
         <source>{seconds} s</source>
         <translation>{seconds}秒</translation>
     </message>
@@ -8836,7 +8841,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="367"/>
-        <location filename="../player/mix_control.py" line="1046"/>
+        <location filename="../player/mix_control.py" line="1050"/>
         <source>Could not seek: {error}</source>
         <translation>シークできませんでした: {error}</translation>
     </message>
@@ -11408,7 +11413,7 @@ Existing works are not moved.</source>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="519"/>
+        <location filename="../ui/controls.py" line="530"/>
         <source>Back to 100%</source>
         <translation>100%に戻す</translation>
     </message>
@@ -11527,11 +11532,6 @@ Existing works are not moved.</source>
     <name>Stage</name>
     <message>
         <location filename="../work/stage.py" line="193"/>
-        <source>Show the video</source>
-        <translation>動画を表示</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>ビューアーを表示</translation>
     </message>
@@ -13196,12 +13196,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="386"/>
+        <location filename="../mixer/tracks_panel.py" line="392"/>
         <source>Show or hide its pieces</source>
         <translation>パーツの表示/非表示</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="391"/>
+        <location filename="../mixer/tracks_panel.py" line="397"/>
         <source>I play</source>
         <translation>自分が弾く</translation>
     </message>
@@ -13209,7 +13209,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="164"/>
+        <location filename="../mixer/tracks_panel.py" line="169"/>
         <source>Volume: {percent} %</source>
         <translation>音量: {percent}%</translation>
     </message>
@@ -13333,8 +13333,8 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="135"/>
-        <location filename="../mixer/multitrack_view.py" line="131"/>
-        <location filename="../mixer/tracks_panel.py" line="259"/>
+        <location filename="../mixer/multitrack_view.py" line="137"/>
+        <location filename="../mixer/tracks_panel.py" line="264"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
@@ -13344,241 +13344,243 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="219"/>
         <location filename="../mixer/mixer_dock.py" line="221"/>
         <location filename="../mixer/mixer_dock.py" line="223"/>
-        <location filename="../mixer/multitrack_view.py" line="194"/>
-        <location filename="../mixer/multitrack_view.py" line="196"/>
-        <location filename="../mixer/multitrack_view.py" line="198"/>
-        <location filename="../mixer/tracks_panel.py" line="358"/>
-        <location filename="../mixer/tracks_panel.py" line="360"/>
+        <location filename="../mixer/multitrack_view.py" line="205"/>
+        <location filename="../mixer/multitrack_view.py" line="207"/>
+        <location filename="../mixer/multitrack_view.py" line="209"/>
+        <location filename="../mixer/tracks_panel.py" line="364"/>
+        <location filename="../mixer/tracks_panel.py" line="366"/>
         <source>off</source>
         <translation>オフ</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="136"/>
         <location filename="../mixer/mixer_dock.py" line="269"/>
-        <location filename="../mixer/multitrack_view.py" line="132"/>
-        <location filename="../mixer/tracks_panel.py" line="260"/>
+        <location filename="../mixer/multitrack_view.py" line="138"/>
+        <location filename="../mixer/multitrack_view.py" line="235"/>
+        <location filename="../mixer/tracks_panel.py" line="265"/>
         <location filename="../mixer/tracks_panel.py" line="460"/>
         <source>Mute this track</source>
         <translation>このトラックをミュート</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="137"/>
-        <location filename="../mixer/multitrack_view.py" line="133"/>
-        <location filename="../mixer/tracks_panel.py" line="262"/>
+        <location filename="../mixer/multitrack_view.py" line="140"/>
+        <location filename="../mixer/tracks_panel.py" line="267"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="138"/>
-        <location filename="../mixer/mixer_dock.py" line="271"/>
-        <location filename="../mixer/multitrack_view.py" line="134"/>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
-        <location filename="../mixer/tracks_panel.py" line="461"/>
+        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/multitrack_view.py" line="141"/>
+        <location filename="../mixer/multitrack_view.py" line="237"/>
+        <location filename="../mixer/tracks_panel.py" line="268"/>
+        <location filename="../mixer/tracks_panel.py" line="462"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>ソロ: ソロにしたトラックだけを聴きます</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="225"/>
-        <location filename="../mixer/tracks_panel.py" line="362"/>
+        <location filename="../mixer/tracks_panel.py" line="368"/>
         <source>Original</source>
         <translation>オリジナル</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="289"/>
+        <location filename="../mixer/mixer_dock.py" line="290"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>このトラックの音: {sound}。クリックして変更します。</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="577"/>
+        <location filename="../mixer/mixer_dock.py" line="580"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>標準</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="181"/>
+        <location filename="../mixer/tracks_panel.py" line="186"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="182"/>
+        <location filename="../mixer/tracks_panel.py" line="187"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>このトラックを録音ではなくMIDIで再生</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="196"/>
+        <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Its own sound</source>
         <translation>カスタムの音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="274"/>
+        <location filename="../mixer/tracks_panel.py" line="280"/>
         <source>Change the sound of this track</source>
         <translation>このトラックの音を変更</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="379"/>
+        <location filename="../mixer/tracks_panel.py" line="385"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>MIDIの音を読み込み中: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="383"/>
+        <location filename="../mixer/tracks_panel.py" line="389"/>
         <source>Loading the MIDI sound...</source>
         <translation>MIDIの音を読み込み中...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="545"/>
-        <location filename="../mixer/tracks_panel.py" line="555"/>
+        <location filename="../mixer/tracks_panel.py" line="548"/>
+        <location filename="../mixer/tracks_panel.py" line="558"/>
         <source>All</source>
         <translation>すべて</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="546"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>すべて鳴らす: 一緒に弾くをオフにした元の録音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="549"/>
+        <location filename="../mixer/tracks_panel.py" line="552"/>
         <source>Without my part</source>
         <translation>自分のパートなし</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="551"/>
+        <location filename="../mixer/tracks_panel.py" line="554"/>
         <source>Only my part</source>
         <translation>自分のパートのみ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="575"/>
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="578"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Optimize</source>
         <translation>最適化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="635"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>「一緒に弾く」をオンにします: 自分のパートが無音になるので、自分で弾けます</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Only your part sounds, to learn it</source>
         <translation>自分のパートだけが鳴ります。覚えるのに便利です</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="819"/>
-        <location filename="../mixer/tracks_panel.py" line="820"/>
+        <location filename="../mixer/tracks_panel.py" line="822"/>
+        <location filename="../mixer/tracks_panel.py" line="823"/>
         <source>Confirm: it is {name}</source>
         <translation>確定: {name}です</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="826"/>
+        <location filename="../mixer/tracks_panel.py" line="829"/>
         <source>Remove: leave it in the background mix</source>
         <translation>外す: ミックスの背景に残す</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="827"/>
+        <location filename="../mixer/tracks_panel.py" line="830"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>{name} を外す: ミックスの背景に残す</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="831"/>
+        <location filename="../mixer/tracks_panel.py" line="834"/>
         <source>Remove: leave it inside {track}</source>
         <translation>削除: {track}の中に残す</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="832"/>
+        <location filename="../mixer/tracks_panel.py" line="835"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>{name}を削除: {track}の中に残す</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="839"/>
+        <location filename="../mixer/tracks_panel.py" line="842"/>
         <source>Add {name} back to {track}</source>
         <translation>{name}を{track}に戻す</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="847"/>
+        <location filename="../mixer/tracks_panel.py" line="852"/>
         <source>Join its instruments into one track</source>
         <translation>その楽器を1つのトラックに結合</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="848"/>
+        <location filename="../mixer/tracks_panel.py" line="853"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>{name}の楽器を1つのトラックに結合</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="850"/>
+        <location filename="../mixer/tracks_panel.py" line="855"/>
         <source>Split into instruments</source>
         <translation>楽器に分割</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="851"/>
+        <location filename="../mixer/tracks_panel.py" line="856"/>
         <source>Split {name} into instruments</source>
         <translation>{name}を楽器に分割</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="853"/>
+        <location filename="../mixer/tracks_panel.py" line="858"/>
         <source>Join its lines into one track</source>
         <translation>そのラインを1つのトラックに結合</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="854"/>
+        <location filename="../mixer/tracks_panel.py" line="859"/>
         <source>Join the lines of {name} into one track</source>
         <translation>{name}のラインを1つのトラックに結合</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="856"/>
+        <location filename="../mixer/tracks_panel.py" line="861"/>
         <source>Split into lines</source>
         <translation>ラインに分割</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="857"/>
+        <location filename="../mixer/tracks_panel.py" line="862"/>
         <source>Split {name} into lines</source>
         <translation>{name}をラインに分割</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="872"/>
-        <location filename="../mixer/tracks_panel.py" line="879"/>
+        <location filename="../mixer/tracks_panel.py" line="877"/>
+        <location filename="../mixer/tracks_panel.py" line="884"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: {candidate}です</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="875"/>
+        <location filename="../mixer/tracks_panel.py" line="880"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: {candidate}ではありません</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="882"/>
+        <location filename="../mixer/tracks_panel.py" line="887"/>
         <source>Recover {name}</source>
         <translation>{name}を復元</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="905"/>
+        <location filename="../mixer/tracks_panel.py" line="910"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>現在のミックス、速度、ピッチをファイルにレンダリングして、そのファイルを再生します。再生が途切れるときに使ってください</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="911"/>
+        <location filename="../mixer/tracks_panel.py" line="916"/>
         <source>Low guide, {percent} %</source>
         <translation>小さいガイド、{percent}%</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="913"/>
+        <location filename="../mixer/tracks_panel.py" line="918"/>
         <source>Muted: you play it</source>
         <translation>ミュート中: 自分が弾きます</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="920"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>{gain} dB from the background mix</source>
         <translation>ミックスの背景から{gain} dB</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%nパーツ</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="934"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>Lead and backing</source>
         <translation>リードとバッキング</translation>
     </message>
@@ -13588,116 +13590,121 @@ Click to try again.</source>
         <translation>この音は {group} の中にあります: 単独で変えるにはMIDIで再生してください</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="296"/>
+        <location filename="../mixer/tracks_panel.py" line="302"/>
         <source>What was found in the background mix</source>
         <translation>ミックスの背景で見つかったもの</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="836"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Return {name} to the background mix</source>
         <translation>{name} をミックスの背景に戻す</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n楽器</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="930"/>
         <source>Notes ready</source>
         <translation>音符あり</translation>
     </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="83"/>
+        <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
+        <translation>ソロ：このトラックの音はグループの音に含まれているため、MIDIとして再生します</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="938"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n本のライン</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="951"/>
         <source>Doubtful: see below</source>
         <translation>不確か: 下を参照</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Name suggested: see below</source>
         <translation>提案された名前: 下を参照</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="950"/>
+        <location filename="../mixer/tracks_panel.py" line="955"/>
         <source>Not confirmed</source>
         <translation>未確認</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="957"/>
         <source>Recovered by you</source>
         <translation>自分で復元</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Also in {tracks}</source>
         <translation>{tracks}にもあります</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>音符のある各パートは、その楽器の音でMIDIを再生します。各パートのM、S、音量は、そのレーンにあります。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Playing the original recording</source>
         <translation>元の録音を再生中</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="965"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>トラックのミックスを再生します。各トラックのM、S、音量は、そのレーンにあります。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Playing the mix of the tracks</source>
         <translation>トラックのミックスを再生中</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="971"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>ライブでミキシング中。再生が途切れる場合は、「最適化」でレンダリング済みのファイルを再生します。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Optimizing...</source>
         <translation>最適化中...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Rendering the mix to a file.</source>
         <translation>ミックスをファイルにレンダリング中。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Optimized</source>
         <translation>最適化済み</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>レンダリング済みのファイルを再生中: プロセッサーは休んでいます。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Optimize again</source>
         <translation>もう一度最適化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Mixing live.</source>
         <translation>ライブでミキシング中。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="984"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>ミックス、速度、またはピッチが変更されました。最適化済みファイルとは一致しなくなったため、トラックはライブでミキシングされます。</translation>
     </message>
@@ -13725,47 +13732,52 @@ Click to try again.</source>
         <translation>ここをループの終了位置にする  (L)</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="122"/>
+        <location filename="../player/transport.py" line="105"/>
+        <source>Mixed</source>
+        <translation>混在</translation>
+    </message>
+    <message>
+        <location filename="../player/transport.py" line="123"/>
         <source>More controls</source>
         <translation>その他のコントロール</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="127"/>
+        <location filename="../player/transport.py" line="128"/>
         <source>Loop</source>
         <translation>ループ</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="145"/>
+        <location filename="../player/transport.py" line="146"/>
         <source>Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.</source>
         <translation>半音単位で移調します。テンポはピッチに連動します(レコードプレーヤーのように)。Ctrl+0で解除します。</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="146"/>
+        <location filename="../player/transport.py" line="147"/>
         <source>Transpose in semitones; the tempo does not change. Ctrl+0 removes it.</source>
         <translation>半音単位で移調します。テンポは変わりません。Ctrl+0で解除します。</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="150"/>
+        <location filename="../player/transport.py" line="151"/>
         <source>Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. Click to set them apart again.</source>
         <translation>ピッチとテンポを連動: 半音ごとに速度も変わります(劣化なし)。クリックすると、再び切り離します。</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="152"/>
+        <location filename="../player/transport.py" line="153"/>
         <source>Couple pitch and tempo, like a turntable: transposing also changes the speed, with no artifacts. Click to couple them.</source>
         <translation>ピッチとテンポをレコードプレーヤーのように連動します: 移調すると速度も変わります(劣化なし)。クリックすると連動します。</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="156"/>
+        <location filename="../player/transport.py" line="157"/>
         <source>The speed follows the transposition while pitch and tempo are coupled. Uncouple them to set it freely.</source>
         <translation>ピッチとテンポが連動している間は、速度が移調に従います。自由に設定するには、連動を解除してください。</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="295"/>
+        <location filename="../player/transport.py" line="296"/>
         <source>Piano: {placement} ▾</source>
         <translation>ピアノ: {placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="297"/>
+        <location filename="../player/transport.py" line="298"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>全画面でのキーボード: {placement}  ({keys})</translation>
     </message>
@@ -15050,57 +15062,57 @@ Details: {detail}</source>
         <translation>書き出し</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="571"/>
+        <location filename="../work/work_view.py" line="569"/>
         <source>Notes of {track} on the stage</source>
         <translation>ステージ上の{track}の音符</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="821"/>
+        <location filename="../work/work_view.py" line="819"/>
         <source>Could not read the saved view: {error}</source>
         <translation>保存した表示設定を読み取れませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="900"/>
+        <location filename="../work/work_view.py" line="898"/>
         <source>Could not save the view: {error}</source>
         <translation>表示設定を保存できませんでした: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="955"/>
+        <location filename="../work/work_view.py" line="953"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>この作品の音声がありません。「読み込み」の手順をやり直すと再取得できます。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="965"/>
+        <location filename="../work/work_view.py" line="963"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>この作品の動画がありません。「読み込み」の手順をやり直すと再取得できます。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="976"/>
+        <location filename="../work/work_view.py" line="974"/>
         <source>Redo Import</source>
         <translation>読み込みをやり直す</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="983"/>
+        <location filename="../work/work_view.py" line="981"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>この作品にはレンダリング済みの音声がないため、音符は表示されますが音は出ません。ファイルを読み込み直して、作成を試してください。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="968"/>
+        <location filename="../work/work_view.py" line="966"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>編集用プロキシがありません: 元の動画を再生します(コマ送りは即座には動きません)。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1100"/>
+        <location filename="../work/work_view.py" line="1098"/>
         <source>This work has no video</source>
         <translation>この作品には動画がありません</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1172"/>
+        <location filename="../work/work_view.py" line="1170"/>
         <source>Keyboard: full width</source>
         <translation>キーボード: 全幅</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1173"/>
+        <location filename="../work/work_view.py" line="1171"/>
         <source>Keyboard: manual alignment</source>
         <translation>キーボード: 手動で位置合わせ</translation>
     </message>

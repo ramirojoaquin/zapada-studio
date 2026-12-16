@@ -7447,67 +7447,67 @@
         <translation>اکولایزر این تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Low</source>
         <translation>بم</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Mid</source>
         <translation>میانی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>Mid Hz</source>
         <translation>هرتز میانی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>High</source>
         <translation>زیر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="274"/>
+        <location filename="../mixer/mixer_dock.py" line="275"/>
         <source>High-pass</source>
         <translation>های‌پس</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="413"/>
+        <location filename="../mixer/mixer_dock.py" line="416"/>
         <source>Master</source>
         <translation>اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="417"/>
+        <location filename="../mixer/mixer_dock.py" line="420"/>
         <source>{db} dB</source>
         <translation>{db} دسی‌بل</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="458"/>
+        <location filename="../mixer/mixer_dock.py" line="461"/>
         <source>Close the mixer</source>
         <translation>بستن میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="475"/>
+        <location filename="../mixer/mixer_dock.py" line="478"/>
         <source>Metronome</source>
         <translation>مترونوم</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="505"/>
+        <location filename="../mixer/mixer_dock.py" line="508"/>
         <source>restored</source>
         <translation>بازیابی شد</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="509"/>
+        <location filename="../mixer/mixer_dock.py" line="512"/>
         <source>Mixer</source>
         <translation>میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Restore the mixer</source>
         <translation>بازیابی میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Maximize the mixer</source>
         <translation>بزرگ کردن میکسر</translation>
     </message>
@@ -7516,25 +7516,25 @@
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="175"/>
-        <location filename="../mixer/multitrack_view.py" line="123"/>
+        <location filename="../mixer/multitrack_view.py" line="125"/>
         <source>Open</source>
         <translation>باز کردن</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="260"/>
-        <location filename="../mixer/multitrack_view.py" line="215"/>
+        <location filename="../mixer/multitrack_view.py" line="257"/>
         <source>I play</source>
         <translation>من می‌نوازم</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="261"/>
-        <location filename="../mixer/multitrack_view.py" line="216"/>
+        <location filename="../mixer/multitrack_view.py" line="258"/>
         <source>I play this part</source>
         <translation>این بخش را من می‌نوازم</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="263"/>
-        <location filename="../mixer/multitrack_view.py" line="220"/>
+        <location filename="../mixer/multitrack_view.py" line="262"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>باز کردن در نمایشگرش (روی خط دوبار کلیک کنید)</translation>
     </message>
@@ -7554,42 +7554,42 @@
         <translation>افزودن یادداشت در اینجا</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="152"/>
+        <location filename="../mixer/multitrack_lanes.py" line="159"/>
         <source>Queued for transcription</source>
         <translation>در صف رونویسی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="154"/>
+        <location filename="../mixer/multitrack_lanes.py" line="161"/>
         <source>Transcribing... {percent}</source>
         <translation>در حال رونویسی... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="157"/>
+        <location filename="../mixer/multitrack_lanes.py" line="164"/>
         <source>Could not transcribe</source>
         <translation>رونویسی ممکن نشد</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="158"/>
+        <location filename="../mixer/multitrack_lanes.py" line="165"/>
         <source>No notes yet</source>
         <translation>هنوز نتی نیست</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="165"/>
+        <location filename="../mixer/multitrack_lanes.py" line="172"/>
         <source>Retry</source>
         <translation>تلاش دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="167"/>
+        <location filename="../mixer/multitrack_lanes.py" line="174"/>
         <source>Transcribe</source>
         <translation>رونویسی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="174"/>
+        <location filename="../mixer/multitrack_lanes.py" line="181"/>
         <source>Muted: you play it</source>
         <translation>بی‌صدا: شما می‌نوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="175"/>
+        <location filename="../mixer/multitrack_lanes.py" line="182"/>
         <source>Guide, {percent} %</source>
         <translation>راهنما، {percent}٪</translation>
     </message>
@@ -7614,194 +7614,199 @@
         <translation>در حال یافتن بخش‌ها... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="362"/>
+        <location filename="../mixer/multitrack_section.py" line="363"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n بخش</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="170"/>
+        <location filename="../mixer/multitrack_view.py" line="127"/>
+        <source>Split or join this track</source>
+        <translation>جدا کردن یا ادغام این تراک</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="180"/>
         <source>Show or hide its parts</source>
         <translation>نمایش یا پنهان کردن بخش‌های آن</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="217"/>
+        <location filename="../mixer/multitrack_view.py" line="259"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>این بخش را من می‌نوازم (نت‌هایش هنوز اینجا نیست)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="222"/>
+        <location filename="../mixer/multitrack_view.py" line="264"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>نمایش این بخش به عنوان هر ساز (فلوت، ویولن، ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="387"/>
+        <location filename="../mixer/multitrack_view.py" line="431"/>
         <source>Bars</source>
         <translation>میزان‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="388"/>
+        <location filename="../mixer/multitrack_view.py" line="432"/>
         <source>A-B loop: drag</source>
         <translation>حلقهٔ A-B: بکشید</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="389"/>
-        <location filename="../mixer/multitrack_view.py" line="548"/>
+        <location filename="../mixer/multitrack_view.py" line="433"/>
+        <location filename="../mixer/multitrack_view.py" line="592"/>
         <source>Chords</source>
         <translation>آکوردها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="391"/>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Sections</source>
         <translation>بخش‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="392"/>
+        <location filename="../mixer/multitrack_view.py" line="436"/>
         <source>Click: loop</source>
         <translation>کلیک: حلقه</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="451"/>
+        <location filename="../mixer/multitrack_view.py" line="495"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>برای دیدن در نمایشگرش، روی یک خط دوبار کلیک کنید یا «باز کردن» را بزنید</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="455"/>
+        <location filename="../mixer/multitrack_view.py" line="499"/>
         <source>Lane height</source>
         <translation>ارتفاع خط</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="461"/>
+        <location filename="../mixer/multitrack_view.py" line="505"/>
         <source>Height of the lanes</source>
         <translation>ارتفاع خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="466"/>
+        <location filename="../mixer/multitrack_view.py" line="510"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>کوچک‌نمایی (Ctrl+چرخ)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="471"/>
+        <location filename="../mixer/multitrack_view.py" line="515"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>بزرگ‌نمایی (Ctrl+چرخ)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="472"/>
+        <location filename="../mixer/multitrack_view.py" line="516"/>
         <source>Follow playhead</source>
         <translation>دنبال کردن نشانگر پخش</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="473"/>
+        <location filename="../mixer/multitrack_view.py" line="517"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>خط‌ها هنگام پخش نشانگر پخش را دنبال می‌کنند</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="476"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Mixer</source>
         <translation>میکسر</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="501"/>
-        <location filename="../mixer/multitrack_view.py" line="503"/>
+        <location filename="../mixer/multitrack_view.py" line="545"/>
+        <location filename="../mixer/multitrack_view.py" line="547"/>
         <source>the whole work</source>
         <translation>کل اثر</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="505"/>
+        <location filename="../mixer/multitrack_view.py" line="549"/>
         <source>closed</source>
         <translation>بسته</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="507"/>
+        <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>on</source>
         <translation>روشن</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="549"/>
+        <location filename="../mixer/multitrack_view.py" line="593"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>گزینه‌های آکورد: منبع، نام یا درجه، ساده‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="555"/>
+        <location filename="../mixer/multitrack_view.py" line="599"/>
         <source>Source</source>
         <translation>منبع</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="556"/>
+        <location filename="../mixer/multitrack_view.py" line="600"/>
         <source>Audio</source>
         <translation>صدا</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="557"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>Notes</source>
         <translation>نت‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="559"/>
+        <location filename="../mixer/multitrack_view.py" line="603"/>
         <source>Written as</source>
         <translation>نوشته‌شده به‌صورت</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="560"/>
+        <location filename="../mixer/multitrack_view.py" line="604"/>
         <source>Names</source>
         <translation>نام‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="561"/>
+        <location filename="../mixer/multitrack_view.py" line="605"/>
         <source>Degrees</source>
         <translation>درجه‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="562"/>
+        <location filename="../mixer/multitrack_view.py" line="606"/>
         <source>Both</source>
         <translation>هر دو</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="567"/>
+        <location filename="../mixer/multitrack_view.py" line="611"/>
         <source>Simplify</source>
         <translation>ساده‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="569"/>
+        <location filename="../mixer/multitrack_view.py" line="613"/>
         <source>Read again</source>
         <translation>خواندن دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="572"/>
+        <location filename="../mixer/multitrack_view.py" line="616"/>
         <source>Chord sheet</source>
         <translation>برگهٔ آکورد</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="579"/>
+        <location filename="../mixer/multitrack_view.py" line="623"/>
         <source>audio, names, not simplified</source>
         <translation>صدا، نام‌ها، بدون ساده‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>کلیک: حلقه · دوبار کلیک: تغییر نام · لبه را بکشید تا جابه‌جا شود</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="616"/>
+        <location filename="../mixer/multitrack_view.py" line="660"/>
         <source>Find again</source>
         <translation>یافتن دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="629"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>All parts</source>
         <translation>همهٔ بخش‌ها</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="630"/>
+        <location filename="../mixer/multitrack_view.py" line="674"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n تراک</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="903"/>
+        <location filename="../mixer/multitrack_view.py" line="948"/>
         <source>{seconds} s</source>
         <translation>{seconds} ثانیه</translation>
     </message>
@@ -8836,7 +8841,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="367"/>
-        <location filename="../player/mix_control.py" line="1046"/>
+        <location filename="../player/mix_control.py" line="1050"/>
         <source>Could not seek: {error}</source>
         <translation>جست‌وجو در زمان ممکن نشد: {error}</translation>
     </message>
@@ -11408,7 +11413,7 @@ Existing works are not moved.</source>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="519"/>
+        <location filename="../ui/controls.py" line="530"/>
         <source>Back to 100%</source>
         <translation>بازگشت به ۱۰۰٪</translation>
     </message>
@@ -11527,11 +11532,6 @@ Existing works are not moved.</source>
     <name>Stage</name>
     <message>
         <location filename="../work/stage.py" line="193"/>
-        <source>Show the video</source>
-        <translation>نمایش ویدیو</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>نمایش یک نمایشگر</translation>
     </message>
@@ -13196,12 +13196,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="386"/>
+        <location filename="../mixer/tracks_panel.py" line="392"/>
         <source>Show or hide its pieces</source>
         <translation>نمایش یا پنهان کردن قطعاتش</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="391"/>
+        <location filename="../mixer/tracks_panel.py" line="397"/>
         <source>I play</source>
         <translation>من می‌نوازم</translation>
     </message>
@@ -13209,7 +13209,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="164"/>
+        <location filename="../mixer/tracks_panel.py" line="169"/>
         <source>Volume: {percent} %</source>
         <translation>بلندی صدا: {percent}٪</translation>
     </message>
@@ -13333,8 +13333,8 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="135"/>
-        <location filename="../mixer/multitrack_view.py" line="131"/>
-        <location filename="../mixer/tracks_panel.py" line="259"/>
+        <location filename="../mixer/multitrack_view.py" line="137"/>
+        <location filename="../mixer/tracks_panel.py" line="264"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>ب</translation>
@@ -13344,241 +13344,243 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="219"/>
         <location filename="../mixer/mixer_dock.py" line="221"/>
         <location filename="../mixer/mixer_dock.py" line="223"/>
-        <location filename="../mixer/multitrack_view.py" line="194"/>
-        <location filename="../mixer/multitrack_view.py" line="196"/>
-        <location filename="../mixer/multitrack_view.py" line="198"/>
-        <location filename="../mixer/tracks_panel.py" line="358"/>
-        <location filename="../mixer/tracks_panel.py" line="360"/>
+        <location filename="../mixer/multitrack_view.py" line="205"/>
+        <location filename="../mixer/multitrack_view.py" line="207"/>
+        <location filename="../mixer/multitrack_view.py" line="209"/>
+        <location filename="../mixer/tracks_panel.py" line="364"/>
+        <location filename="../mixer/tracks_panel.py" line="366"/>
         <source>off</source>
         <translation>خاموش</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="136"/>
         <location filename="../mixer/mixer_dock.py" line="269"/>
-        <location filename="../mixer/multitrack_view.py" line="132"/>
-        <location filename="../mixer/tracks_panel.py" line="260"/>
+        <location filename="../mixer/multitrack_view.py" line="138"/>
+        <location filename="../mixer/multitrack_view.py" line="235"/>
+        <location filename="../mixer/tracks_panel.py" line="265"/>
         <location filename="../mixer/tracks_panel.py" line="460"/>
         <source>Mute this track</source>
         <translation>بی‌صدا کردن این تراک</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="137"/>
-        <location filename="../mixer/multitrack_view.py" line="133"/>
-        <location filename="../mixer/tracks_panel.py" line="262"/>
+        <location filename="../mixer/multitrack_view.py" line="140"/>
+        <location filename="../mixer/tracks_panel.py" line="267"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>س</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="138"/>
-        <location filename="../mixer/mixer_dock.py" line="271"/>
-        <location filename="../mixer/multitrack_view.py" line="134"/>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
-        <location filename="../mixer/tracks_panel.py" line="461"/>
+        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/multitrack_view.py" line="141"/>
+        <location filename="../mixer/multitrack_view.py" line="237"/>
+        <location filename="../mixer/tracks_panel.py" line="268"/>
+        <location filename="../mixer/tracks_panel.py" line="462"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>سولو: فقط تراک‌های سولوشده شنیده می‌شوند</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="225"/>
-        <location filename="../mixer/tracks_panel.py" line="362"/>
+        <location filename="../mixer/tracks_panel.py" line="368"/>
         <source>Original</source>
         <translation>اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="289"/>
+        <location filename="../mixer/mixer_dock.py" line="290"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>صدای این تراک: {sound}. برای تغییر کلیک کنید.</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="577"/>
+        <location filename="../mixer/mixer_dock.py" line="580"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>پیش‌فرض</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="181"/>
+        <location filename="../mixer/tracks_panel.py" line="186"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="182"/>
+        <location filename="../mixer/tracks_panel.py" line="187"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>این تراک را به‌جای ضبطش به‌صورت MIDI پخش کن</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="196"/>
+        <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Its own sound</source>
         <translation>صدای سفارشی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="274"/>
+        <location filename="../mixer/tracks_panel.py" line="280"/>
         <source>Change the sound of this track</source>
         <translation>تغییر صدای این تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="379"/>
+        <location filename="../mixer/tracks_panel.py" line="385"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>در حال بارگذاری صداهای MIDI: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="383"/>
+        <location filename="../mixer/tracks_panel.py" line="389"/>
         <source>Loading the MIDI sound...</source>
         <translation>در حال بارگذاری صداهای MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="545"/>
-        <location filename="../mixer/tracks_panel.py" line="555"/>
+        <location filename="../mixer/tracks_panel.py" line="548"/>
+        <location filename="../mixer/tracks_panel.py" line="558"/>
         <source>All</source>
         <translation>همه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="546"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>همه شنیده می‌شود: ضبط اصلی، با همراهی خاموش</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="549"/>
+        <location filename="../mixer/tracks_panel.py" line="552"/>
         <source>Without my part</source>
         <translation>بدون بخش من</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="551"/>
+        <location filename="../mixer/tracks_panel.py" line="554"/>
         <source>Only my part</source>
         <translation>فقط بخش من</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="575"/>
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="578"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Optimize</source>
         <translation>بهینه‌سازی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="635"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>همراهی را روشن می‌کند: بخش شما ساکت می‌شود تا خودتان آن را بنوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Only your part sounds, to learn it</source>
         <translation>فقط بخش شما شنیده می‌شود، برای یادگرفتنش</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="819"/>
-        <location filename="../mixer/tracks_panel.py" line="820"/>
+        <location filename="../mixer/tracks_panel.py" line="822"/>
+        <location filename="../mixer/tracks_panel.py" line="823"/>
         <source>Confirm: it is {name}</source>
         <translation>تأیید: {name} است</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="826"/>
+        <location filename="../mixer/tracks_panel.py" line="829"/>
         <source>Remove: leave it in the background mix</source>
         <translation>حذف: در پس‌زمینهٔ میکس بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="827"/>
+        <location filename="../mixer/tracks_panel.py" line="830"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>حذف {name}: در پس‌زمینهٔ میکس بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="831"/>
+        <location filename="../mixer/tracks_panel.py" line="834"/>
         <source>Remove: leave it inside {track}</source>
         <translation>حذف: داخل {track} بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="832"/>
+        <location filename="../mixer/tracks_panel.py" line="835"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>حذف {name}: داخل {track} بماند</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="839"/>
+        <location filename="../mixer/tracks_panel.py" line="842"/>
         <source>Add {name} back to {track}</source>
         <translation>افزودن دوبارهٔ {name} به {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="847"/>
+        <location filename="../mixer/tracks_panel.py" line="852"/>
         <source>Join its instruments into one track</source>
         <translation>ادغام سازهای آن در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="848"/>
+        <location filename="../mixer/tracks_panel.py" line="853"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>ادغام سازهای {name} در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="850"/>
+        <location filename="../mixer/tracks_panel.py" line="855"/>
         <source>Split into instruments</source>
         <translation>تقسیم به سازها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="851"/>
+        <location filename="../mixer/tracks_panel.py" line="856"/>
         <source>Split {name} into instruments</source>
         <translation>تقسیم {name} به سازها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="853"/>
+        <location filename="../mixer/tracks_panel.py" line="858"/>
         <source>Join its lines into one track</source>
         <translation>ادغام خط‌های آن در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="854"/>
+        <location filename="../mixer/tracks_panel.py" line="859"/>
         <source>Join the lines of {name} into one track</source>
         <translation>ادغام خط‌های {name} در یک تراک</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="856"/>
+        <location filename="../mixer/tracks_panel.py" line="861"/>
         <source>Split into lines</source>
         <translation>تقسیم به خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="857"/>
+        <location filename="../mixer/tracks_panel.py" line="862"/>
         <source>Split {name} into lines</source>
         <translation>تقسیم {name} به خط‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="872"/>
-        <location filename="../mixer/tracks_panel.py" line="879"/>
+        <location filename="../mixer/tracks_panel.py" line="877"/>
+        <location filename="../mixer/tracks_panel.py" line="884"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: {candidate} است</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="875"/>
+        <location filename="../mixer/tracks_panel.py" line="880"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: {candidate} نیست</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="882"/>
+        <location filename="../mixer/tracks_panel.py" line="887"/>
         <source>Recover {name}</source>
         <translation>بازیابی {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="905"/>
+        <location filename="../mixer/tracks_panel.py" line="910"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>میکس، سرعت و گام فعلی را در یک فایل می‌سازد و آن فایل را پخش می‌کند: اگر پخش لکنت دارد از آن استفاده کنید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="911"/>
+        <location filename="../mixer/tracks_panel.py" line="916"/>
         <source>Low guide, {percent} %</source>
         <translation>راهنمای آهسته، {percent}٪</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="913"/>
+        <location filename="../mixer/tracks_panel.py" line="918"/>
         <source>Muted: you play it</source>
         <translation>بی‌صدا: شما می‌نوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="920"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} دسی‌بل از پس‌زمینهٔ میکس</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n قطعه</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="934"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>Lead and backing</source>
         <translation>آواز اصلی و همخوان</translation>
     </message>
@@ -13588,116 +13590,121 @@ Click to try again.</source>
         <translation>صدای آن درون {group} است: برای تغییر جداگانه، آن را به‌صورت MIDI بنوازید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="296"/>
+        <location filename="../mixer/tracks_panel.py" line="302"/>
         <source>What was found in the background mix</source>
         <translation>آنچه در پس‌زمینهٔ میکس پیدا شد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="836"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Return {name} to the background mix</source>
         <translation>بازگرداندن {name} به پس‌زمینهٔ میکس</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n ساز</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="930"/>
         <source>Notes ready</source>
         <translation>نت‌ها آماده‌اند</translation>
     </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="83"/>
+        <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
+        <translation>سولو: این تراک را به صورت MIDI پخش می‌کند، چون صدایش درون صدای گروهش است</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="938"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n خط</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="951"/>
         <source>Doubtful: see below</source>
         <translation>مشکوک: پایین را ببینید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Name suggested: see below</source>
         <translation>نام پیشنهادی: پایین را ببینید</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="950"/>
+        <location filename="../mixer/tracks_panel.py" line="955"/>
         <source>Not confirmed</source>
         <translation>تأییدنشده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="957"/>
         <source>Recovered by you</source>
         <translation>بازیابی‌شده توسط شما</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Also in {tracks}</source>
         <translation>همچنین در {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>هر بخشِ دارای نت، MIDI خود را با صدای سازش پخش می‌کند. M، S و بلندی صدای هر بخش در خط خودش است.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Playing the original recording</source>
         <translation>در حال پخش ضبط اصلی</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="965"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>میکس تراک‌ها پخش می‌شود. M، S و بلندی صدای هر تراک در خط خودش است.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Playing the mix of the tracks</source>
         <translation>در حال پخش میکس تراک‌ها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="971"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>میکس زنده. اگر پخش لکنت دارد، «بهینه‌سازی» یک فایل ساخته‌شده را پخش می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Optimizing...</source>
         <translation>در حال بهینه‌سازی...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Rendering the mix to a file.</source>
         <translation>در حال ساخت میکس در یک فایل.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Optimized</source>
         <translation>بهینه‌شده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>در حال پخش فایل ساخته‌شده: پردازنده استراحت می‌کند.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Optimize again</source>
         <translation>بهینه‌سازی دوباره</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Mixing live.</source>
         <translation>میکس زنده.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="984"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>میکس، سرعت یا گام تغییر کرد: فایل بهینه‌شده دیگر مطابقت ندارد و تراک‌ها دوباره زنده میکس می‌شوند.</translation>
     </message>
@@ -13725,47 +13732,52 @@ Click to try again.</source>
         <translation>تنظیم پایان حلقه در اینجا  (L)</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="122"/>
+        <location filename="../player/transport.py" line="105"/>
+        <source>Mixed</source>
+        <translation>ترکیبی</translation>
+    </message>
+    <message>
+        <location filename="../player/transport.py" line="123"/>
         <source>More controls</source>
         <translation>کنترل‌های بیشتر</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="127"/>
+        <location filename="../player/transport.py" line="128"/>
         <source>Loop</source>
         <translation>حلقه</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="145"/>
+        <location filename="../player/transport.py" line="146"/>
         <source>Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.</source>
         <translation>جابه‌جایی گام بر حسب نیم‌پرده؛ تمپو همراه گام تغییر می‌کند، مثل گرامافون. Ctrl+0 آن را حذف می‌کند.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="146"/>
+        <location filename="../player/transport.py" line="147"/>
         <source>Transpose in semitones; the tempo does not change. Ctrl+0 removes it.</source>
         <translation>جابه‌جایی گام بر حسب نیم‌پرده؛ تمپو تغییر نمی‌کند. Ctrl+0 آن را حذف می‌کند.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="150"/>
+        <location filename="../player/transport.py" line="151"/>
         <source>Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. Click to set them apart again.</source>
         <translation>گام و تمپو به‌هم‌بسته: هر نیم‌پرده سرعت را هم تغییر می‌دهد، بدون اختلال صوتی. برای جدا کردن دوباره کلیک کنید.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="152"/>
+        <location filename="../player/transport.py" line="153"/>
         <source>Couple pitch and tempo, like a turntable: transposing also changes the speed, with no artifacts. Click to couple them.</source>
         <translation>بستن گام و تمپو به هم، مثل گرامافون: جابه‌جایی گام سرعت را هم تغییر می‌دهد، بدون اختلال صوتی. برای بستن به هم کلیک کنید.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="156"/>
+        <location filename="../player/transport.py" line="157"/>
         <source>The speed follows the transposition while pitch and tempo are coupled. Uncouple them to set it freely.</source>
         <translation>تا وقتی گام و تمپو به‌هم‌بسته‌اند، سرعت جابه‌جایی گام را دنبال می‌کند. برای تنظیم آزاد آن‌ها را جدا کنید.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="295"/>
+        <location filename="../player/transport.py" line="296"/>
         <source>Piano: {placement} ▾</source>
         <translation>پیانو: {placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="297"/>
+        <location filename="../player/transport.py" line="298"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>کیبورد در تمام‌صفحه: {placement}  ({keys})</translation>
     </message>
@@ -15050,57 +15062,57 @@ Details: {detail}</source>
         <translation>برون‌بری</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="571"/>
+        <location filename="../work/work_view.py" line="569"/>
         <source>Notes of {track} on the stage</source>
         <translation>نت‌های {track} روی صحنه</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="821"/>
+        <location filename="../work/work_view.py" line="819"/>
         <source>Could not read the saved view: {error}</source>
         <translation>خواندن نمای ذخیره‌شده ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="900"/>
+        <location filename="../work/work_view.py" line="898"/>
         <source>Could not save the view: {error}</source>
         <translation>ذخیرهٔ نما ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="955"/>
+        <location filename="../work/work_view.py" line="953"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>صدای این اثر وجود ندارد. برای دریافت دوبارهٔ آن، مرحلهٔ درون‌ریزی را ازنو انجام دهید.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="965"/>
+        <location filename="../work/work_view.py" line="963"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>ویدیوی این اثر وجود ندارد. برای دریافت دوبارهٔ آن، مرحلهٔ درون‌ریزی را ازنو انجام دهید.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="976"/>
+        <location filename="../work/work_view.py" line="974"/>
         <source>Redo Import</source>
         <translation>ازنو درون‌ریزی</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="983"/>
+        <location filename="../work/work_view.py" line="981"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>این اثر صدای پردازش‌شده ندارد: نت‌ها نشان داده می‌شوند اما صدایی نیست. فایل را دوباره درون‌ریزی کنید تا ساخته شود.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="968"/>
+        <location filename="../work/work_view.py" line="966"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>پروکسی ویرایش پیدا نشد: نسخهٔ اصلی پخش می‌شود (رفتن فریم‌به‌فریم فوری نخواهد بود).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1100"/>
+        <location filename="../work/work_view.py" line="1098"/>
         <source>This work has no video</source>
         <translation>این اثر ویدیو ندارد</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1172"/>
+        <location filename="../work/work_view.py" line="1170"/>
         <source>Keyboard: full width</source>
         <translation>کیبورد: تمام عرض</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1173"/>
+        <location filename="../work/work_view.py" line="1171"/>
         <source>Keyboard: manual alignment</source>
         <translation>کیبورد: هم‌ترازی دستی</translation>
     </message>

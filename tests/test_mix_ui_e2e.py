@@ -293,22 +293,22 @@ def test_every_row_mutes_solos_and_sets_its_volume_with_real_clicks(qtbot, windo
         for control in (*row_controls, row.notes_button):
             assert not control.visibleRegion().isEmpty() and control.visibleRegion().boundingRect() == control.rect()
         click(controls.mute_button)
-        assert player(window).state.tracks[track].is_muted and controls.mute_button.isChecked()
+        assert player(window).state.settings(track).is_muted and controls.mute_button.isChecked()
         click(controls.mute_button)
-        assert not player(window).state.tracks[track].is_muted and not controls.mute_button.isChecked()
+        assert not player(window).state.settings(track).is_muted and not controls.mute_button.isChecked()
         click(controls.solo_button)
-        assert player(window).state.tracks[track].is_soloed and controls.solo_button.isChecked()
+        assert player(window).state.settings(track).is_soloed and controls.solo_button.isChecked()
         assert panel(window).presets.current() == ""
         right_click(controls.solo_button)
-        assert not player(window).state.tracks[track].is_soloed
+        assert not player(window).state.settings(track).is_soloed
         drag_slider(controls.volume.slider, 40)
-        assert abs(player(window).state.tracks[track].volume_percent - 40) <= 2
+        assert abs(player(window).state.settings(track).volume_percent - 40) <= 2
         assert ("set_track_volume_percent", track, controls.volume.slider.value()) in player(window).calls
         right_click(controls.volume.slider)
-        assert player(window).state.tracks[track].volume_percent == 100 and controls.volume.slider.value() == 100
+        assert player(window).state.settings(track).volume_percent == 100 and controls.volume.slider.value() == 100
         click(controls.mute_button)
         right_click(controls.mute_button)
-        assert not player(window).state.tracks[track].is_muted
+        assert not player(window).state.settings(track).is_muted
     qtbot.waitUntil(lambda: saved_mix(root).expanded == ["vocals", "drums"], timeout=3000)
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import numpy as np
 from PySide6.QtCore import QRectF
@@ -69,6 +70,9 @@ def labeled_drum_rows(rows: int, row_height: float) -> list[int]:
     """The drum rows that carry their label: the most useful drums first (kick, snare, hi-hat, ...)."""
     return labeled_rows(rows, row_height, DRUM_LABEL_PRIORITY)
 
+if TYPE_CHECKING:
+    from zapada.app.mixer.tracks_panel import CurationCommand
+
 
 @dataclass(frozen=True)
 class LyricSyllable:
@@ -108,6 +112,9 @@ class LaneContent:
     families: tuple[str, ...] = ()
     is_group: bool = False
     is_family: bool = False
+    # Split or Join of the family or section it stands for (the Tracks panel's commands, asked when the header needs
+    # them so they follow the current decisions and language).
+    curation_commands: Callable[[], list[CurationCommand]] = lambda: []
 
     def minimum_height(self) -> int:
         """The height it needs to stay readable: a percussion lane with several instruments needs a row for each."""

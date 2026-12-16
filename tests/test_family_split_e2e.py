@@ -2,7 +2,7 @@
 process (conftest.py), over a band work whose Woodwinds the user never split (tests/curated_work.py).
 
 With real clicks: Woodwinds starts as one track with the offer to split it, Split into instruments turns it into its
-trumpet and saxophone (rows, lanes and the transcription of each one), and the row menu joins them again. The choice
+clarinet and saxophone (rows, lanes and the transcription of each one), and the row menu joins them again. The choice
 is saved in curation.json and survives reopening the work."""
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 WORK_ID = "band-family"
 SECONDS = 20.0
-MEMBERS = ("other/trumpet", "other/saxophone")
+MEMBERS = ("other/clarinet", "other/saxophone")
 
 
 @pytest.fixture

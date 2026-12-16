@@ -652,6 +652,32 @@ def meter_gains(state: MixState, stem_names: list[str] | tuple[str, ...],
     return {name: rules.heard_gain(name) for name in (*rules.units, *rules.lines, *rules.shared)}
 
 
+def is_inside_recording(state: MixState, track: str, curated: CuratedMix = NO_CURATION) -> bool:
+    """A shared track (a percussion instrument) whose sound is still inside its group's recording: neither it nor a
+    group above it plays as MIDI, so it cannot sound apart from the group."""
+    node = track
+    while node in curated.shared:
+        if state.settings(node).source == TrackSource.MIDI:
+            return False
+        node = curated.shared[node]
+    return track in curated.shared and state.settings(node).source != TrackSource.MIDI
+
+
+def with_track_solo(state: MixState, track: str, is_solo: bool, curated: CuratedMix = NO_CURATION) -> MixState:
+    """`state` with the S of a track changed. A shared track (a percussion instrument) cannot sound alone while its
+    sound is inside its group's recording, so soloing it makes it play as MIDI, where it does; taking its S off leaves
+    it as it is."""
+    result = state.copy()
+    settings = replace(result.settings(track), is_soloed=is_solo)
+    if is_solo and is_inside_recording(state, track, curated):
+        settings = replace(settings, source=TrackSource.MIDI)
+    if settings.is_default():
+        result.tracks.pop(track, None)
+    else:
+        result.tracks[track] = settings
+    return result
+
+
 def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
                     curated: CuratedMix = NO_CURATION) -> bool:
     """Everything sounds as in the recording: then the original audio plays, not the sum of tracks."""

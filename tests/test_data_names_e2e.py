@@ -51,7 +51,7 @@ def test_the_curated_and_discarded_tracks_change_language_live(qtbot, window):
     section = panel(window).curation_section
     click(section.discarded_toggle)
     assert rows(window)["other/woodwind"].name_label.text() == "Woodwinds"
-    assert rows(window)["other/trumpet"].name_label.text() == "Trumpet"
+    assert rows(window)["other/clarinet"].name_label.text() == "Clarinet"
     assert rows(window)["other/accordion"].name_label.text() == "Accordion or bandoneon (doubtful)"
     english = discarded_names(window)
     assert english["other/viola"] == "Viola" and english["other/bells"] == "Bells"
@@ -63,7 +63,7 @@ def test_the_curated_and_discarded_tracks_change_language_live(qtbot, window):
 
     assert install_language("es")
     assert rows(window)["other/woodwind"].name_label.text() == "Maderas"
-    assert rows(window)["other/trumpet"].name_label.text() == "Trompeta"
+    assert rows(window)["other/clarinet"].name_label.text() == "Clarinete"
     assert rows(window)["other/accordion"].name_label.text() == "Acordeón o bandoneón (dudoso)"
     spanish = discarded_names(window)
     assert spanish["other/viola"] == "Viola" and spanish["other/bells"] == "Campanas"

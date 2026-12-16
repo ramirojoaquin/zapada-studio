@@ -49,7 +49,7 @@ def band(tmp_path):
 
 def test_the_mix_sources_add_the_units_and_the_folded_heads(band):
     files = mix_source_paths(band, read_manifest(band.stems_manifest_file), read_curated_tracks(band.curation_file))
-    assert set(files) == {"bass", "guitar", "other", "other/woodwind", "other/trumpet", "other/saxophone",
+    assert set(files) == {"bass", "guitar", "other", "other/woodwind", "other/clarinet", "other/saxophone",
                           "other/organ", "other/accordion", "other/electric-guitar"}
     assert Path(files["other/saxophone"]).as_posix().endswith("heads/other/saxophone.flac")
     assert set(mix_source_paths(band, read_manifest(band.stems_manifest_file), None)) == set(TONES)

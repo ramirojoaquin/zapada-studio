@@ -102,6 +102,7 @@ class TransportBar(CompactBar):
         for mode in ListeningMode:
             self.listening.add_option(mode.value, lambda mode=mode: listening_label(mode),
                                       lambda: shortcut_tip("cycle_listening"))
+        self.listening.set_unselected_text(lambda: translate("TransportBar", "Mixed"))
         self.listening.set_current(DEFAULT_LISTENING_MODE.value)
         self.volume = VolumeControl(lambda: shortcut_tip("toggle_mute"))
         self.keyboard_button = ChipButton("", "painted.keyboard")

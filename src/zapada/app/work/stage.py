@@ -135,7 +135,6 @@ class Stage(QWidget):
     split_moved = Signal()
     layout_changed = Signal()
     all_parts_requested = Signal()
-    restore_requested = Signal(str)
     viewer_restore_requested = Signal()
     # The pointer described a note of a roll: its first time hint is no longer needed.
     roll_note_hovered = Signal()
@@ -188,12 +187,10 @@ class Stage(QWidget):
         self._piano_widgets = {"keyboard": self.keyboard_strip, "roll": self.roll_part}
         for name in PIANO_PART_ORDER["scroll"]:
             self.piano_splitter.addWidget(self._piano_widgets[name])
-        # The strip to show the video again goes outside the splitters (their saved heights do not change). The
-        # keyboard and the notes are not closed: each is a toggle of the piano viewer bar.
-        self.restore_buttons = {"video": RestorePartButton(lambda: self.tr("Show the video"), "toggle_video")}
+        # The strip to show a viewer again goes outside the splitters (their saved heights do not change). The video
+        # comes back with the header toggle and the Viewer menu; the keyboard and the notes are not closed: each is a
+        # toggle of the piano viewer bar.
         self.viewer_restore_button = RestorePartButton(lambda: self.tr("Show a viewer"), "choose_viewer")
-        for part, button in self.restore_buttons.items():
-            button.clicked.connect(lambda _checked=False, name=part: self.restore_requested.emit(name))
         self.viewer_restore_button.clicked.connect(self.viewer_restore_requested)
         self.piano_parts_options = PianoPartsOptions()
         self.piano_parts_options.part_clicked.connect(self._on_piano_part_clicked)
@@ -620,13 +617,9 @@ class Stage(QWidget):
         self.update_video_rect()
 
     def _apply_restore_buttons_visibility(self) -> None:
-        """The show-again strips: only out of full screen and only for what was closed (the video of a work without
-        video is not offered; without any viewer, the strip opens the Viewer menu). The video strip goes above the
-        top row, where the work view places it."""
-        can_restore = not self.is_fullscreen
-        self.restore_buttons["video"].setVisible(
-            can_restore and not self.visible_parts["video"] and not self.is_video_collapsed)
-        self.viewer_restore_button.setVisible(can_restore and not self.slots)
+        """The show-again strip: only out of full screen and only without any viewer, where it opens the Viewer
+        menu."""
+        self.viewer_restore_button.setVisible(not self.is_fullscreen and not self.slots)
 
     def is_part_shown(self, part: str) -> bool:
         """In full screen the video shows and, if it goes below, the keyboard; the notes hide (with the viewers over

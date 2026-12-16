@@ -7485,67 +7485,67 @@
         <translation>Egalizatorul acestei piste</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Low</source>
         <translation>Grave</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Mid</source>
         <translation>Medii</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>Mid Hz</source>
         <translation>Medii Hz</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>High</source>
         <translation>Înalte</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="274"/>
+        <location filename="../mixer/mixer_dock.py" line="275"/>
         <source>High-pass</source>
         <translation>Filtru trece-sus</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="413"/>
+        <location filename="../mixer/mixer_dock.py" line="416"/>
         <source>Master</source>
         <translation>General</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="417"/>
+        <location filename="../mixer/mixer_dock.py" line="420"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="458"/>
+        <location filename="../mixer/mixer_dock.py" line="461"/>
         <source>Close the mixer</source>
         <translation>Închide mixerul</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="475"/>
+        <location filename="../mixer/mixer_dock.py" line="478"/>
         <source>Metronome</source>
         <translation>Metronom</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="505"/>
+        <location filename="../mixer/mixer_dock.py" line="508"/>
         <source>restored</source>
         <translation>restabilit</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="509"/>
+        <location filename="../mixer/mixer_dock.py" line="512"/>
         <source>Mixer</source>
         <translation>Mixer</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Restore the mixer</source>
         <translation>Restabilește mixerul</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Maximize the mixer</source>
         <translation>Maximizează mixerul</translation>
     </message>
@@ -7554,25 +7554,25 @@
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="175"/>
-        <location filename="../mixer/multitrack_view.py" line="123"/>
+        <location filename="../mixer/multitrack_view.py" line="125"/>
         <source>Open</source>
         <translation>Deschide</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="260"/>
-        <location filename="../mixer/multitrack_view.py" line="215"/>
+        <location filename="../mixer/multitrack_view.py" line="257"/>
         <source>I play</source>
         <translation>Eu cânt</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="261"/>
-        <location filename="../mixer/multitrack_view.py" line="216"/>
+        <location filename="../mixer/multitrack_view.py" line="258"/>
         <source>I play this part</source>
         <translation>Eu cânt această partidă</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="263"/>
-        <location filename="../mixer/multitrack_view.py" line="220"/>
+        <location filename="../mixer/multitrack_view.py" line="262"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>Deschide în vizualizatorul ei (dublu clic pe culoar)</translation>
     </message>
@@ -7592,42 +7592,42 @@
         <translation>Adaugă o adnotare aici</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="152"/>
+        <location filename="../mixer/multitrack_lanes.py" line="159"/>
         <source>Queued for transcription</source>
         <translation>În coadă pentru transcriere</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="154"/>
+        <location filename="../mixer/multitrack_lanes.py" line="161"/>
         <source>Transcribing... {percent}</source>
         <translation>Se transcrie... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="157"/>
+        <location filename="../mixer/multitrack_lanes.py" line="164"/>
         <source>Could not transcribe</source>
         <translation>Nu s-a putut transcrie</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="158"/>
+        <location filename="../mixer/multitrack_lanes.py" line="165"/>
         <source>No notes yet</source>
         <translation>Încă nu există note</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="165"/>
+        <location filename="../mixer/multitrack_lanes.py" line="172"/>
         <source>Retry</source>
         <translation>Reîncearcă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="167"/>
+        <location filename="../mixer/multitrack_lanes.py" line="174"/>
         <source>Transcribe</source>
         <translation>Transcrie</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="174"/>
+        <location filename="../mixer/multitrack_lanes.py" line="181"/>
         <source>Muted: you play it</source>
         <translation>Mută: o cânți tu</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="175"/>
+        <location filename="../mixer/multitrack_lanes.py" line="182"/>
         <source>Guide, {percent} %</source>
         <translation>Ghid, {percent} %</translation>
     </message>
@@ -7652,7 +7652,7 @@
         <translation>Se caută secțiunile... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="362"/>
+        <location filename="../mixer/multitrack_section.py" line="363"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n partidă</numerusform>
@@ -7661,180 +7661,185 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="170"/>
+        <location filename="../mixer/multitrack_view.py" line="127"/>
+        <source>Split or join this track</source>
+        <translation>Împarte sau unește această pistă</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="180"/>
         <source>Show or hide its parts</source>
         <translation>Arată sau ascunde partidele sale</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="217"/>
+        <location filename="../mixer/multitrack_view.py" line="259"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>Eu cânt această partidă (notele ei nu sunt încă aici)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="222"/>
+        <location filename="../mixer/multitrack_view.py" line="264"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Vezi această parte ca orice instrument (flaut, vioară, ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="387"/>
+        <location filename="../mixer/multitrack_view.py" line="431"/>
         <source>Bars</source>
         <translation>Măsuri</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="388"/>
+        <location filename="../mixer/multitrack_view.py" line="432"/>
         <source>A-B loop: drag</source>
         <translation>Buclă A-B: trage</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="389"/>
-        <location filename="../mixer/multitrack_view.py" line="548"/>
+        <location filename="../mixer/multitrack_view.py" line="433"/>
+        <location filename="../mixer/multitrack_view.py" line="592"/>
         <source>Chords</source>
         <translation>Acorduri</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="391"/>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Sections</source>
         <translation>Secțiuni</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="392"/>
+        <location filename="../mixer/multitrack_view.py" line="436"/>
         <source>Click: loop</source>
         <translation>Clic: buclă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="451"/>
+        <location filename="../mixer/multitrack_view.py" line="495"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>Dă dublu clic pe un culoar sau pe „Deschide” ca să-l vezi în vizualizatorul lui</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="455"/>
+        <location filename="../mixer/multitrack_view.py" line="499"/>
         <source>Lane height</source>
         <translation>Înălțimea culoarelor</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="461"/>
+        <location filename="../mixer/multitrack_view.py" line="505"/>
         <source>Height of the lanes</source>
         <translation>Înălțimea culoarelor</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="466"/>
+        <location filename="../mixer/multitrack_view.py" line="510"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>Micșorează (Ctrl+rotiță)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="471"/>
+        <location filename="../mixer/multitrack_view.py" line="515"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>Mărește (Ctrl+rotiță)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="472"/>
+        <location filename="../mixer/multitrack_view.py" line="516"/>
         <source>Follow playhead</source>
         <translation>Urmărește cursorul de redare</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="473"/>
+        <location filename="../mixer/multitrack_view.py" line="517"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>Culoarele urmăresc cursorul de redare cât timp se redă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="476"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Mixer</source>
         <translation>Mixer</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="501"/>
-        <location filename="../mixer/multitrack_view.py" line="503"/>
+        <location filename="../mixer/multitrack_view.py" line="545"/>
+        <location filename="../mixer/multitrack_view.py" line="547"/>
         <source>the whole work</source>
         <translation>toată lucrarea</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="505"/>
+        <location filename="../mixer/multitrack_view.py" line="549"/>
         <source>closed</source>
         <translation>închis</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="507"/>
+        <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>on</source>
         <translation>activat</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="549"/>
+        <location filename="../mixer/multitrack_view.py" line="593"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>Opțiuni de acorduri: sursă, nume sau trepte, simplificare</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="555"/>
+        <location filename="../mixer/multitrack_view.py" line="599"/>
         <source>Source</source>
         <translation>Sursă</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="556"/>
+        <location filename="../mixer/multitrack_view.py" line="600"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="557"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>Notes</source>
         <translation>Note</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="559"/>
+        <location filename="../mixer/multitrack_view.py" line="603"/>
         <source>Written as</source>
         <translation>Scris ca</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="560"/>
+        <location filename="../mixer/multitrack_view.py" line="604"/>
         <source>Names</source>
         <translation>Nume</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="561"/>
+        <location filename="../mixer/multitrack_view.py" line="605"/>
         <source>Degrees</source>
         <translation>Trepte</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="562"/>
+        <location filename="../mixer/multitrack_view.py" line="606"/>
         <source>Both</source>
         <translation>Ambele</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="567"/>
+        <location filename="../mixer/multitrack_view.py" line="611"/>
         <source>Simplify</source>
         <translation>Simplifică</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="569"/>
+        <location filename="../mixer/multitrack_view.py" line="613"/>
         <source>Read again</source>
         <translation>Citește din nou</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="572"/>
+        <location filename="../mixer/multitrack_view.py" line="616"/>
         <source>Chord sheet</source>
         <translation>Fișă de acorduri</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="579"/>
+        <location filename="../mixer/multitrack_view.py" line="623"/>
         <source>audio, names, not simplified</source>
         <translation>audio, nume, nesimplificat</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>Clic: buclă · dublu clic: redenumește · trage o margine ca s-o muți</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="616"/>
+        <location filename="../mixer/multitrack_view.py" line="660"/>
         <source>Find again</source>
         <translation>Caută din nou</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="629"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>All parts</source>
         <translation>Toate partidele</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="630"/>
+        <location filename="../mixer/multitrack_view.py" line="674"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n pistă</numerusform>
@@ -7843,7 +7848,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="903"/>
+        <location filename="../mixer/multitrack_view.py" line="948"/>
         <source>{seconds} s</source>
         <translation>{seconds} s</translation>
     </message>
@@ -8880,7 +8885,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="367"/>
-        <location filename="../player/mix_control.py" line="1046"/>
+        <location filename="../player/mix_control.py" line="1050"/>
         <source>Could not seek: {error}</source>
         <translation>Nu s-a putut sări la poziție: {error}</translation>
     </message>
@@ -11460,7 +11465,7 @@ Lucrările existente nu se mută.</translation>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="519"/>
+        <location filename="../ui/controls.py" line="530"/>
         <source>Back to 100%</source>
         <translation>Înapoi la 100%</translation>
     </message>
@@ -11583,11 +11588,6 @@ Lucrările existente nu se mută.</translation>
     <name>Stage</name>
     <message>
         <location filename="../work/stage.py" line="193"/>
-        <source>Show the video</source>
-        <translation>Arată videoclipul</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>Arată un vizualizator</translation>
     </message>
@@ -13262,12 +13262,12 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="386"/>
+        <location filename="../mixer/tracks_panel.py" line="392"/>
         <source>Show or hide its pieces</source>
         <translation>Arată sau ascunde piesele ei</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="391"/>
+        <location filename="../mixer/tracks_panel.py" line="397"/>
         <source>I play</source>
         <translation>Eu cânt</translation>
     </message>
@@ -13275,7 +13275,7 @@ Dă clic ca să încerci din nou.</translation>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="164"/>
+        <location filename="../mixer/tracks_panel.py" line="169"/>
         <source>Volume: {percent} %</source>
         <translation>Volum: {percent} %</translation>
     </message>
@@ -13399,8 +13399,8 @@ Dă clic ca să încerci din nou.</translation>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="135"/>
-        <location filename="../mixer/multitrack_view.py" line="131"/>
-        <location filename="../mixer/tracks_panel.py" line="259"/>
+        <location filename="../mixer/multitrack_view.py" line="137"/>
+        <location filename="../mixer/tracks_panel.py" line="264"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
@@ -13410,234 +13410,236 @@ Dă clic ca să încerci din nou.</translation>
         <location filename="../mixer/mixer_dock.py" line="219"/>
         <location filename="../mixer/mixer_dock.py" line="221"/>
         <location filename="../mixer/mixer_dock.py" line="223"/>
-        <location filename="../mixer/multitrack_view.py" line="194"/>
-        <location filename="../mixer/multitrack_view.py" line="196"/>
-        <location filename="../mixer/multitrack_view.py" line="198"/>
-        <location filename="../mixer/tracks_panel.py" line="358"/>
-        <location filename="../mixer/tracks_panel.py" line="360"/>
+        <location filename="../mixer/multitrack_view.py" line="205"/>
+        <location filename="../mixer/multitrack_view.py" line="207"/>
+        <location filename="../mixer/multitrack_view.py" line="209"/>
+        <location filename="../mixer/tracks_panel.py" line="364"/>
+        <location filename="../mixer/tracks_panel.py" line="366"/>
         <source>off</source>
         <translation>dezactivat</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="136"/>
         <location filename="../mixer/mixer_dock.py" line="269"/>
-        <location filename="../mixer/multitrack_view.py" line="132"/>
-        <location filename="../mixer/tracks_panel.py" line="260"/>
+        <location filename="../mixer/multitrack_view.py" line="138"/>
+        <location filename="../mixer/multitrack_view.py" line="235"/>
+        <location filename="../mixer/tracks_panel.py" line="265"/>
         <location filename="../mixer/tracks_panel.py" line="460"/>
         <source>Mute this track</source>
         <translation>Pune această pistă pe mut</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="137"/>
-        <location filename="../mixer/multitrack_view.py" line="133"/>
-        <location filename="../mixer/tracks_panel.py" line="262"/>
+        <location filename="../mixer/multitrack_view.py" line="140"/>
+        <location filename="../mixer/tracks_panel.py" line="267"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="138"/>
-        <location filename="../mixer/mixer_dock.py" line="271"/>
-        <location filename="../mixer/multitrack_view.py" line="134"/>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
-        <location filename="../mixer/tracks_panel.py" line="461"/>
+        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/multitrack_view.py" line="141"/>
+        <location filename="../mixer/multitrack_view.py" line="237"/>
+        <location filename="../mixer/tracks_panel.py" line="268"/>
+        <location filename="../mixer/tracks_panel.py" line="462"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Solo: auzi doar pistele cu solo</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="225"/>
-        <location filename="../mixer/tracks_panel.py" line="362"/>
+        <location filename="../mixer/tracks_panel.py" line="368"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="289"/>
+        <location filename="../mixer/mixer_dock.py" line="290"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>Sunetul acestei piste: {sound}. Dă clic pentru a-l schimba.</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="577"/>
+        <location filename="../mixer/mixer_dock.py" line="580"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>Implicit</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="181"/>
+        <location filename="../mixer/tracks_panel.py" line="186"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="182"/>
+        <location filename="../mixer/tracks_panel.py" line="187"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>Redă această pistă ca MIDI în loc de înregistrarea ei</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="196"/>
+        <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Its own sound</source>
         <translation>Sunet propriu</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="274"/>
+        <location filename="../mixer/tracks_panel.py" line="280"/>
         <source>Change the sound of this track</source>
         <translation>Schimbă sunetul acestei piste</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="379"/>
+        <location filename="../mixer/tracks_panel.py" line="385"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>Se încarcă sunetul MIDI: {done} din {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="383"/>
+        <location filename="../mixer/tracks_panel.py" line="389"/>
         <source>Loading the MIDI sound...</source>
         <translation>Se încarcă sunetul MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="545"/>
-        <location filename="../mixer/tracks_panel.py" line="555"/>
+        <location filename="../mixer/tracks_panel.py" line="548"/>
+        <location filename="../mixer/tracks_panel.py" line="558"/>
         <source>All</source>
         <translation>Toate</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="546"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Totul sună: înregistrarea originală, cu Cântă împreună oprit</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="549"/>
+        <location filename="../mixer/tracks_panel.py" line="552"/>
         <source>Without my part</source>
         <translation>Fără partida mea</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="551"/>
+        <location filename="../mixer/tracks_panel.py" line="554"/>
         <source>Only my part</source>
         <translation>Doar partida mea</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="575"/>
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="578"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Optimize</source>
         <translation>Optimizează</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="635"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Pornește Cântă împreună: partida ta se face liniștită ca s-o cânți</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Sună doar partida ta, ca s-o înveți</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="819"/>
-        <location filename="../mixer/tracks_panel.py" line="820"/>
+        <location filename="../mixer/tracks_panel.py" line="822"/>
+        <location filename="../mixer/tracks_panel.py" line="823"/>
         <source>Confirm: it is {name}</source>
         <translation>Confirmă: este {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="826"/>
+        <location filename="../mixer/tracks_panel.py" line="829"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Scoate: las-o în fundalul mixului</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="827"/>
+        <location filename="../mixer/tracks_panel.py" line="830"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>Scoate {name}: las-o în fundalul mixului</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="831"/>
+        <location filename="../mixer/tracks_panel.py" line="834"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Elimină: las-o în interiorul {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="832"/>
+        <location filename="../mixer/tracks_panel.py" line="835"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Elimină {name}: las-o în interiorul {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="839"/>
+        <location filename="../mixer/tracks_panel.py" line="842"/>
         <source>Add {name} back to {track}</source>
         <translation>Adaugă {name} înapoi în {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="847"/>
+        <location filename="../mixer/tracks_panel.py" line="852"/>
         <source>Join its instruments into one track</source>
         <translation>Reunește instrumentele ei într-o singură pistă</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="848"/>
+        <location filename="../mixer/tracks_panel.py" line="853"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Reunește instrumentele lui {name} într-o singură pistă</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="850"/>
+        <location filename="../mixer/tracks_panel.py" line="855"/>
         <source>Split into instruments</source>
         <translation>Împarte în instrumente</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="851"/>
+        <location filename="../mixer/tracks_panel.py" line="856"/>
         <source>Split {name} into instruments</source>
         <translation>Împarte {name} în instrumente</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="853"/>
+        <location filename="../mixer/tracks_panel.py" line="858"/>
         <source>Join its lines into one track</source>
         <translation>Reunește liniile ei într-o singură pistă</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="854"/>
+        <location filename="../mixer/tracks_panel.py" line="859"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Reunește liniile lui {name} într-o singură pistă</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="856"/>
+        <location filename="../mixer/tracks_panel.py" line="861"/>
         <source>Split into lines</source>
         <translation>Împarte în linii</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="857"/>
+        <location filename="../mixer/tracks_panel.py" line="862"/>
         <source>Split {name} into lines</source>
         <translation>Împarte {name} în linii</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="872"/>
-        <location filename="../mixer/tracks_panel.py" line="879"/>
+        <location filename="../mixer/tracks_panel.py" line="877"/>
+        <location filename="../mixer/tracks_panel.py" line="884"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: este {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="875"/>
+        <location filename="../mixer/tracks_panel.py" line="880"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: nu este {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="882"/>
+        <location filename="../mixer/tracks_panel.py" line="887"/>
         <source>Recover {name}</source>
         <translation>Recuperează {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="905"/>
+        <location filename="../mixer/tracks_panel.py" line="910"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Randează mixul curent, viteza și înălțimea într-un fișier și redă acel fișier: folosește-l dacă redarea se sacadează</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="911"/>
+        <location filename="../mixer/tracks_panel.py" line="916"/>
         <source>Low guide, {percent} %</source>
         <translation>Ghid încet, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="913"/>
+        <location filename="../mixer/tracks_panel.py" line="918"/>
         <source>Muted: you play it</source>
         <translation>Mut: o cânți tu</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="920"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB din fundalul mixului</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piesă</numerusform>
@@ -13646,7 +13648,7 @@ Dă clic ca să încerci din nou.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="934"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>Lead and backing</source>
         <translation>Principală și acompaniament</translation>
     </message>
@@ -13656,17 +13658,17 @@ Dă clic ca să încerci din nou.</translation>
         <translation>Sunetul ei este în {group}: cânt-o ca MIDI ca s-o schimbi separat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="296"/>
+        <location filename="../mixer/tracks_panel.py" line="302"/>
         <source>What was found in the background mix</source>
         <translation>Ce s-a găsit în fundalul mixului</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="836"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Return {name} to the background mix</source>
         <translation>Întoarce {name} în fundalul mixului</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -13675,12 +13677,17 @@ Dă clic ca să încerci din nou.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="930"/>
         <source>Notes ready</source>
         <translation>Note gata</translation>
     </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="83"/>
+        <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
+        <translation>Solo: redă această pistă ca MIDI, deoarece sunetul ei este în interiorul sunetului grupului</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="938"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n linie</numerusform>
@@ -13689,87 +13696,87 @@ Dă clic ca să încerci din nou.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="951"/>
         <source>Doubtful: see below</source>
         <translation>Îndoielnic: vezi mai jos</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Name suggested: see below</source>
         <translation>Nume sugerat: vezi mai jos</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="950"/>
+        <location filename="../mixer/tracks_panel.py" line="955"/>
         <source>Not confirmed</source>
         <translation>Neconfirmat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="957"/>
         <source>Recovered by you</source>
         <translation>Recuperat de tine</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Also in {tracks}</source>
         <translation>Și în {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>Fiecare partidă cu note își redă MIDI-ul cu sunetul instrumentului ei. M, S și volumul fiecărei partide sunt pe culoarul ei.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Playing the original recording</source>
         <translation>Se redă înregistrarea originală</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="965"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Se redă mixul pistelor. M, S și volumul fiecărei piste sunt pe culoarul ei.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Playing the mix of the tracks</source>
         <translation>Se redă mixul pistelor</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="971"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Se mixează în direct. Dacă redarea se sacadează, Optimizează redă un fișier randat.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Optimizing...</source>
         <translation>Se optimizează...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Rendering the mix to a file.</source>
         <translation>Se randează mixul într-un fișier.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Optimized</source>
         <translation>Optimizat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Se redă fișierul randat: procesorul se odihnește.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Optimize again</source>
         <translation>Optimizează din nou</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Mixing live.</source>
         <translation>Se mixează în direct.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="984"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Mixul, viteza sau înălțimea s-au schimbat: fișierul optimizat nu se mai potrivește și pistele se mixează din nou în direct.</translation>
     </message>
@@ -13797,47 +13804,52 @@ Dă clic ca să încerci din nou.</translation>
         <translation>Setează sfârșitul buclei aici  (L)</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="122"/>
+        <location filename="../player/transport.py" line="105"/>
+        <source>Mixed</source>
+        <translation>Mixt</translation>
+    </message>
+    <message>
+        <location filename="../player/transport.py" line="123"/>
         <source>More controls</source>
         <translation>Mai multe controale</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="127"/>
+        <location filename="../player/transport.py" line="128"/>
         <source>Loop</source>
         <translation>Buclă</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="145"/>
+        <location filename="../player/transport.py" line="146"/>
         <source>Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.</source>
         <translation>Transpune în semitonuri; tempoul urmează înălțimea, ca la un pick-up. Ctrl+0 o elimină.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="146"/>
+        <location filename="../player/transport.py" line="147"/>
         <source>Transpose in semitones; the tempo does not change. Ctrl+0 removes it.</source>
         <translation>Transpune în semitonuri; tempoul nu se schimbă. Ctrl+0 o elimină.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="150"/>
+        <location filename="../player/transport.py" line="151"/>
         <source>Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. Click to set them apart again.</source>
         <translation>Înălțime și tempo cuplate: fiecare semiton schimbă și viteza, fără artefacte. Dă clic ca să le separi din nou.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="152"/>
+        <location filename="../player/transport.py" line="153"/>
         <source>Couple pitch and tempo, like a turntable: transposing also changes the speed, with no artifacts. Click to couple them.</source>
         <translation>Cuplează înălțimea și tempoul, ca la un pick-up: transpunerea schimbă și viteza, fără artefacte. Dă clic ca să le cuplezi.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="156"/>
+        <location filename="../player/transport.py" line="157"/>
         <source>The speed follows the transposition while pitch and tempo are coupled. Uncouple them to set it freely.</source>
         <translation>Viteza urmează transpunerea cât timp înălțimea și tempoul sunt cuplate. Decuplează-le ca s-o setezi liber.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="295"/>
+        <location filename="../player/transport.py" line="296"/>
         <source>Piano: {placement} ▾</source>
         <translation>Pian: {placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="297"/>
+        <location filename="../player/transport.py" line="298"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>Claviatură pe ecran complet: {placement}  ({keys})</translation>
     </message>
@@ -15130,57 +15142,57 @@ Detalii: {detail}</translation>
         <translation>Exportă</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="571"/>
+        <location filename="../work/work_view.py" line="569"/>
         <source>Notes of {track} on the stage</source>
         <translation>Notele din {track} pe scenă</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="821"/>
+        <location filename="../work/work_view.py" line="819"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Nu s-a putut citi vizualizarea salvată: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="900"/>
+        <location filename="../work/work_view.py" line="898"/>
         <source>Could not save the view: {error}</source>
         <translation>Nu s-a putut salva vizualizarea: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="955"/>
+        <location filename="../work/work_view.py" line="953"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>Lipsește sunetul acestei lucrări. Refă pasul Import pentru a-l obține din nou.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="965"/>
+        <location filename="../work/work_view.py" line="963"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>Lipsește videoul acestei lucrări. Refă pasul Import pentru a-l obține din nou.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="976"/>
+        <location filename="../work/work_view.py" line="974"/>
         <source>Redo Import</source>
         <translation>Refă Import</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="983"/>
+        <location filename="../work/work_view.py" line="981"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>Această lucrare nu are sunet randat: notele se văd, dar nu se aude nimic. Importă din nou fișierul pentru a încerca să-l creezi.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="968"/>
+        <location filename="../work/work_view.py" line="966"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Lipsește proxy-ul de editare: se redă originalul (pașii pe cadre nu vor fi instantanei).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1100"/>
+        <location filename="../work/work_view.py" line="1098"/>
         <source>This work has no video</source>
         <translation>Această lucrare nu are video</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1172"/>
+        <location filename="../work/work_view.py" line="1170"/>
         <source>Keyboard: full width</source>
         <translation>Claviatură: lățime completă</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1173"/>
+        <location filename="../work/work_view.py" line="1171"/>
         <source>Keyboard: manual alignment</source>
         <translation>Claviatură: aliniere manuală</translation>
     </message>

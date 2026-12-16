@@ -41,7 +41,7 @@ from zapada.app.mixer.mixer_controls import (
     pan_text,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.mixer.tracks_panel import make_sound_menu, make_source_button, make_toggle_letter
+from zapada.app.mixer.tracks_panel import locked_solo_tooltip, make_sound_menu, make_source_button, make_toggle_letter
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.ui import theme
 from zapada.app.ui.controls import ElidedLabel, IconButton, set_property
@@ -268,7 +268,8 @@ class ChannelStrip(QFrame):
         set_tooltip_keeping_reset_hint(self.mute_button,
                                        self._lock_reason or translate("TracksPanel", "Mute this track"))
         set_tooltip_keeping_reset_hint(
-            self.solo_button, self._lock_reason or translate("TracksPanel", "Solo: hear only the soloed tracks"))
+            self.solo_button, locked_solo_tooltip() if self._lock_reason
+            else translate("TracksPanel", "Solo: hear only the soloed tracks"))
         labels = {"low": translate("Mixer", "Low"), "mid": translate("Mixer", "Mid"),
                   "mid_hz": translate("Mixer", "Mid Hz"), "high": translate("Mixer", "High"),
                   "high_pass": translate("Mixer", "High-pass")}
@@ -325,9 +326,10 @@ class ChannelStrip(QFrame):
         self._refresh_lock()
 
     def set_locked(self, reason: str) -> None:
-        """A track whose sound is inside its group's file (a percussion instrument) cannot be muted, soloed, leveled,
-        panned or equalized alone while the group plays its recording: `reason` says why in their tooltips and its
-        source button is hidden (the group's decides). Empty `reason` gives the controls back."""
+        """A track whose sound is inside its group's file (a percussion instrument) cannot be muted, leveled, panned or
+        equalized alone while the group plays its recording: `reason` says why in their tooltips and its source button
+        is hidden (the group's decides). Its S stays on: soloing it plays it as MIDI. Empty `reason` gives the
+        controls back."""
         self._lock_reason = reason
         self.source_button.setVisible(not reason)
         self.pan.set_lock_reason(reason)
@@ -337,7 +339,8 @@ class ChannelStrip(QFrame):
 
     def _refresh_lock(self) -> None:
         is_free = self._is_available and not self._lock_reason
-        for widget in (self.mute_button, self.solo_button, self.pan, self.eq_button):
+        self.solo_button.setEnabled(self._is_available)
+        for widget in (self.mute_button, self.pan, self.eq_button):
             widget.setEnabled(is_free)
         self.fader.setEnabled(is_free and not self._is_muted)
 

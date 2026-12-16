@@ -115,12 +115,13 @@ def test_the_solo_of_a_group_leaves_only_its_children_sounding(setup):
 
 def test_a_percussion_instrument_is_off_on_the_original_and_on_with_midi(setup):
     shakers = setup.row(SHAKERS)
-    assert not shakers.mute_button.isEnabled() and not shakers.solo_button.isEnabled()
+    assert not shakers.mute_button.isEnabled() and shakers.solo_button.isEnabled()
     assert not shakers.volume.slider.isEnabled()
     assert shakers.source_button.isHidden()
     reason = shakers.mute_button.toolTip().splitlines()[0]
     assert reason == "Its sound is inside Percussion: play it as MIDI to change it alone"
-    assert reason in shakers.solo_button.toolTip() and reason in shakers.volume.slider.toolTip()
+    assert reason in shakers.volume.slider.toolTip()
+    assert "plays this track as MIDI" in shakers.solo_button.toolTip()
     click(setup.row("drums").source_button)
     assert setup.player.state.settings("drums").source == TrackSource.MIDI
     assert shakers.mute_button.isEnabled() and shakers.solo_button.isEnabled() and shakers.volume.slider.isEnabled()
@@ -131,6 +132,29 @@ def test_a_percussion_instrument_is_off_on_the_original_and_on_with_midi(setup):
     assert setup.gains()["drums/congas"] > 0
     click(setup.row("drums").source_button)
     assert not shakers.mute_button.isEnabled()
+
+
+def test_the_solo_of_a_percussion_instrument_in_the_panel_plays_only_it_as_midi(setup):
+    shakers = setup.row(SHAKERS)
+    click(shakers.solo_button)
+    state = setup.player.mix_state()
+    assert state.settings(SHAKERS).is_soloed and state.settings(SHAKERS).source == TrackSource.MIDI
+    assert state.settings("drums").source == TrackSource.ORIGINAL
+    gains = setup.gains()
+    assert gains[SHAKERS] == 1.0
+    assert {track for track, gain in gains.items() if gain > 0 and track.startswith("drums/")} == {SHAKERS}
+    assert gains["guitar"] == 0 and gains["lead_vocals"] == 0
+    assert shakers.mute_button.isEnabled() and shakers.volume.slider.isEnabled()
+    click(shakers.solo_button)
+    assert setup.gains()["guitar"] > 0 and setup.gains()["drums/congas"] > 0
+    assert setup.player.mix_state().settings("drums").source == TrackSource.ORIGINAL
+
+
+@pytest.mark.parametrize("track,sibling", [("other/trumpet", "other/trombone"), ("lead_vocals", "backing_vocals")])
+def test_the_solo_of_a_family_or_voices_child_in_the_panel_plays_only_that_child(setup, track, sibling):
+    click(setup.row(track).solo_button)
+    gains = setup.gains()
+    assert gains[track] == 1.0 and gains[sibling] == 0 and gains["guitar"] == 0 and gains[SHAKERS] == 0
 
 
 def test_a_percussion_instrument_set_to_midi_by_itself_is_enabled_too(setup):
@@ -213,9 +237,10 @@ def test_a_locked_strip_of_the_docked_mixer_is_off_and_gives_its_controls_back(q
     reason = "Its sound is inside Percussion: play it as MIDI to change it alone"
     dock.set_locked_tracks({SHAKERS: reason})
     locked, free = dock.strips[SHAKERS], dock.strips["drums"]
-    for widget in (locked.mute_button, locked.solo_button, locked.pan, locked.fader, locked.eq_button):
+    for widget in (locked.mute_button, locked.pan, locked.fader, locked.eq_button):
         assert not widget.isEnabled()
         assert widget.toolTip().startswith(reason)
+    assert locked.solo_button.isEnabled() and "plays this track as MIDI" in locked.solo_button.toolTip()
     assert locked.source_button.isHidden()
     assert free.mute_button.isEnabled() and free.fader.isEnabled() and not free.source_button.isHidden()
     muted = []
@@ -226,6 +251,7 @@ def test_a_locked_strip_of_the_docked_mixer_is_off_and_gives_its_controls_back(q
     for widget in (locked.mute_button, locked.solo_button, locked.pan, locked.fader, locked.eq_button):
         assert widget.isEnabled()
         assert reason not in widget.toolTip()
+    assert "plays this track as MIDI" not in locked.solo_button.toolTip()
     assert not locked.source_button.isHidden()
     click(locked.mute_button)
     assert muted == [SHAKERS]
@@ -253,3 +279,13 @@ def test_the_player_reads_the_percussion_instruments_as_tracks_inside_the_drums(
     assert set(shared) <= set(host.mix_track_ids())
     assert len(host.mix_track_ids()) == len(set(host.mix_track_ids()))
     assert host.errors == []
+
+
+def test_joining_the_brass_never_joins_it_with_the_woodwinds(qtbot):
+    setup = Setup(qtbot, JOIN_BRASS)
+    brass, woodwind = find_node(setup.tree, "other/brass"), find_node(setup.tree, "other/woodwind")
+    assert brass.children == () and {child.id for child in woodwind.children} == {"other/saxophone", "other/flute"}
+    assert brass.parent is None and woodwind.parent is None
+    assert {member.key for member in brass.unit.members}.isdisjoint(member.key for member in woodwind.unit.members)
+    commands = {node.id: [command.action for command in setup.panel.split_commands(node)] for node in (brass, woodwind)}
+    assert commands == {"other/brass": ["split"], "other/woodwind": ["join"]}

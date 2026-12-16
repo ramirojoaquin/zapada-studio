@@ -28,7 +28,7 @@ from zapada.separation import grouping
 pytestmark = pytest.mark.usefixtures("process_pool", "english")
 
 SECONDS = 20.0
-MEMBERS = ("other/trumpet", "other/saxophone")
+MEMBERS = ("other/clarinet", "other/saxophone")
 
 
 @pytest.fixture

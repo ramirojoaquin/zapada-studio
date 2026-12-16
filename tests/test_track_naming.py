@@ -105,10 +105,10 @@ def test_only_whole_tracks_are_offered_a_name():
     payload = curation_payload(with_question=True)
     payload["naming"] = {"model": "zapada-track-classifier-1.npz", "tracks": {
         key: naming_entry("saxophone")
-        for key in ("other/woodwind", "other/organ", "other/accordion", "other/trumpet", "other/saxophone")}}
+        for key in ("other/woodwind", "other/organ", "other/accordion", "other/clarinet", "other/saxophone")}}
     attach_suggestions(payload["units"], payload["naming"])
     suggested = {node["key"] for node in stored_nodes(payload["units"]) if "suggestion" in node}
-    assert suggested == {"other/organ", "other/trumpet"}  # the saxophone is only told its own name
+    assert suggested == {"other/organ", "other/clarinet"}  # the saxophone is only told its own name
 
 
 def test_winds_that_do_not_tell_brass_from_woodwind_apart_are_one_track_the_classifier_may_name():

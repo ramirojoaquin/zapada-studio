@@ -32,11 +32,11 @@ def test_band_units_hang_from_other_and_the_wind_family_holds_its_children(paths
     tracks = read_curated_tracks(paths.curation_file)
     assert [unit.key for unit in tracks.units] == ["other/woodwind", "other/organ", "other/accordion"]
     wind = tracks.unit("other/woodwind")
-    assert [child.key for child in wind.children] == ["other/trumpet", "other/saxophone"]
+    assert [child.key for child in wind.children] == ["other/clarinet", "other/saxophone"]
     assert all(child.parent == "other/woodwind" for child in wind.children)
     assert wind.parent == "other"
     mix = tracks.mix()
-    assert mix.parents == {"other/woodwind": "other", "other/trumpet": "other/woodwind",
+    assert mix.parents == {"other/woodwind": "other", "other/clarinet": "other/woodwind",
                            "other/saxophone": "other/woodwind", "other/organ": "other", "other/accordion": "other"}
     assert mix.folds == {"other/electric-guitar": "guitar"}
     assert tracks.source_files()["other/saxophone"] == "heads/other/saxophone.flac"
@@ -44,7 +44,7 @@ def test_band_units_hang_from_other_and_the_wind_family_holds_its_children(paths
 
 def test_the_suggested_instrument_comes_from_the_unit():
     tracks = build_curated_tracks(curation_payload())
-    assert tracks.unit("other/trumpet").instrument == "trumpet-bb"
+    assert tracks.unit("other/clarinet").instrument == "clarinet-bb"
     assert tracks.unit("other/saxophone").instrument == "alto-sax"
     assert "tenor-sax" in tracks.unit("other/saxophone").instruments
     assert tracks.unit("other/organ").instruments == ("organ",)
@@ -133,7 +133,7 @@ def test_removing_a_unit_sends_it_to_discarded_and_recovering_it_undoes_that(pat
     record_curation_decision(paths.curation_file, "other/saxophone", "remove")
     tracks = read_curated_tracks(paths.curation_file)
     # R2: Woodwinds left with one instrument is that instrument.
-    assert tracks.unit("other/woodwind") is None and tracks.unit("other/trumpet").parent == "other"
+    assert tracks.unit("other/woodwind") is None and tracks.unit("other/clarinet").parent == "other"
     removed = next(item for item in tracks.discarded if item.key == "other/saxophone")
     assert removed.kind == REMOVED_KIND and removed.is_recoverable
     assert "other/saxophone" not in tracks.mix().parents
@@ -146,8 +146,8 @@ def test_removing_a_unit_sends_it_to_discarded_and_recovering_it_undoes_that(pat
 def test_removing_a_family_removes_its_children_too(paths):
     record_curation_decision(paths.curation_file, "other/woodwind", "remove")
     tracks = read_curated_tracks(paths.curation_file)
-    assert tracks.unit("other/woodwind") is None and tracks.unit("other/trumpet") is None
-    assert {"other/woodwind", "other/trumpet", "other/saxophone"} <= {item.key for item in tracks.discarded}
+    assert tracks.unit("other/woodwind") is None and tracks.unit("other/clarinet") is None
+    assert {"other/woodwind", "other/clarinet", "other/saxophone"} <= {item.key for item in tracks.discarded}
 
 
 def test_answering_a_doubtful_unit_names_it_and_confirms_it(paths):

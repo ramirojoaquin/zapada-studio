@@ -144,12 +144,12 @@ def test_each_line_has_its_row_in_tracks_and_is_chosen_in_i_play(qtbot, mix_wind
         row = rows[track]
         panel.scroll.ensureWidgetVisible(row)
         click(row.mute_button)
-        assert player.state.tracks[track].is_muted and row.mute_button.isChecked()
+        assert player.state.settings(track).is_muted and row.mute_button.isChecked()
         click(row.mute_button)
         click(row.solo_button)
-        assert player.state.tracks[track].is_soloed
+        assert player.state.settings(track).is_soloed
         click(row.solo_button)
-        assert not player.state.tracks[track].is_soloed
+        assert not player.state.settings(track).is_soloed
 
     control, popover = view.mix.control, view.mix.popover
     click(control.switch)

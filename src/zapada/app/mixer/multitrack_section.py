@@ -17,7 +17,7 @@ from zapada.app.mixer.mixer_dock import MixerDock
 from zapada.app.mixer.multitrack_canvas import CHORDS_ROW_KEY, SECTIONS_ROW_KEY
 from zapada.app.mixer.multitrack_lanes import LaneContent, LyricSyllable, build_lyric_syllables
 from zapada.app.mixer.multitrack_view import MultitrackView
-from zapada.app.mixer.tracks_panel import lock_reason
+from zapada.app.mixer.tracks_panel import CurationCommand, lock_reason
 from zapada.app.player.controller import PlayerController
 from zapada.app.player.listening import VOLUME_CURVE_EXPONENT
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
@@ -270,6 +270,7 @@ class MultitrackSection(QObject):
         self.mix.add_click_strip(dock.click_strip)
         view.open_requested.connect(self.open_requested)
         view.read_as_requested.connect(self.read_as_requested)
+        view.curation_requested.connect(lambda key, action: self.mix.decide_curation(key, action))
         view.annotation_requested.connect(self.annotation_requested)
         view.transcribe_requested.connect(self.transcribe_requested)
         view.seek_requested.connect(self.controller.seek)
@@ -364,13 +365,19 @@ class MultitrackSection(QObject):
             return LaneContent(row.track, lambda: track_label(node), subtitle, color, node_icon(node),
                                row.drawing, row.range_low, row.range_high, can_transcribe=False,
                                transcription=LaneTranscription(LaneNotes.HAS_NOTES), families=row.families,
-                               is_group=row.is_group, is_family=True)
+                               is_group=row.is_group, is_family=True,
+                               curation_commands=lambda: self._curation_commands(node))
         part = next(part for part in self.stage_slots.parts if part.track == lane.track)
         return LaneContent(lane.track, lambda: track_label(part), lambda: track_caption(part), part_color(part),
                            part_icon(part), lane.drawing, lane.range_low, lane.range_high, lane.can_transcribe,
                            transcription=LaneTranscription(LaneNotes.HAS_NOTES if lane.has_notes
                                                            else LaneNotes.MISSING),
-                           families=row.families, is_group=row.is_group)
+                           families=row.families, is_group=row.is_group,
+                           curation_commands=lambda: self._curation_commands(row.node))
+
+    def _curation_commands(self, node: TrackNode) -> list[CurationCommand]:
+        """Split or Join of the family or section a lane stands for: the Tracks panel's own commands."""
+        return self.mix.panel.split_commands(node)
 
     def _color_source(self, node: TrackNode) -> TrackNode:
         """The node whose color a derived percussion instrument takes: its parent's (the drums), as it has no
@@ -552,7 +559,10 @@ class MultitrackSection(QObject):
                     widget.setEnabled(track in present)
         self.dock.set_available(present)
         locked = locked_tracks(self.mix.tree, state)
-        self.dock.set_locked_tracks({track: lock_reason(group) for track, group in locked.items()})
+        reasons = {track: lock_reason(group) for track, group in locked.items()}
+        for track, header in self.view.headers.items():
+            header.set_locked(reasons.get(track, ""))
+        self.dock.set_locked_tracks(reasons)
         player = self.mix.player
         audible = set(audible_tracks(self.mix.tree, player.current_source_gains(), player.current_meter_gains()))
         self.view.set_audible(audible, mine or "",

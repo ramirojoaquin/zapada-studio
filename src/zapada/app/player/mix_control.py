@@ -51,6 +51,7 @@ from zapada.audio.mix_state import (
     source_gains,
     source_pans,
     volume_slider,
+    with_track_solo,
 )
 from zapada.audio.part_audio import current_renders, list_note_parts
 from zapada.audio.soundfont import SAMPLE_RATE as FLUIDSYNTH_SAMPLE_RATE
@@ -580,7 +581,10 @@ class MixControlMixin:
         self._change_track(track_id, lambda settings: replace(settings, is_muted=is_muted))
 
     def set_track_solo(self, track_id: str, is_solo: bool) -> None:
-        self._change_track(track_id, lambda settings: replace(settings, is_soloed=is_solo))
+        """S of a track. A percussion instrument whose sound is inside its group's recording plays as MIDI while it is
+        soloed (`with_track_solo`): it cannot sound alone from the recording."""
+        self._check_track(track_id)
+        self._change_mix(with_track_solo(self._mix_state, track_id, is_solo, self._curated_mix))
 
     def apply_preset(self, preset: MixPreset) -> None:
         self._change_mix(apply_preset(self._mix_state, preset))

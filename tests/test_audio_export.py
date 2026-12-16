@@ -187,8 +187,8 @@ def test_the_curated_units_of_other_are_exportable_tracks_in_its_place(tmp_path)
     write_curation(paths, SECONDS)
     tracks = exportable_tracks(paths)
     assert [node.id for node in tracks.tree] == ["bass", "other/woodwind", "other/organ", "other/accordion"]
-    assert [child.id for child in tracks.tree[1].children] == ["other/trumpet", "other/saxophone"]
-    assert {"other/woodwind", "other/trumpet", "other/saxophone"} <= tracks.with_audio
+    assert [child.id for child in tracks.tree[1].children] == ["other/clarinet", "other/saxophone"]
+    assert {"other/woodwind", "other/clarinet", "other/saxophone"} <= tracks.with_audio
 
 
 def test_a_work_without_separation_has_no_exportable_tracks(tmp_path):

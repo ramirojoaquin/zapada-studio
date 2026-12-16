@@ -23,7 +23,7 @@ def test_a_curated_other_does_not_count_its_old_family_notes_on_the_card(tmp_pat
     # Other was transcribed whole before the curation split it: track-other is a stale file, not a lane any more.
     paths = make_work(tmp_path, {"bass": -16.0, "piano": -30.0, "other": -20.0})
     write_curation(paths, seconds=0.2, with_question=False)
-    write_stale_notes(paths, ("track-bass", "track-other", "track-other-trumpet"))
+    write_stale_notes(paths, ("track-bass", "track-other", "track-other-clarinet"))
     lanes = build_lanes(tmp_path)
     count = count_work_tracks(paths)
     assert count.total == len(lanes) == 5
@@ -54,6 +54,6 @@ def test_a_work_without_stems_counts_its_track_notes(tmp_path):
     paths = WorkPaths(tmp_path)
     paths.midi_dir.mkdir(parents=True)
     paths.work_file.write_text(json.dumps({"version": 1, "title": "Band", "kind": "audio"}), encoding="utf-8")
-    write_stale_notes(paths, ("track-bass", "track-drums", "track-other-trumpet", "track-other-trumpet~1"))
+    write_stale_notes(paths, ("track-bass", "track-drums", "track-other-clarinet", "track-other-clarinet~1"))
     count = count_work_tracks(paths)
     assert (count.total, count.transcribed, count.separated) == (3, 3, False)

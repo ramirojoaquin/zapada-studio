@@ -28,6 +28,7 @@ from zapada.audio.mix_state import (
     save_mix_state,
     source_gains,
     volume_slider,
+    with_track_solo,
 )
 from zapada.audio.track_tree import active_preset
 from zapada.errors import CodedError
@@ -196,7 +197,7 @@ class FakeMixPlayer(QObject):
         self._changed("set_track_muted", track_id, is_muted)
 
     def set_track_solo(self, track_id: str, is_solo: bool) -> None:
-        self._track(track_id).is_soloed = is_solo
+        self.state = with_track_solo(self.state, track_id, is_solo, self._curated_mix())
         self._changed("set_track_solo", track_id, is_solo)
 
     def set_track_source(self, track_id: str, source: str) -> None:

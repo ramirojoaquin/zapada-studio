@@ -7485,67 +7485,67 @@
         <translation>Эквалайзер этой дорожки</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Low</source>
         <translation>НЧ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/mixer_dock.py" line="273"/>
         <source>Mid</source>
         <translation>СЧ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>Mid Hz</source>
         <translation>СЧ Гц</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="273"/>
+        <location filename="../mixer/mixer_dock.py" line="274"/>
         <source>High</source>
         <translation>ВЧ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="274"/>
+        <location filename="../mixer/mixer_dock.py" line="275"/>
         <source>High-pass</source>
         <translation>Фильтр высоких частот</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="413"/>
+        <location filename="../mixer/mixer_dock.py" line="416"/>
         <source>Master</source>
         <translation>Общий</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="417"/>
+        <location filename="../mixer/mixer_dock.py" line="420"/>
         <source>{db} dB</source>
         <translation>{db} дБ</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="458"/>
+        <location filename="../mixer/mixer_dock.py" line="461"/>
         <source>Close the mixer</source>
         <translation>Закрыть микшер</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="475"/>
+        <location filename="../mixer/mixer_dock.py" line="478"/>
         <source>Metronome</source>
         <translation>Метроном</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="505"/>
+        <location filename="../mixer/mixer_dock.py" line="508"/>
         <source>restored</source>
         <translation>восстановлено</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="509"/>
+        <location filename="../mixer/mixer_dock.py" line="512"/>
         <source>Mixer</source>
         <translation>Микшер</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Restore the mixer</source>
         <translation>Восстановить микшер</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="515"/>
+        <location filename="../mixer/mixer_dock.py" line="518"/>
         <source>Maximize the mixer</source>
         <translation>Развернуть микшер</translation>
     </message>
@@ -7554,25 +7554,25 @@
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="175"/>
-        <location filename="../mixer/multitrack_view.py" line="123"/>
+        <location filename="../mixer/multitrack_view.py" line="125"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="260"/>
-        <location filename="../mixer/multitrack_view.py" line="215"/>
+        <location filename="../mixer/multitrack_view.py" line="257"/>
         <source>I play</source>
         <translation>Я играю</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="261"/>
-        <location filename="../mixer/multitrack_view.py" line="216"/>
+        <location filename="../mixer/multitrack_view.py" line="258"/>
         <source>I play this part</source>
         <translation>Я играю эту партию</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="263"/>
-        <location filename="../mixer/multitrack_view.py" line="220"/>
+        <location filename="../mixer/multitrack_view.py" line="262"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>Открыть в её визуализаторе (дважды щёлкните дорожку)</translation>
     </message>
@@ -7592,42 +7592,42 @@
         <translation>Добавить здесь заметку</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="152"/>
+        <location filename="../mixer/multitrack_lanes.py" line="159"/>
         <source>Queued for transcription</source>
         <translation>В очереди на транскрипцию</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="154"/>
+        <location filename="../mixer/multitrack_lanes.py" line="161"/>
         <source>Transcribing... {percent}</source>
         <translation>Транскрипция... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="157"/>
+        <location filename="../mixer/multitrack_lanes.py" line="164"/>
         <source>Could not transcribe</source>
         <translation>Не удалось транскрибировать</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="158"/>
+        <location filename="../mixer/multitrack_lanes.py" line="165"/>
         <source>No notes yet</source>
         <translation>Нот пока нет</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="165"/>
+        <location filename="../mixer/multitrack_lanes.py" line="172"/>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="167"/>
+        <location filename="../mixer/multitrack_lanes.py" line="174"/>
         <source>Transcribe</source>
         <translation>Транскрибировать</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="174"/>
+        <location filename="../mixer/multitrack_lanes.py" line="181"/>
         <source>Muted: you play it</source>
         <translation>Заглушено: вы играете её сами</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="175"/>
+        <location filename="../mixer/multitrack_lanes.py" line="182"/>
         <source>Guide, {percent} %</source>
         <translation>Подсказка, {percent} %</translation>
     </message>
@@ -7652,7 +7652,7 @@
         <translation>Поиск секций... {percent}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_section.py" line="362"/>
+        <location filename="../mixer/multitrack_section.py" line="363"/>
         <source>%n parts</source>
         <translation>
             <numerusform>%n партия</numerusform>
@@ -7661,180 +7661,185 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="170"/>
+        <location filename="../mixer/multitrack_view.py" line="127"/>
+        <source>Split or join this track</source>
+        <translation>Разделить или объединить эту дорожку</translation>
+    </message>
+    <message>
+        <location filename="../mixer/multitrack_view.py" line="180"/>
         <source>Show or hide its parts</source>
         <translation>Показать или скрыть его партии</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="217"/>
+        <location filename="../mixer/multitrack_view.py" line="259"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>Я играю эту партию (её нот пока нет)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="222"/>
+        <location filename="../mixer/multitrack_view.py" line="264"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>Показать эту партию как любой инструмент (флейта, скрипка, ...)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="387"/>
+        <location filename="../mixer/multitrack_view.py" line="431"/>
         <source>Bars</source>
         <translation>Такты</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="388"/>
+        <location filename="../mixer/multitrack_view.py" line="432"/>
         <source>A-B loop: drag</source>
         <translation>Цикл A-B: перетащите</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="389"/>
-        <location filename="../mixer/multitrack_view.py" line="548"/>
+        <location filename="../mixer/multitrack_view.py" line="433"/>
+        <location filename="../mixer/multitrack_view.py" line="592"/>
         <source>Chords</source>
         <translation>Аккорды</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="391"/>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="435"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Sections</source>
         <translation>Секции</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="392"/>
+        <location filename="../mixer/multitrack_view.py" line="436"/>
         <source>Click: loop</source>
         <translation>Щелчок: цикл</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="451"/>
+        <location filename="../mixer/multitrack_view.py" line="495"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>Дважды щёлкните дорожку или нажмите «Открыть», чтобы увидеть её в визуализаторе</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="455"/>
+        <location filename="../mixer/multitrack_view.py" line="499"/>
         <source>Lane height</source>
         <translation>Высота дорожек</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="461"/>
+        <location filename="../mixer/multitrack_view.py" line="505"/>
         <source>Height of the lanes</source>
         <translation>Высота дорожек</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="466"/>
+        <location filename="../mixer/multitrack_view.py" line="510"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>Уменьшить (Ctrl+колесо)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="471"/>
+        <location filename="../mixer/multitrack_view.py" line="515"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>Увеличить (Ctrl+колесо)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="472"/>
+        <location filename="../mixer/multitrack_view.py" line="516"/>
         <source>Follow playhead</source>
         <translation>Следовать за курсором</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="473"/>
+        <location filename="../mixer/multitrack_view.py" line="517"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>Дорожки следуют за курсором воспроизведения</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="476"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Mixer</source>
         <translation>Микшер</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="501"/>
-        <location filename="../mixer/multitrack_view.py" line="503"/>
+        <location filename="../mixer/multitrack_view.py" line="545"/>
+        <location filename="../mixer/multitrack_view.py" line="547"/>
         <source>the whole work</source>
         <translation>всё произведение</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="505"/>
+        <location filename="../mixer/multitrack_view.py" line="549"/>
         <source>closed</source>
         <translation>закрыто</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="507"/>
+        <location filename="../mixer/multitrack_view.py" line="551"/>
         <source>on</source>
         <translation>вкл.</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="549"/>
+        <location filename="../mixer/multitrack_view.py" line="593"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>Параметры аккордов: источник, названия или ступени, упрощение</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="555"/>
+        <location filename="../mixer/multitrack_view.py" line="599"/>
         <source>Source</source>
         <translation>Источник</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="556"/>
+        <location filename="../mixer/multitrack_view.py" line="600"/>
         <source>Audio</source>
         <translation>Аудио</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="557"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>Notes</source>
         <translation>Ноты</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="559"/>
+        <location filename="../mixer/multitrack_view.py" line="603"/>
         <source>Written as</source>
         <translation>Запись</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="560"/>
+        <location filename="../mixer/multitrack_view.py" line="604"/>
         <source>Names</source>
         <translation>Названия</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="561"/>
+        <location filename="../mixer/multitrack_view.py" line="605"/>
         <source>Degrees</source>
         <translation>Ступени</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="562"/>
+        <location filename="../mixer/multitrack_view.py" line="606"/>
         <source>Both</source>
         <translation>Оба</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="567"/>
+        <location filename="../mixer/multitrack_view.py" line="611"/>
         <source>Simplify</source>
         <translation>Упростить</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="569"/>
+        <location filename="../mixer/multitrack_view.py" line="613"/>
         <source>Read again</source>
         <translation>Прочитать заново</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="572"/>
+        <location filename="../mixer/multitrack_view.py" line="616"/>
         <source>Chord sheet</source>
         <translation>Таблица аккордов</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="579"/>
+        <location filename="../mixer/multitrack_view.py" line="623"/>
         <source>audio, names, not simplified</source>
         <translation>аудио, названия, без упрощения</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="656"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>Щелчок: цикл · двойной щелчок: переименовать · перетащите край, чтобы сдвинуть</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="616"/>
+        <location filename="../mixer/multitrack_view.py" line="660"/>
         <source>Find again</source>
         <translation>Найти заново</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="629"/>
+        <location filename="../mixer/multitrack_view.py" line="673"/>
         <source>All parts</source>
         <translation>Все партии</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="630"/>
+        <location filename="../mixer/multitrack_view.py" line="674"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n дорожка</numerusform>
@@ -7843,7 +7848,7 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="903"/>
+        <location filename="../mixer/multitrack_view.py" line="948"/>
         <source>{seconds} s</source>
         <translation>{seconds} с</translation>
     </message>
@@ -8880,7 +8885,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="367"/>
-        <location filename="../player/mix_control.py" line="1046"/>
+        <location filename="../player/mix_control.py" line="1050"/>
         <source>Could not seek: {error}</source>
         <translation>Не удалось перемотать: {error}</translation>
     </message>
@@ -11460,7 +11465,7 @@ Existing works are not moved.</source>
 <context>
     <name>SpeedControl</name>
     <message>
-        <location filename="../ui/controls.py" line="519"/>
+        <location filename="../ui/controls.py" line="530"/>
         <source>Back to 100%</source>
         <translation>Вернуть 100%</translation>
     </message>
@@ -11583,11 +11588,6 @@ Existing works are not moved.</source>
     <name>Stage</name>
     <message>
         <location filename="../work/stage.py" line="193"/>
-        <source>Show the video</source>
-        <translation>Показать видео</translation>
-    </message>
-    <message>
-        <location filename="../work/stage.py" line="194"/>
         <source>Show a viewer</source>
         <translation>Показать визуализатор</translation>
     </message>
@@ -13262,12 +13262,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="386"/>
+        <location filename="../mixer/tracks_panel.py" line="392"/>
         <source>Show or hide its pieces</source>
         <translation>Показать или скрыть её элементы</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="391"/>
+        <location filename="../mixer/tracks_panel.py" line="397"/>
         <source>I play</source>
         <translation>Я играю</translation>
     </message>
@@ -13275,7 +13275,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="164"/>
+        <location filename="../mixer/tracks_panel.py" line="169"/>
         <source>Volume: {percent} %</source>
         <translation>Громкость: {percent} %</translation>
     </message>
@@ -13399,8 +13399,8 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="135"/>
-        <location filename="../mixer/multitrack_view.py" line="131"/>
-        <location filename="../mixer/tracks_panel.py" line="259"/>
+        <location filename="../mixer/multitrack_view.py" line="137"/>
+        <location filename="../mixer/tracks_panel.py" line="264"/>
         <source>M</source>
         <comment>mute</comment>
         <translation>M</translation>
@@ -13410,234 +13410,236 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="219"/>
         <location filename="../mixer/mixer_dock.py" line="221"/>
         <location filename="../mixer/mixer_dock.py" line="223"/>
-        <location filename="../mixer/multitrack_view.py" line="194"/>
-        <location filename="../mixer/multitrack_view.py" line="196"/>
-        <location filename="../mixer/multitrack_view.py" line="198"/>
-        <location filename="../mixer/tracks_panel.py" line="358"/>
-        <location filename="../mixer/tracks_panel.py" line="360"/>
+        <location filename="../mixer/multitrack_view.py" line="205"/>
+        <location filename="../mixer/multitrack_view.py" line="207"/>
+        <location filename="../mixer/multitrack_view.py" line="209"/>
+        <location filename="../mixer/tracks_panel.py" line="364"/>
+        <location filename="../mixer/tracks_panel.py" line="366"/>
         <source>off</source>
         <translation>выкл.</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="136"/>
         <location filename="../mixer/mixer_dock.py" line="269"/>
-        <location filename="../mixer/multitrack_view.py" line="132"/>
-        <location filename="../mixer/tracks_panel.py" line="260"/>
+        <location filename="../mixer/multitrack_view.py" line="138"/>
+        <location filename="../mixer/multitrack_view.py" line="235"/>
+        <location filename="../mixer/tracks_panel.py" line="265"/>
         <location filename="../mixer/tracks_panel.py" line="460"/>
         <source>Mute this track</source>
         <translation>Отключить звук этой дорожки</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="137"/>
-        <location filename="../mixer/multitrack_view.py" line="133"/>
-        <location filename="../mixer/tracks_panel.py" line="262"/>
+        <location filename="../mixer/multitrack_view.py" line="140"/>
+        <location filename="../mixer/tracks_panel.py" line="267"/>
         <source>S</source>
         <comment>solo</comment>
         <translation>S</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="138"/>
-        <location filename="../mixer/mixer_dock.py" line="271"/>
-        <location filename="../mixer/multitrack_view.py" line="134"/>
-        <location filename="../mixer/tracks_panel.py" line="263"/>
-        <location filename="../mixer/tracks_panel.py" line="461"/>
+        <location filename="../mixer/mixer_dock.py" line="272"/>
+        <location filename="../mixer/multitrack_view.py" line="141"/>
+        <location filename="../mixer/multitrack_view.py" line="237"/>
+        <location filename="../mixer/tracks_panel.py" line="268"/>
+        <location filename="../mixer/tracks_panel.py" line="462"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Соло: слушать только дорожки в режиме соло</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="225"/>
-        <location filename="../mixer/tracks_panel.py" line="362"/>
+        <location filename="../mixer/tracks_panel.py" line="368"/>
         <source>Original</source>
         <translation>Оригинал</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="289"/>
+        <location filename="../mixer/mixer_dock.py" line="290"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>Звук этой дорожки: {sound}. Нажмите, чтобы изменить.</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="577"/>
+        <location filename="../mixer/mixer_dock.py" line="580"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>По умолчанию</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="181"/>
+        <location filename="../mixer/tracks_panel.py" line="186"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="182"/>
+        <location filename="../mixer/tracks_panel.py" line="187"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>Играть эту дорожку как MIDI вместо её записи</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="196"/>
+        <location filename="../mixer/tracks_panel.py" line="201"/>
         <source>Its own sound</source>
         <translation>Свой звук</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="274"/>
+        <location filename="../mixer/tracks_panel.py" line="280"/>
         <source>Change the sound of this track</source>
         <translation>Изменить звук этой дорожки</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="379"/>
+        <location filename="../mixer/tracks_panel.py" line="385"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>Загрузка звука MIDI: {done} из {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="383"/>
+        <location filename="../mixer/tracks_panel.py" line="389"/>
         <source>Loading the MIDI sound...</source>
         <translation>Загрузка звука MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="545"/>
-        <location filename="../mixer/tracks_panel.py" line="555"/>
+        <location filename="../mixer/tracks_panel.py" line="548"/>
+        <location filename="../mixer/tracks_panel.py" line="558"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="546"/>
+        <location filename="../mixer/tracks_panel.py" line="549"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Звучит всё: исходная запись, «Играю вместе» выключено</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="549"/>
+        <location filename="../mixer/tracks_panel.py" line="552"/>
         <source>Without my part</source>
         <translation>Без моей партии</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="551"/>
+        <location filename="../mixer/tracks_panel.py" line="554"/>
         <source>Only my part</source>
         <translation>Только моя партия</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="575"/>
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="578"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Optimize</source>
         <translation>Оптимизировать</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="635"/>
+        <location filename="../mixer/tracks_panel.py" line="638"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Включает «Играю вместе»: ваша партия затихает, чтобы вы могли её сыграть</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="636"/>
+        <location filename="../mixer/tracks_panel.py" line="639"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Звучит только ваша партия, чтобы её выучить</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="819"/>
-        <location filename="../mixer/tracks_panel.py" line="820"/>
+        <location filename="../mixer/tracks_panel.py" line="822"/>
+        <location filename="../mixer/tracks_panel.py" line="823"/>
         <source>Confirm: it is {name}</source>
         <translation>Подтвердить: это {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="826"/>
+        <location filename="../mixer/tracks_panel.py" line="829"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Убрать: оставить в фоне микса</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="827"/>
+        <location filename="../mixer/tracks_panel.py" line="830"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>Убрать {name}: оставить в фоне микса</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="831"/>
+        <location filename="../mixer/tracks_panel.py" line="834"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Убрать: оставить внутри «{track}»</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="832"/>
+        <location filename="../mixer/tracks_panel.py" line="835"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Убрать {name}: оставить внутри «{track}»</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="839"/>
+        <location filename="../mixer/tracks_panel.py" line="842"/>
         <source>Add {name} back to {track}</source>
         <translation>Добавить {name} обратно в «{track}»</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="847"/>
+        <location filename="../mixer/tracks_panel.py" line="852"/>
         <source>Join its instruments into one track</source>
         <translation>Объединить его инструменты в одну дорожку</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="848"/>
+        <location filename="../mixer/tracks_panel.py" line="853"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Объединить инструменты дорожки {name} в одну дорожку</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="850"/>
+        <location filename="../mixer/tracks_panel.py" line="855"/>
         <source>Split into instruments</source>
         <translation>Разделить на инструменты</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="851"/>
+        <location filename="../mixer/tracks_panel.py" line="856"/>
         <source>Split {name} into instruments</source>
         <translation>Разделить {name} на инструменты</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="853"/>
+        <location filename="../mixer/tracks_panel.py" line="858"/>
         <source>Join its lines into one track</source>
         <translation>Объединить его линии в одну дорожку</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="854"/>
+        <location filename="../mixer/tracks_panel.py" line="859"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Объединить линии дорожки {name} в одну дорожку</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="856"/>
+        <location filename="../mixer/tracks_panel.py" line="861"/>
         <source>Split into lines</source>
         <translation>Разделить на линии</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="857"/>
+        <location filename="../mixer/tracks_panel.py" line="862"/>
         <source>Split {name} into lines</source>
         <translation>Разделить {name} на линии</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="872"/>
-        <location filename="../mixer/tracks_panel.py" line="879"/>
+        <location filename="../mixer/tracks_panel.py" line="877"/>
+        <location filename="../mixer/tracks_panel.py" line="884"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: это {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="875"/>
+        <location filename="../mixer/tracks_panel.py" line="880"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: это не {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="882"/>
+        <location filename="../mixer/tracks_panel.py" line="887"/>
         <source>Recover {name}</source>
         <translation>Вернуть {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="905"/>
+        <location filename="../mixer/tracks_panel.py" line="910"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Отрисовывает текущий микс, скорость и высоту в файл и воспроизводит его: используйте, если воспроизведение прерывается</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="911"/>
+        <location filename="../mixer/tracks_panel.py" line="916"/>
         <source>Low guide, {percent} %</source>
         <translation>Тихая подсказка, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="913"/>
+        <location filename="../mixer/tracks_panel.py" line="918"/>
         <source>Muted: you play it</source>
         <translation>Заглушено: вы играете её сами</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="920"/>
+        <location filename="../mixer/tracks_panel.py" line="925"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} дБ из фона микса</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="941"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n элемент</numerusform>
@@ -13646,7 +13648,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="934"/>
+        <location filename="../mixer/tracks_panel.py" line="939"/>
         <source>Lead and backing</source>
         <translation>Основной и бэк-вокал</translation>
     </message>
@@ -13656,17 +13658,17 @@ Click to try again.</source>
         <translation>Её звук внутри {group}: играйте её как MIDI, чтобы менять отдельно</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="296"/>
+        <location filename="../mixer/tracks_panel.py" line="302"/>
         <source>What was found in the background mix</source>
         <translation>Что найдено в фоне микса</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="836"/>
+        <location filename="../mixer/tracks_panel.py" line="839"/>
         <source>Return {name} to the background mix</source>
         <translation>Вернуть {name} в фон микса</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="939"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n инструмент</numerusform>
@@ -13675,12 +13677,17 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="925"/>
+        <location filename="../mixer/tracks_panel.py" line="930"/>
         <source>Notes ready</source>
         <translation>Ноты готовы</translation>
     </message>
+    <message>
+        <location filename="../mixer/tracks_panel.py" line="83"/>
+        <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
+        <translation>Соло: играет эту дорожку как MIDI, потому что её звук находится внутри звука её группы</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="938"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n линия</numerusform>
@@ -13689,87 +13696,87 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="951"/>
         <source>Doubtful: see below</source>
         <translation>Сомнительно: см. ниже</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Name suggested: see below</source>
         <translation>Предлагаемое название: см. ниже</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="950"/>
+        <location filename="../mixer/tracks_panel.py" line="955"/>
         <source>Not confirmed</source>
         <translation>Не подтверждено</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="952"/>
+        <location filename="../mixer/tracks_panel.py" line="957"/>
         <source>Recovered by you</source>
         <translation>Возвращено вами</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="954"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Also in {tracks}</source>
         <translation>Также в: {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="965"/>
         <source>Each part with notes plays its MIDI with the sound of its instrument. M, S and volume of each part are in its lane.</source>
         <translation>Каждая партия с нотами играет свой MIDI звуком своего инструмента. M, S и громкость каждой партии находятся на её дорожке.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="968"/>
         <source>Playing the original recording</source>
         <translation>Воспроизводится исходная запись</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="965"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>The mix of the tracks plays. M, S and volume of each track are in its lane.</source>
         <translation>Играет микс дорожек. M, S и громкость каждой дорожки находятся на её линии.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Playing the mix of the tracks</source>
         <translation>Воспроизводится микс дорожек</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="971"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Микс в реальном времени. Если воспроизведение прерывается, «Оптимизировать» проиграет готовый файл.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Optimizing...</source>
         <translation>Оптимизация...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Rendering the mix to a file.</source>
         <translation>Отрисовка микса в файл.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Optimized</source>
         <translation>Оптимизировано</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="978"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Воспроизводится готовый файл: процессор отдыхает.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Optimize again</source>
         <translation>Оптимизировать заново</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="974"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Mixing live.</source>
         <translation>Микс в реальном времени.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="979"/>
+        <location filename="../mixer/tracks_panel.py" line="984"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Микс, скорость или высота изменились: оптимизированный файл больше не соответствует, и дорожки снова микшируются в реальном времени.</translation>
     </message>
@@ -13797,47 +13804,52 @@ Click to try again.</source>
         <translation>Конец цикла здесь  (L)</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="122"/>
+        <location filename="../player/transport.py" line="105"/>
+        <source>Mixed</source>
+        <translation>Смешанный</translation>
+    </message>
+    <message>
+        <location filename="../player/transport.py" line="123"/>
         <source>More controls</source>
         <translation>Другие элементы управления</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="127"/>
+        <location filename="../player/transport.py" line="128"/>
         <source>Loop</source>
         <translation>Цикл</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="145"/>
+        <location filename="../player/transport.py" line="146"/>
         <source>Transpose in semitones; the tempo follows the pitch, like a turntable. Ctrl+0 removes it.</source>
         <translation>Транспонирование в полутонах; темп следует за высотой, как у проигрывателя. Ctrl+0 убирает его.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="146"/>
+        <location filename="../player/transport.py" line="147"/>
         <source>Transpose in semitones; the tempo does not change. Ctrl+0 removes it.</source>
         <translation>Транспонирование в полутонах; темп не меняется. Ctrl+0 убирает его.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="150"/>
+        <location filename="../player/transport.py" line="151"/>
         <source>Pitch and tempo coupled: each semitone also changes the speed, with no artifacts. Click to set them apart again.</source>
         <translation>Высота и темп связаны: каждый полутон меняет и скорость, без искажений. Щёлкните, чтобы снова разделить их.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="152"/>
+        <location filename="../player/transport.py" line="153"/>
         <source>Couple pitch and tempo, like a turntable: transposing also changes the speed, with no artifacts. Click to couple them.</source>
         <translation>Связать высоту и темп, как у проигрывателя: транспонирование меняет и скорость, без искажений. Щёлкните, чтобы связать.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="156"/>
+        <location filename="../player/transport.py" line="157"/>
         <source>The speed follows the transposition while pitch and tempo are coupled. Uncouple them to set it freely.</source>
         <translation>Скорость следует за транспонированием, пока высота и темп связаны. Разделите их, чтобы задавать её свободно.</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="295"/>
+        <location filename="../player/transport.py" line="296"/>
         <source>Piano: {placement} ▾</source>
         <translation>Фортепиано: {placement} ▾</translation>
     </message>
     <message>
-        <location filename="../player/transport.py" line="297"/>
+        <location filename="../player/transport.py" line="298"/>
         <source>Keyboard in fullscreen: {placement}  ({keys})</source>
         <translation>Клавиатура в полноэкранном режиме: {placement}  ({keys})</translation>
     </message>
@@ -15130,57 +15142,57 @@ Details: {detail}</source>
         <translation>Экспорт</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="571"/>
+        <location filename="../work/work_view.py" line="569"/>
         <source>Notes of {track} on the stage</source>
         <translation>Ноты дорожки {track} на сцене</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="821"/>
+        <location filename="../work/work_view.py" line="819"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Не удалось прочитать сохранённый вид: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="900"/>
+        <location filename="../work/work_view.py" line="898"/>
         <source>Could not save the view: {error}</source>
         <translation>Не удалось сохранить вид: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="955"/>
+        <location filename="../work/work_view.py" line="953"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>Звук этого произведения отсутствует. Повторите шаг «Импорт», чтобы получить его снова.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="965"/>
+        <location filename="../work/work_view.py" line="963"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>Видео этого произведения отсутствует. Повторите шаг «Импорт», чтобы получить его снова.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="976"/>
+        <location filename="../work/work_view.py" line="974"/>
         <source>Redo Import</source>
         <translation>Повторить импорт</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="983"/>
+        <location filename="../work/work_view.py" line="981"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>У этого произведения нет отрисованного звука: ноты показываются, но звука нет. Импортируйте файл ещё раз, чтобы попробовать создать его.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="968"/>
+        <location filename="../work/work_view.py" line="966"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Прокси для монтажа отсутствует: воспроизводится оригинал (покадровые шаги будут не мгновенными).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1100"/>
+        <location filename="../work/work_view.py" line="1098"/>
         <source>This work has no video</source>
         <translation>У этого произведения нет видео</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1172"/>
+        <location filename="../work/work_view.py" line="1170"/>
         <source>Keyboard: full width</source>
         <translation>Клавиатура: на всю ширину</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1173"/>
+        <location filename="../work/work_view.py" line="1171"/>
         <source>Keyboard: manual alignment</source>
         <translation>Клавиатура: ручное выравнивание</translation>
     </message>

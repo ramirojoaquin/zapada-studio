@@ -298,7 +298,6 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.center_splitter.addWidget(self.multitrack.dock)
         self.center_splitter.setStretchFactor(0, 1)
         self.center_splitter.setStretchFactor(1, 0)
-        self.center_layout.addWidget(self.stage.restore_buttons["video"])
         self.center_layout.addWidget(self.center_splitter, 1)
         self.center_layout.addWidget(self.transport)
         layout = QHBoxLayout(self)
@@ -386,7 +385,6 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
     def _connect_stage_signals(self) -> None:
         """What shows in each slot of the stage, the parts of the work and the mixer that chooses them."""
         self.stage.close_requested.connect(self.close_part)
-        self.stage.restore_requested.connect(self.show_part)
         self.stage.part_toggle_requested.connect(self.toggle_part)
         self.stage.work_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())
         self.stage.piano_splitter.splitterMoved.connect(lambda _position, _index: self._save_splitter_sizes())

@@ -217,17 +217,17 @@ def test_curated_units_of_other_replace_it_as_parts_with_their_name_and_sheet(tm
     paths = make_work(tmp_path, {"bass": -16.0, "other": -20.0, "guitar": -29.0})
     write_curation(paths, seconds=0.2, with_question=False)
     parts = available_parts(tmp_path)
-    assert [part.track for part in parts] == ["bass", "guitar", "other/trumpet", "other/saxophone", "other/organ"]
+    assert [part.track for part in parts] == ["bass", "guitar", "other/clarinet", "other/saxophone", "other/organ"]
     units = by_track(parts)
     saxophone = units["other/saxophone"]
     assert (saxophone.name, saxophone.family, saxophone.instrument) == ("Saxophone", "woodwind", "alto-sax")
     assert saxophone.notes_source == "track-other-saxophone" and saxophone.stage == "transcribe-track"
     assert saxophone.can_transcribe and not saxophone.has_notes
-    assert units["other/trumpet"].instrument == "trumpet-bb" and units["other/organ"].instrument == "organ"
+    assert units["other/clarinet"].instrument == "clarinet-bb" and units["other/organ"].instrument == "organ"
     # The split family is a group: listed only with the groups, never transcribed, with no instrument.
     with_groups = by_track(available_parts(tmp_path, with_groups=True))
     winds = with_groups["other/woodwind"]
-    assert list(with_groups) == ["bass", "guitar", "other/woodwind", "other/trumpet", "other/saxophone", "other/organ"]
+    assert list(with_groups) == ["bass", "guitar", "other/woodwind", "other/clarinet", "other/saxophone", "other/organ"]
     assert (winds.is_group, winds.can_transcribe, winds.instrument, winds.name) == (True, False, None, "Woodwinds")
 
 
@@ -245,10 +245,10 @@ def test_a_transcribed_unit_has_notes_and_one_without_its_file_cannot_be_transcr
     paths.midi_dir.mkdir(parents=True, exist_ok=True)
     paths.notes_file("track-other-organ").write_text("{}", encoding="utf-8")
     record_track(paths, "other/organ", {"instrument": "electric-organ"})
-    (paths.stems_dir / "heads" / "other" / "trumpet.flac").unlink()
+    (paths.stems_dir / "heads" / "other" / "clarinet.flac").unlink()
     units = by_track(available_parts(tmp_path))
     assert units["other/organ"].has_notes and units["other/organ"].instrument == "electric-organ"
-    assert not units["other/trumpet"].can_transcribe and units["other/trumpet"].reason == "track-missing"
+    assert not units["other/clarinet"].can_transcribe and units["other/clarinet"].reason == "track-missing"
 
 
 def curated_unit_instrument(tmp_path, entry: dict | None) -> tuple[str, str]:
@@ -295,7 +295,7 @@ def test_the_part_tree_puts_the_units_at_the_top_and_the_split_groups_as_titles(
     assert [(row.track, row.depth, row.is_title) for row in rows] == [
         ("vocals", 0, True), ("lead_vocals", 1, False), ("backing_vocals", 1, False), ("drums", 0, False),
         ("bass", 0, False), ("guitar", 0, False), ("piano", 0, False), ("other/woodwind", 0, True),
-        ("other/trumpet", 1, False), ("other/saxophone", 1, False), ("other/organ", 0, False)]
+        ("other/clarinet", 1, False), ("other/saxophone", 1, False), ("other/organ", 0, False)]
     assert {row.track for row in rows if not row.is_title} == {part.track for part in parts}
 
 

@@ -21,6 +21,7 @@ from test_stage_e2e import (
     window,
 )
 
+from zapada.app.ui.controls import RestorePartButton
 from zapada.works.view_state import VIEW_FILE_NAME, VIEWERS, read_view_file
 from zapada.works.work import WorkPaths
 
@@ -126,36 +127,28 @@ def test_no_part_of_the_piano_viewer_has_a_close_button_or_a_restore_strip(qtbot
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
     assert not hasattr(stage.keyboard_strip, "close_button") and not hasattr(stage.roll_toolbar, "close_button")
-    assert set(stage.restore_buttons) == {"video"}
+    assert not hasattr(stage, "restore_buttons")
 
 
-def test_the_closed_video_comes_back_with_its_strip_and_the_viewer_menu(qtbot, window, tmp_path):
+def test_the_closed_video_comes_back_with_the_viewer_menu_and_has_no_strip_of_its_own(qtbot, window, tmp_path):
     root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
-    button = stage.restore_buttons["video"]
-    assert not button.isVisible()
     click_close_video(qtbot, stage)
-    assert not stage.visible_parts["video"] and button.isVisible()
-    assert button.toolTip().endswith("(Ctrl+1)")
+    assert not stage.visible_parts["video"]
+    assert not any(button.text() == "Show the video" or button.toolTip().startswith("Show the video")
+                   for button in window.work_view.findChildren(RestorePartButton))
     qtbot.waitUntil(lambda: saved_panels(root)["video"] is False, timeout=3000)
-    click(button)
-    assert stage.visible_parts["video"] and not button.isVisible()
-    click_close_video(qtbot, stage)
     menu = open_viewer_menu(qtbot, window)
     assert not menu.part_action_for("video").isChecked()
     click_menu_action(qtbot, menu, menu.part_action_for("video"))
-    assert stage.visible_parts["video"] and not button.isVisible()
+    assert stage.visible_parts["video"]
 
 
-def test_the_strips_are_not_offered_in_full_screen(qtbot, window, tmp_path):
+def test_the_strip_to_show_a_viewer_is_not_offered_in_full_screen(qtbot, window, tmp_path):
     _root, view = open_piano(qtbot, window, tmp_path)
     stage = view.stage
-    click_close_video(qtbot, stage)
-    assert stage.restore_buttons["video"].isVisible()
     stage.set_fullscreen(True, "below")
-    assert not any(button.isVisible() for button in stage.restore_buttons.values())
-    stage.set_fullscreen(False, "overlay")
-    assert stage.restore_buttons["video"].isVisible()
+    assert not stage.viewer_restore_button.isVisible()
 
 
 def test_the_piano_parts_are_not_offered_in_the_menu_of_another_viewer(qtbot, window, tmp_path):

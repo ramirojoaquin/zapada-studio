@@ -78,7 +78,7 @@ def test_with_curation_other_and_families_with_children_are_not_lanes(tmp_path):
     paths = make_work(tmp_path, {"bass": -16.0, "piano": -30.0, "other": -20.0})
     write_curation(paths, seconds=0.2, with_question=False)
     lanes = build_lanes(tmp_path)
-    assert [lane.track for lane in lanes] == ["bass", "piano", "other/trumpet", "other/saxophone", "other/organ"]
+    assert [lane.track for lane in lanes] == ["bass", "piano", "other/clarinet", "other/saxophone", "other/organ"]
     organ = lanes[-1]
     assert (organ.name, organ.drawing) == ("Organ", DRAWING_KEYS)
     assert organ.audio_file is not None and organ.audio_file.is_file()
@@ -113,7 +113,7 @@ def test_lane_rows_nest_the_curated_families(tmp_path):
     rows = lane_rows(tmp_path, build_lanes(tmp_path))
     assert [(row.track, row.families, row.is_family) for row in rows] == [
         ("bass", (), False), ("piano", (), False), ("other/woodwind", (), True),
-        ("other/trumpet", ("other/woodwind",), False), ("other/saxophone", ("other/woodwind",), False),
+        ("other/clarinet", ("other/woodwind",), False), ("other/saxophone", ("other/woodwind",), False),
         ("other/organ", (), False)]
     assert len({row.track for row in rows}) == len(rows)
 

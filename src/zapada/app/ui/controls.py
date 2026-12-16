@@ -350,6 +350,7 @@ class SegmentedControl(QFrame):
         self._layout.setSpacing(2)
         self._group.buttonClicked.connect(self._on_clicked)
         self._menu_actions: dict[str, QAction] = {}
+        self._unselected_text: Text = ""
         self.dropdown = CompactToolButton()
         self.dropdown.setCheckable(True)
         self.dropdown.setChecked(True)
@@ -396,10 +397,20 @@ class SegmentedControl(QFrame):
         self.dropdown.setVisible(is_dropdown)
         self._refresh_dropdown()
 
+    def set_unselected_text(self, text: Text) -> None:
+        """What the drop-down says while no option is checked (the state no longer matches any)."""
+        self._unselected_text = text
+        self._refresh_dropdown()
+
     def _refresh_dropdown(self) -> None:
         checked = self._group.checkedButton()
-        self.dropdown.setText(f"{checked.text()} \u25be" if checked is not None else "")
-        self.dropdown.setToolTip(checked.toolTip() if checked is not None else "")
+        if checked is not None:
+            self.dropdown.setText(f"{checked.text()} \u25be")
+            self.dropdown.setToolTip(checked.toolTip())
+        else:
+            unselected = resolve_text(self._unselected_text)
+            self.dropdown.setText(f"{unselected} \u25be" if unselected else "")
+            self.dropdown.setToolTip(unselected)
         for key, action in self._menu_actions.items():
             action.setChecked(checked is not None and checked.property("key") == key)
 

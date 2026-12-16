@@ -39,12 +39,12 @@ def test_curated_units_are_top_level_tracks_and_the_family_holds_its_children():
     assert find_node(tree, "other") is None
     assert [node.id for node in tree][-3:] == ["other/woodwind", "other/organ", "other/accordion"]
     wind = find_node(tree, "other/woodwind")
-    assert [child.id for child in wind.children] == ["other/trumpet", "other/saxophone"]
+    assert [child.id for child in wind.children] == ["other/clarinet", "other/saxophone"]
     saxophone = find_node(tree, "other/saxophone")
     assert saxophone.parent == "other/woodwind" and saxophone.ancestors == ("other/woodwind",)
     assert saxophone.depth() == 1 and saxophone.unit.name == "Saxophone"
     assert [node.id for node in walk(tree)][-5:] == [
-        "other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion"]
+        "other/woodwind", "other/clarinet", "other/saxophone", "other/organ", "other/accordion"]
 
 
 def test_without_curation_other_has_no_children():
@@ -64,7 +64,7 @@ def test_discarded_heads_are_not_tracks_until_recovered():
 def test_a_removed_unit_leaves_the_tree_and_a_family_left_with_one_instrument_is_that_instrument():
     tree = band_tree({"key": "other/saxophone", "action": "remove", "at": "2026-12-03T10:00:00"})
     assert find_node(tree, "other/saxophone") is None and find_node(tree, "other/woodwind") is None
-    assert find_node(tree, "other/trumpet").parent is None
+    assert find_node(tree, "other/clarinet").parent is None
 
 
 def test_muting_the_family_mutes_its_instruments_and_an_old_other_entry_mutes_nothing():
@@ -78,9 +78,9 @@ def test_muting_the_family_mutes_its_instruments_and_an_old_other_entry_mutes_no
 def test_units_can_be_my_part_and_suggest_their_instrument():
     tree = band_tree()
     parts = selectable_parts(tree)
-    assert parts[-5:] == ("other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion")
-    choice = part_choice(find_node(tree, "other/trumpet"))
-    assert choice.track == "other/trumpet" and choice.instrument == "trumpet-bb" and choice.sounds_inside is None
+    assert parts[-5:] == ("other/woodwind", "other/clarinet", "other/saxophone", "other/organ", "other/accordion")
+    choice = part_choice(find_node(tree, "other/clarinet"))
+    assert choice.track == "other/clarinet" and choice.instrument == "clarinet-bb" and choice.sounds_inside is None
     assert part_choice(find_node(tree, "bass")).instrument is None
 
 
@@ -113,12 +113,12 @@ def test_audible_curated_units_follow_the_mix_gains():
         mix = curated.mix()
         return audible_tracks(tree, source_gains(state, names, mix), meter_gains(state, names, mix))
 
-    units = {"other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion"}
+    units = {"other/woodwind", "other/clarinet", "other/saxophone", "other/organ", "other/accordion"}
     assert units <= audible(MixState())
     saxophone_muted = audible(MixState(tracks={"other/saxophone": TrackSettings(is_muted=True)}))
-    assert "other/saxophone" not in saxophone_muted and {"other/trumpet", "other/woodwind"} <= saxophone_muted
+    assert "other/saxophone" not in saxophone_muted and {"other/clarinet", "other/woodwind"} <= saxophone_muted
     wind_muted = audible(MixState(tracks={"other/woodwind": TrackSettings(is_muted=True)}))
-    assert not {"other/woodwind", "other/trumpet", "other/saxophone"} & wind_muted and "other/organ" in wind_muted
+    assert not {"other/woodwind", "other/clarinet", "other/saxophone"} & wind_muted and "other/organ" in wind_muted
     organ_at_0 = audible(MixState(tracks={"other/organ": TrackSettings(volume_percent=0)}))
     assert "other/organ" not in organ_at_0 and "other/accordion" in organ_at_0
 

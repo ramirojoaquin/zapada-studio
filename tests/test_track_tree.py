@@ -224,8 +224,8 @@ def test_tree_rows_indent_each_child_and_title_a_family_that_is_not_offered():
 def test_tree_rows_nest_curated_families_and_keep_unknown_tracks_last():
     from curated_work import curation_payload
     tree = build_track_tree(manifest("bass", "other"), curated=build_curated_tracks(curation_payload(False)))
-    rows = tree_rows(tree, ["other/trumpet", "bass", "other/organ", "lost"])
-    assert rows == (TreeRow("bass", 0), TreeRow("other/woodwind", 0, True), TreeRow("other/trumpet", 1),
+    rows = tree_rows(tree, ["other/clarinet", "bass", "other/organ", "lost"])
+    assert rows == (TreeRow("bass", 0), TreeRow("other/woodwind", 0, True), TreeRow("other/clarinet", 1),
                     TreeRow("other/organ", 0), TreeRow("lost", 0))
     assert tree_rows((), ["piano"]) == (TreeRow("piano", 0),)
 

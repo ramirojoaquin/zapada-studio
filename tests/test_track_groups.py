@@ -160,6 +160,17 @@ def test_brass_and_woodwinds_told_apart_are_two_families_and_never_a_winds_group
     assert units_of(joined) == ["other/brass", ("other/woodwind", ["other/saxophone", "other/flute"])]
 
 
+@pytest.mark.parametrize("mode", [SPLIT_AUTOMATICALLY, ASK_ONCE, KEEP_TOGETHER])
+def test_a_trumpet_is_never_listed_under_the_woodwinds(mode):
+    """A trumpet is brass: whatever the split mode, and also after joining the brass, it never lands in the Woodwinds
+    unit and the saxophone and flute never land in the Brass one."""
+    for decisions in ((), ({"key": "other/brass", "action": "join"},)):
+        _, tree = winds_tree(*decisions, grouping=GroupingSettings(split_mode=mode))
+        members = {node.id: [child.id for child in node.children] for node in tree if node.id.startswith("other/")}
+        assert "other/trumpet" not in members.get("other/woodwind", [])
+        assert not {"other/saxophone", "other/flute"} & set(members.get("other/brass", []))
+
+
 def test_winds_not_told_apart_is_one_track_and_never_a_group():
     """When Brass and Woodwinds explain the Winds head less than the threshold, it is one Winds track (a leaf): no
     Brass or Woodwinds under it, and a Split on it does not make it a group."""
@@ -328,7 +339,7 @@ def test_a_section_shown_as_its_lines_is_a_section_group_named_by_its_lines():
 
 def test_the_residue_of_other_sounds_with_no_strip_and_stays_silent_under_a_solo():
     mix = build_curated_tracks(curation_payload()).mix()
-    names = ["bass", "other", "other/woodwind", "other/trumpet", "other/saxophone", "other/organ", "other/accordion"]
+    names = ["bass", "other", "other/woodwind", "other/clarinet", "other/saxophone", "other/organ", "other/accordion"]
     assert source_gains(MixState(), names, mix)["other"] == 1.0
     assert source_gains(MixState(tracks={"other": TrackSettings(is_muted=True)}), names, mix)["other"] == 1.0
     assert source_gains(MixState(tracks={"bass": TrackSettings(is_soloed=True)}), names, mix)["other"] == 0.0
@@ -357,7 +368,7 @@ def test_every_kind_of_node_has_its_name():
     assert names["bass"] == NodeName(NameKind.STEM, "bass", "Bass")
     assert names["hi_hat"] == NodeName(NameKind.DRUM_PIECE, "hi_hat", "Hi-hat")
     assert names["drums"] == NodeName(NameKind.GROUP_KIND, "drum-kit", "Drum kit")
-    assert names["other/trumpet"] == NodeName(NameKind.HEAD, "trumpet", "Trumpet")
+    assert names["other/clarinet"] == NodeName(NameKind.HEAD, "clarinet", "Clarinet")
     assert names["other/organ"] == NodeName(NameKind.CATALOG, "organ", "Organ")
     assert names["other/accordion"] == NodeName(NameKind.ANSWER, "accordion", "Concertina")
 
@@ -384,7 +395,7 @@ def test_changing_the_settings_lists_the_new_leaves_to_transcribe(tmp_path):
     assert leaves_to_transcribe(paths.root, GroupingSettings(split_threshold_percent=80)) == (
         "other/woodwind", "other/organ")
     paths.midi_dir.mkdir(parents=True, exist_ok=True)
-    track_notes_file(paths, "other/trumpet").write_text("{}", encoding="utf-8")
+    track_notes_file(paths, "other/clarinet").write_text("{}", encoding="utf-8")
     assert leaves_to_transcribe(paths.root, GroupingSettings(split_threshold_percent=70)) == (
         "other/saxophone", "other/organ")
 

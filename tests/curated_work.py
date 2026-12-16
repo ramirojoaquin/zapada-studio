@@ -1,5 +1,5 @@
 """Test band work with a curation.json like the one of a band work (the structure of the separate-others stage): a
-family, Woodwinds, with Trumpet and Sax as its instruments (a synthetic family: only its shape matters), and Organ; the
+family, Woodwinds, with Clarinet and Sax as its instruments (a synthetic family: only its shape matters), and Organ; the
 electric guitar of "other" folded into Guitar, and discarded heads with and without saved audio, among them a viola
 (recoverable and doubtful). The heads are synthetic tones so that they sound and measure level. By default the user
 already split the family into its instruments: `is_winds_split` False records that the user joined it (a manual
@@ -21,7 +21,7 @@ from zapada.works.work import WorkPaths
 INPUT_DB = -25.9
 # Head -> (tone frequency, level relative to the input). Only these kept audio (they exceeded -30 dB).
 HEAD_TONES = {
-    "woodwind": (500.0, -2.65), "trumpet": (520.0, -6.42), "saxophone": (540.0, -7.61), "organ": (600.0, -6.75),
+    "woodwind": (500.0, -2.65), "clarinet": (820.0, -6.42), "saxophone": (540.0, -7.61), "organ": (600.0, -6.75),
     "electric-guitar": (640.0, -9.79), "viola": (700.0, -17.2), "harmonica": (740.0, -14.01),
     "keys": (610.0, -6.23), "accordion": (760.0, -11.67),
 }
@@ -52,7 +52,7 @@ def as_leaf(unit: dict) -> dict:
             "kind": "track", "group_kind": None, "children": []}
 
 
-# The decision of a user who split Woodwinds into Trumpet and Saxophone, and that of one who kept it whole.
+# The decision of a user who split Woodwinds into Clarinet and Saxophone, and that of one who kept it whole.
 WINDS_SPLIT = {"key": "other/woodwind", "action": "split", "at": "2026-12-01T10:00:00"}
 WINDS_JOIN = {"key": "other/woodwind", "action": "join", "at": "2026-12-01T10:00:00"}
 
@@ -64,9 +64,9 @@ def curation_payload(with_question: bool = True, explained: float = 0.74, is_win
     it."""
     units = [
         _family(_track("woodwind", "Woodwinds", "woodwind", None),
-                [_track("trumpet", "Trumpet", "brass", "Trumpet in B flat"),
+                [_track("clarinet", "Clarinet", "woodwind", "Clarinet in B flat"),
                  _track("saxophone", "Saxophone", "woodwind", None)],
-                explained, {"other/trumpet": 0.42, "other/saxophone": 0.32}),
+                explained, {"other/clarinet": 0.42, "other/saxophone": 0.32}),
         {**_track("organ", "Organ", "keyboard", "Organ"), "alternative_family": "Keyboards"},
     ]
     if with_question:

@@ -78,6 +78,11 @@ def lock_reason(group: TrackNode) -> str:
         group=track_label(group))
 
 
+def locked_solo_tooltip() -> str:
+    """The S of a track whose sound is inside its group's file stays available: soloing it plays it as MIDI."""
+    return translate("TracksPanel", "Solo: plays this track as MIDI, because its sound is inside its group's")
+
+
 @dataclass(frozen=True)
 class CurationCommand:
     """A decision about the Other curation the user can take now: the head, the action of user_decisions, the candidate
@@ -260,7 +265,8 @@ class TrackRow(QFrame):
             lambda: self.lock_text or translate("TracksPanel", "Mute this track"))
         self.solo_button = make_toggle_letter(
             lambda: translate("TracksPanel", "S", "solo"), "SoloButton",
-            lambda: self.lock_text or translate("TracksPanel", "Solo: hear only the soloed tracks"))
+            lambda: locked_solo_tooltip() if self.lock_text else translate(
+                "TracksPanel", "Solo: hear only the soloed tracks"))
         self.source_button = make_source_button()
         # What sounds inside its group's file has no source of its own: the group's decides.
         # Hidden, it keeps its room so that M, S and volume line up with the other rows.
@@ -444,21 +450,18 @@ class TrackRow(QFrame):
         self.set_stacked(event.size().width() < self.inline_minimum_width())
 
     def set_locked(self, reason: str) -> None:
-        """M, S and volume of a track whose sound is inside its group's are off while that group plays its recording:
-        `reason` says why, in their tooltips. The source button of such a track is hidden."""
+        """M and volume of a track whose sound is inside its group's are off while that group plays its recording:
+        `reason` says why, in their tooltips. Its S stays on (it plays the track as MIDI) and its source button is
+        hidden."""
         self.lock_text = reason
-        self.solo_button.setEnabled(not reason)
         if reason:
             self.mute_button.setEnabled(False)
             self.volume.slider.setEnabled(False)
-        for button in (self.mute_button, self.solo_button):
-            set_tooltip_keeping_reset_hint(button, reason or self._default_tooltip(button))
+        set_tooltip_keeping_reset_hint(self.mute_button, reason or translate("TracksPanel", "Mute this track"))
+        set_tooltip_keeping_reset_hint(
+            self.solo_button, locked_solo_tooltip() if reason else translate(
+                "TracksPanel", "Solo: hear only the soloed tracks"))
         self.volume.refresh_tooltip()
-
-    def _default_tooltip(self, button: QToolButton) -> str:
-        if button is self.mute_button:
-            return translate("TracksPanel", "Mute this track")
-        return translate("TracksPanel", "Solo: hear only the soloed tracks")
 
     def apply(self, settings: TrackSettings, is_inherited_mute: bool, is_mine: bool, detail: Text,
               lock_reason: str = "") -> None:
@@ -811,7 +814,7 @@ class TracksPanel(QWidget):
         join them again), confirm or remove a unit, and return to the background mix (or fold again) what an SW
         track has folded."""
         node = self.rows[track].node
-        commands = self._split_commands(node)
+        commands = self.split_commands(node)
         if node.unit is not None:
             name = unit_name(node.unit)
             if not node.unit.is_confirmed and not node.unit.is_doubtful:
@@ -840,7 +843,9 @@ class TracksPanel(QWidget):
                 commands.append(CurationCommand(head.key, "fold", None, text, text))
         return commands
 
-    def _split_commands(self, node: TrackNode) -> list[CurationCommand]:
+    def split_commands(self, node: TrackNode) -> list[CurationCommand]:
+        """Split or Join of a family or a section, with the same wording wherever it is offered (the row menu and the
+        header menu of the multitrack lane); empty for a track that is neither."""
         name = track_label(node)
         unit = node.unit
         if unit is not None and unit.is_split:

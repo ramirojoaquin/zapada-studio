@@ -53,7 +53,7 @@ def make_groups_work(root: Path, drums: str) -> Path:
     make_band_work(root)
     write_track(root, "lead_vocals", LEAD_NOTES)
     write_track(root, "backing_vocals", BACKING_NOTES)
-    write_track(root, "other-trumpet", WIND_NOTES)
+    write_track(root, "other-clarinet", WIND_NOTES)
     write_track(root, "other-saxophone", SAX_NOTES)
     paths = WorkPaths(root)
     payload = curation_payload(with_question=False)
@@ -154,10 +154,10 @@ def test_a_family_opens_the_roll_with_a_legend_of_its_children_and_a_child_its_o
     stage = window.work_view.stage
     assert stage.shown_viewers() == ("roll",)
     wait_for(qtbot, lambda: len(stage.generic_roll.layers) == 2)
-    assert [layer.name for layer in stage.generic_roll.layers] == ["Trumpet", "Saxophone"]
-    assert stage.generic_roll.roll_lane.notes.titles == ("Trumpet", "Saxophone")
-    choose_part(qtbot, window, "roll", "other/trumpet")
-    assert stage.shown_viewers() == (native_viewer("trumpet-bb"),)
+    assert [layer.name for layer in stage.generic_roll.layers] == ["Clarinet", "Saxophone"]
+    assert stage.generic_roll.roll_lane.notes.titles == ("Clarinet", "Saxophone")
+    choose_part(qtbot, window, "roll", "other/clarinet")
+    assert stage.shown_viewers() == (native_viewer("clarinet-bb"),)
 
 
 def test_a_track_of_no_known_instrument_opens_the_roll_named_notes_and_can_be_viewed_as_any_sheet(
