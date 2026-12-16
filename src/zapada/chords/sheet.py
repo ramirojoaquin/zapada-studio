@@ -149,13 +149,15 @@ def place_chords(line: LyricLine, chords: Sequence[ChordSegment], line_end: floa
 
 def bar_symbols(chords: Sequence[ChordSegment], start: float, end: float) -> tuple[str, ...]:
     """The chords sounding in the bar [start, end): the one already sounding and those that change within, without
-    consecutive repeats."""
+    consecutive repeats. A change within `CHANGE_TOLERANCE_SECONDS` of a bar line is on it: the chords and the bars
+    come from the same beats, but each through its own rounding."""
     symbols: list[str] = []
-    active = find_chord_at(chords, start)
+    active = find_chord_at(chords, start + CHANGE_TOLERANCE_SECONDS)
     if active is not None:
         symbols.append(active.symbol)
     for chord in chords:
-        if start < chord.start < end and (not symbols or symbols[-1] != chord.symbol):
+        if (start + CHANGE_TOLERANCE_SECONDS < chord.start < end - CHANGE_TOLERANCE_SECONDS
+                and (not symbols or symbols[-1] != chord.symbol)):
             symbols.append(chord.symbol)
     return tuple(symbols)
 

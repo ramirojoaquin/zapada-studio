@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - The fine separation of the drums is named after what the drums are ("Fine separation: percussion" or "Fine separation: drum kit") in the import window, the Jobs panel, the Steps section and the Reprocess dialog, and its row lists what it found once it ends instead of the pieces of the kit it could have found.
+- Bars keep the same number of beats through a song: the beat is decoded with a bar pointer model instead of taking every peak of the tracker, so syncopated accents and off-beats no longer count as beats and the bars of a 4/4 song no longer alternate between 1 and 7 beats. Works made before show the beat as outdated; Reprocess detects it again and redoes the chords.
+- The chord sheet writes its bars on the same bars as the ruler and the metronome (it used fixed 2 s bars without a score), and a chord change a few milliseconds off a bar line goes into the bar that starts there.
 
 ## [0.3.6] - 2026-12-15
 

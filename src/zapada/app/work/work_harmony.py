@@ -217,8 +217,11 @@ class WorkHarmonyMixin(WorkViewHost):
                            [] if document is None else document.expanded)
 
     def _bar_starts(self) -> list[float]:
-        """The bars of the tempo map of the work (the first one there is); empty without one: the sheet uses fixed
-        bars."""
+        """The bars of the ruler and the metronome (`detected_bar_starts`) or, without them, those of the tempo map of
+        the score (the first one there is); empty without either: the sheet uses fixed bars."""
+        bars = self.detected_bar_starts()
+        if bars:
+            return bars
         for path in sorted(self.paths.score_dir.glob("*.tempo.json")):
             try:
                 return [float(seconds) for seconds in load_measure_times(path)[0]]

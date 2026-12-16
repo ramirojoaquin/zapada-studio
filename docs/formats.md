@@ -1109,14 +1109,14 @@ The lyrics of the work sung by the CHiAKi voice (DiffSinger, through OpenUtau-Ch
 
 ## analysis/beats.json
 
-The beat of the song, written by the `beats` step (`zapada-studio beats <work-folder>`, `engines/omr/omr_tools/beats_cli.py`; stage `beats`, GPU, needs only the audio; the import of a recording queues it right after `analyze`, and it is part of the remaining steps, right after `analyze`). It tracks the beats and downbeats of `audio.wav` with Beat This and writes them atomically.
+The beat of the song, written by the `beats` step (`zapada-studio beats <work-folder>`, `engines/omr/omr_tools/beats_cli.py`; stage `beats`, GPU, needs only the audio; the import of a recording queues it right after `analyze`, and it is part of the remaining steps, right after `analyze`). It computes the frame activations of `audio.wav` with Beat This, decodes them into beats and bars with our bar pointer model (`zapada.score.beat_decoding`, see "Beat decoding" in docs/app.md) and writes them atomically.
 
 ```json
 { "version": 1, "source": "beat_this", "beats": [0.52, 1.01, 1.5], "downbeats": [0.52, 2.49] }
 ```
 
 - `beats`, `downbeats`: seconds, ascending; the downbeats are a subset of the beats.
-- It is the raw output of the tracker. The metronome, the bar lines of the viewers (falling notes, stage, multitrack ruler and the video export), the tempo of the MIDI export and the score step read it through the beat map (`src/zapada/score/beat_map.py`), which repairs the tracker's mistakes section by section (a doubled or half-time stretch, a missing beat), smooths the interval of neighboring beats with a local fit and takes the accents from the downbeats with a meter per section. Nothing of that is written: the map is computed from this file and from `analysis/structure.json` when it is needed.
+- It is the decoded beat: beats one beat length apart (syncopated accents and off-beats are not beats, a beat that did not sound is filled), bars of 3 or 4 beats with one meter per stretch that changes only after several bars, and a tempo that may move from beat to beat. Version 1 of the step wrote the peaks of Beat This as they came (bars of 1 to 7 beats): a work made by it shows the step as outdated, Reprocess decodes the beats again and the chords follow them (their fingerprint reads this file). The metronome, the bar lines of the viewers (falling notes, stage, multitrack ruler and the video export), the tempo of the MIDI export and the score step read it through the beat map (`src/zapada/score/beat_map.py`), which repairs the tracker's mistakes section by section (a doubled or half-time stretch, a missing beat), smooths the interval of neighboring beats with a local fit and takes the accents from the downbeats with a meter per section. Nothing of that is written: the map is computed from this file and from `analysis/structure.json` when it is needed.
 - The `score` step reuses it as long as it is newer than `audio.wav` and writes it when it has to track.
 - Errors: `beats-audio-missing` (no `audio.wav`, run the fetch), `beats-not-found` (Beat This found no beats) and `beats-unreadable` (the file is not valid).
 

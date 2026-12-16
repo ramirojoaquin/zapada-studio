@@ -173,15 +173,18 @@ class WorkSourcesMixin(WorkViewHost):
             self._beat_bars = [] if beat_map is None else beat_map.downbeats
         return self._beat_bars
 
-    def _update_measures(self) -> None:
-        """Bar lines on the falling notes, the drum ruler and the rolls: the bars of the beat map (the detected beats,
-        which follow the bars marked by hand); without detected beats, the bars marked by hand or the tempo map of the
-        score."""
+    def detected_bar_starts(self) -> list[float]:
+        """The bars every view of the work shares: those of the beat map (the detected beats, which follow the bars
+        marked by hand) or, without detected beats, the bars marked by hand; empty without either."""
         downbeats = [] if self.markers is None else [beat.time for beat in self.markers.data.downbeats]
-        if self.paths is not None:
-            bars = self._read_beat_bars(downbeats)
-            if bars:
-                downbeats = bars
+        if self.paths is None:
+            return downbeats
+        return self._read_beat_bars(downbeats) or downbeats
+
+    def _update_measures(self) -> None:
+        """Bar lines on the falling notes, the drum ruler and the rolls: the bars of `detected_bar_starts`; without
+        them, the tempo map of the score."""
+        downbeats = self.detected_bar_starts()
         if downbeats or self.paths is None:
             self.falling.set_measures(downbeats)
             self.stage.set_measure_times(np.array(downbeats, dtype=np.float64))

@@ -1,11 +1,12 @@
-"""Measures what the beat map (zapada.score.beat_map) gains over the raw Beat This beats.
+"""Measures what the beat map (zapada.score.beat_map) gains over the beats of the beats step (Beat This decoded
+by zapada.score.beat_decoding).
 
 Synthetic pieces with a known tempo curve (steady, gradual rubato, a section that jumps in tempo, 3/4 then 4/4) are
-rendered with the soundfont of the app and tracked with Beat This. For each piece it reports, for the raw beats, the
-beat map and one global tempo (a straight line through the raw beats): the mean absolute error of the beats against the
+rendered with the soundfont of the app and go through the beats step. For each piece it reports, for the step beats, the
+beat map and one global tempo (a straight line through the step beats): the mean absolute error of the beats against the
 true ones, the jitter (mean absolute second difference of the beat times) and, quantizing the true note onsets with
 each map (the grid of the score step), the share of notes that land on their true subdivision. It also reports the
-share of true downbeats found. With `--work` it reports the jitter of the raw beats and of the map on a real work,
+share of true downbeats found. With `--work` it reports the jitter of the step beats and of the map on a real work,
 read only.
 
 Needs the beat model; run it with the memory and priority limits of the machine.
@@ -36,9 +37,10 @@ TICKS_PER_BEAT = 480
 LEAD_IN_SECONDS = 1.0
 DRUM_CHANNEL = 9
 KICK, SNARE, HAT = 36, 38, 42
+PROGRESSION = ((36, (52, 55, 60)), (33, (52, 57, 60)), (29, (53, 57, 60)), (31, (50, 55, 59)))  # bass root, chord
 MELODY_OFFSETS = (Fraction(0), Fraction(1, 2), Fraction(1, 4), Fraction(3, 4))
 MATCH_TOLERANCE_SECONDS = 0.15
-MAP_NAMES = ("raw", "map", "global")
+MAP_NAMES = ("step", "map", "global")
 
 
 @dataclass(frozen=True)
@@ -48,6 +50,7 @@ class Piece:
     beats_per_bar: list[int]  # beats of each bar
     edges: list[float]  # start of each section but the first, in beats from the start
     description: str
+    intro_bars: int = 0  # first bars with the chords and the melody only, without drums or bass
 
 
 def steady_piece() -> Piece:
@@ -94,8 +97,10 @@ def melody_positions(piece: Piece) -> list[Fraction]:
 
 
 def write_midi(piece: Piece, path: Path) -> None:
-    """Drums (kick on the first beat, snare on the weak ones, hat on every eighth), bass on every beat, a chord on the
-    downbeat and a melody. The tempo changes at every beat, so the true beats are exactly the ones in `beat_times`."""
+    """Drums (kick on the first beat, and on the third in bars of 4; snare on the others; hat on every eighth), bass on
+    every beat (the root on the first, the fifth on the others), a chord per bar (C, Am, F, G) and a melody; the intro
+    bars have only the chords and the melody. The tempo changes at every beat, so the true beats are exactly the ones in
+    `beat_times`."""
     midi = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_BEAT)
     tempo, drums, bass, chords, melody = (mido.MidiTrack() for _ in range(5))
     for track in (tempo, drums, bass, chords, melody):
@@ -115,15 +120,20 @@ def write_midi(piece: Piece, path: Path) -> None:
                                             (tick + round(length * TICKS_PER_BEAT), "note_off", channel, note, 0)])
 
     beat, bar_start = 0, 0
-    for beats_in_bar in piece.beats_per_bar:
-        add(2, 2, 52, bar_start, beats_in_bar - 0.1, 70)
-        add(2, 2, 59, bar_start, beats_in_bar - 0.1, 70)
+    for bar, beats_in_bar in enumerate(piece.beats_per_bar):
+        root, chord = PROGRESSION[bar % len(PROGRESSION)]
+        for note in chord:
+            add(2, 2, note, bar_start, beats_in_bar - 0.1, 70)
+        if bar < piece.intro_bars:
+            bar_start += beats_in_bar
+            continue
         for step in range(beats_in_bar):
             beat = bar_start + step
-            add(0, DRUM_CHANNEL, KICK if step == 0 else SNARE, beat, 0.2, 110 if step == 0 else 100)
+            is_kick = step == 0 or (beats_in_bar == 4 and step == 2)
+            add(0, DRUM_CHANNEL, KICK if is_kick else SNARE, beat, 0.2, 110 if step == 0 else 100)
             add(0, DRUM_CHANNEL, HAT, beat, 0.1, 70)
             add(0, DRUM_CHANNEL, HAT, beat + 0.5, 0.1, 55)
-            add(1, 1, 40 if step == 0 else 47, beat, 0.8, 100)
+            add(1, 1, root if step == 0 else root + 7, beat, 0.8, 100)
         bar_start += beats_in_bar
     for index, position in enumerate(melody_positions(piece)):
         add(3, 3, 64 + (index * 5) % 11, float(position), 0.2, 85)
@@ -146,10 +156,10 @@ def jitter_milliseconds(times: np.ndarray) -> float:
     return float(np.abs(np.diff(times, 2)).mean() * 1000) if len(times) > 2 else 0.0
 
 
-def global_tempo_beats(raw: np.ndarray) -> np.ndarray:
-    """The straight line (one tempo, one phase) that best fits the raw beats, over the same span."""
-    slope, intercept = np.polyfit(np.arange(len(raw)), raw, 1)
-    return intercept + slope * np.arange(len(raw))
+def global_tempo_beats(step: np.ndarray) -> np.ndarray:
+    """The straight line (one tempo, one phase) that best fits the step beats, over the same span."""
+    slope, intercept = np.polyfit(np.arange(len(step)), step, 1)
+    return intercept + slope * np.arange(len(step))
 
 
 def quantization_share(piece: Piece, beats: np.ndarray) -> float:
@@ -182,14 +192,14 @@ def measure_piece(piece: Piece, work_folder: Path) -> dict:
     wav_path = midi_path.with_suffix(".wav")
     write_midi(piece, midi_path)
     render_midi_to_wav(midi_path, wav_path)
-    raw_beats, raw_downbeats = track_beats(wav_path)
+    step_beats, step_downbeats = track_beats(wav_path)
     truth = beat_times(piece)
     edges = [float(truth[index]) for index in piece.edges]
-    beat_map = build_beat_map(raw_beats, raw_downbeats, edges)
-    raw = np.asarray(raw_beats)
+    beat_map = build_beat_map(step_beats, step_downbeats, edges)
+    step = np.asarray(step_beats)
     map_downbeats = np.asarray(beat_map.beats)[np.asarray(beat_map.is_downbeat, dtype=bool)]
-    candidates = {"raw": (raw, np.asarray(raw_downbeats)), "map": (np.asarray(beat_map.beats), map_downbeats),
-                  "global": (global_tempo_beats(raw), None)}
+    candidates = {"step": (step, np.asarray(step_downbeats)), "map": (np.asarray(beat_map.beats), map_downbeats),
+                  "global": (global_tempo_beats(step), None)}
     rows = {}
     for name in MAP_NAMES:
         beats, downbeats = candidates[name]
@@ -202,7 +212,7 @@ def measure_piece(piece: Piece, work_folder: Path) -> dict:
 
 
 def measure_real_work(work_folder: Path) -> dict:
-    """Jitter of the raw beats and of the beat map on a real work, without writing anything into it."""
+    """Jitter of the step beats and of the beat map on a real work, without writing anything into it."""
     cached = read_beats_file(work_folder / "analysis" / "beats.json")
     if cached is not None:
         beats, downbeats = cached.beats, cached.downbeats
@@ -210,32 +220,32 @@ def measure_real_work(work_folder: Path) -> dict:
         beats, downbeats = track_beats(work_folder / "audio.wav")
     edges = read_section_edges(work_folder / "analysis" / "structure.json")
     beat_map = build_beat_map(beats, downbeats, edges)
-    raw = np.asarray(beats)
-    shift = np.abs(np.asarray(beat_map.beats)[:, None] - raw[None, :]).min(axis=1).mean() * 1000
-    return {"beats": len(raw), "map_beats": len(beat_map), "sections": len(edges) + 1,
-            "raw_jitter_ms": jitter_milliseconds(raw), "map_jitter_ms": jitter_milliseconds(beat_map.beats),
-            "global_jitter_ms": jitter_milliseconds(global_tempo_beats(raw)), "mean_shift_ms": float(shift)}
+    step = np.asarray(beats)
+    shift = np.abs(np.asarray(beat_map.beats)[:, None] - step[None, :]).min(axis=1).mean() * 1000
+    return {"beats": len(step), "map_beats": len(beat_map), "sections": len(edges) + 1,
+            "step_jitter_ms": jitter_milliseconds(step), "map_jitter_ms": jitter_milliseconds(beat_map.beats),
+            "global_jitter_ms": jitter_milliseconds(global_tempo_beats(step)), "mean_shift_ms": float(shift)}
 
 
 def format_table(results: list[dict]) -> str:
-    header = ["| piece | beats (truth / raw / map) | error ms (raw / map / global) "
-              "| jitter ms (truth / raw / map / global) | on subdivision % (raw / map / global) "
-              "| true downbeats found % (raw / map) |", "|---|---|---|---|---|---|"]
+    header = ["| piece | beats (truth / step / map) | error ms (step / map / global) "
+              "| jitter ms (truth / step / map / global) | on subdivision % (step / map / global) "
+              "| true downbeats found % (step / map) |", "|---|---|---|---|---|---|"]
     rows = []
     for result in results:
-        raw, mapped, single, truth = result["raw"], result["map"], result["global"], result["truth"]
+        step, mapped, single, truth = result["step"], result["map"], result["global"], result["truth"]
         rows.append(
-            f"| {result['piece']} | {truth['beats_found']} / {raw['beats_found']} / {mapped['beats_found']} "
-            f"| {raw['error_ms']:.1f} / {mapped['error_ms']:.1f} / {single['error_ms']:.1f} "
-            f"| {truth['jitter_ms']:.1f} / {raw['jitter_ms']:.1f} / {mapped['jitter_ms']:.1f} / "
+            f"| {result['piece']} | {truth['beats_found']} / {step['beats_found']} / {mapped['beats_found']} "
+            f"| {step['error_ms']:.1f} / {mapped['error_ms']:.1f} / {single['error_ms']:.1f} "
+            f"| {truth['jitter_ms']:.1f} / {step['jitter_ms']:.1f} / {mapped['jitter_ms']:.1f} / "
             f"{single['jitter_ms']:.1f} "
-            f"| {raw['on_subdivision']:.0%} / {mapped['on_subdivision']:.0%} / {single['on_subdivision']:.0%} "
-            f"| {raw['downbeats_found']:.0%} / {mapped['downbeats_found']:.0%} |")
+            f"| {step['on_subdivision']:.0%} / {mapped['on_subdivision']:.0%} / {single['on_subdivision']:.0%} "
+            f"| {step['downbeats_found']:.0%} / {mapped['downbeats_found']:.0%} |")
     return "\n".join([*header, *rows])
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Beat map against raw Beat This beats on synthetic pieces")
+    parser = argparse.ArgumentParser(description="Beat map against the beats of the beats step on synthetic pieces")
     parser.add_argument("--work", type=Path, action="append", default=[], help="a real work folder (read only)")
     parser.add_argument("--output", type=Path, help="write the numbers as JSON here")
     options = parser.parse_args()

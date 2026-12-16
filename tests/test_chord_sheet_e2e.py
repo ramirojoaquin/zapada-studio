@@ -17,6 +17,7 @@ from test_multitrack_e2e import band_work, open_band_work, window  # noqa: F401
 
 from zapada.app.dialogs import file_folders
 from zapada.chords.document import ChordsDocument, ChordSegment, ExpandedSegment, write_chords_file
+from zapada.score.beat_map import read_work_beat_map, write_beats_file
 from zapada.structure.document import Section, StructureDocument, write_structure_file
 from zapada.works.view_state import VIEW_FILE_NAME, read_view_file
 from zapada.works.work import WorkPaths
@@ -87,6 +88,19 @@ def test_the_action_opens_the_sheet_with_the_chords_over_the_syllables(qtbot, wi
         "", "{start_of_verse: Verse 1}", "[C]Tala[Am]mon", "{end_of_verse}", "", "{start_of_chorus: Chorus}",
         "[F]Dime [G]ya", "{end_of_chorus}"]
     assert "C   Am\nTalamon" in dialog.text_of_sheet()
+
+
+def test_the_sheet_has_the_bars_of_the_ruler(qtbot, window, band_work):
+    """Without a score, the bars of the sheet are those of the beat map, like the ruler and the metronome; not a fixed
+    grid of 2 s, which drifts off the bars of a song at any other tempo."""
+    paths = WorkPaths(band_work)
+    paths.analysis_dir.mkdir(parents=True, exist_ok=True)
+    beats = [0.5 + 0.6 * index for index in range(40)]
+    write_beats_file(paths.beats_file, beats, beats[::4])
+    dialog = open_sheet(qtbot, window, band_work)
+    expected = read_work_beat_map(paths.beats_file, paths.structure_file).downbeats
+    assert list(dialog.source.bar_starts) == pytest.approx(expected)
+    assert list(dialog.source.bar_starts) == list(window.work_view.detected_bar_starts())
 
 
 def test_the_palette_offers_the_sheet(qtbot, window, band_work):

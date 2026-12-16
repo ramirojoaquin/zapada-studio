@@ -124,6 +124,14 @@ def test_without_lyrics_the_sheet_is_only_bars_with_the_chord_changes_inside_eac
     assert chord_symbols_of(sheet)[0] == "C"
 
 
+def test_a_change_a_few_milliseconds_off_a_bar_line_is_on_it():
+    """The chords follow the beats of the chords step and the bars those of the beat map: a change 20 ms after or 10
+    ms before a bar line belongs to the bar that starts there."""
+    chords = [chord(0.0, 2.42, "C#m"), chord(2.42, 4.81, "G#7"), chord(4.81, 6.0, "C#m7"), chord(6.0, 7.2, "F#7")]
+    sheet = build_sheet([], chords, [], [0.0, 2.4, 4.82, 7.2])
+    assert sheet[0].lines[0].bars == (("C#m",), ("G#7",), ("C#m7", "F#7"))
+
+
 def test_without_a_tempo_grid_the_bars_are_two_seconds_long():
     sheet = build_sheet([], [chord(0.0, 4.0, "C"), chord(4.0, 8.0, "F")], [])
     assert sheet[0].lines[0].bars[:4] == (("C",), ("C",), ("F",), ("F",))
