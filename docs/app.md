@@ -314,6 +314,8 @@ Tests: `tests/test_voice_pitch.py` (generated melodies, sine waves and a synthet
 
 ## Instrument separation and solo instrument
 
+The research behind the separation models (by family, licenses and the proposed adaptive chain) is in [separation-research.md](separation-research.md).
+
 Every recording is separated. The import dialog
 offers only where to save the work, the video or audio only and the lyrics; "Quick, without a project" is the default
 (right click on that option goes back to it). As soon as `audio.wav` is ready (it does not wait for the video) the

@@ -16,6 +16,7 @@ This file is the guide for whoever works on the code, person or agent (`CLAUDE.m
 | [docs/formats.md](docs/formats.md) | File contract: work folder, JSON of every stage, progress and error protocol, locations |
 | [docs/instruments.md](docs/instruments.md) | Instrument data files and fingerings |
 | [docs/omr.md](docs/omr.md) | Scores: optical music recognition (Audiveris) and draft score |
+| [docs/separation-research.md](docs/separation-research.md) | Separation research: models by family (orchestra, solo piano, any genre), licenses and the adaptive chain proposal |
 | [docs/licenses.md](docs/licenses.md) | License of every component, engine, model and dataset, with its source |
 | [assets/brand/README.md](assets/brand/README.md) | Logo, design tokens and brand manual |
 | [CHANGELOG.md](CHANGELOG.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Release notes, how to report a vulnerability, code of conduct |
