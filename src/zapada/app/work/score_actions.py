@@ -27,6 +27,7 @@ from zapada.app.tasks.pipeline_runner import PipelineRunner
 from zapada.app.tasks.step_labels import GENERATE_SCORE_LABEL, task_heading
 from zapada.app.tasks.task_session import TaskRequest
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.score.score_loading import work_score_sources
 from zapada.app.viewers.score.score_view import ScoreSources
 from zapada.runtime import addons
 from zapada.works import library, pipeline
@@ -120,14 +121,7 @@ class ScoreActions(QObject):
 
     def score_sources(self, paths: WorkPaths) -> ScoreSources | None:
         """The files the viewer builds the score and its timing from; None while there is no MusicXML yet."""
-        musicxml = self.score_file(paths, ScoreFormat.MUSICXML)
-        if not musicxml.is_file():
-            return None
-        notes = paths.notes_file(musicxml.stem) if self.is_score_work(paths) else None
-        source = musicxml.stem
-        return ScoreSources(musicxml, paths.tempo_file(source), paths.midi_file(source), notes,
-                            paths.parts_file(source),
-                            paths.sync_file(source), paths.markers_file)
+        return work_score_sources(paths)
 
     def score_file(self, paths: WorkPaths, score_format: ScoreFormat) -> Path:
         """The file of the score: the imported one (a score work) or the one built from the notes."""

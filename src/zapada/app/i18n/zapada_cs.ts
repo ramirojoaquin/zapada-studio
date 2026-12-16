@@ -62,147 +62,147 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Transcribing the piano</source>
         <translation>Přepis klavíru</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Výpočet spektrogramu stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Generating the score</source>
         <translation>Vytváření partitury</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Importing the score</source>
         <translation>Import partitury</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Transcribing the lyrics</source>
         <translation>Přepis textu písně</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Optimizing the mix</source>
         <translation>Optimalizace mixu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Downloading</source>
         <translation>Stahování</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>General separation</source>
         <translation>Obecné oddělení</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Recognizing the instruments</source>
         <translation>Rozpoznávání nástrojů</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>Výpočet spektrogramu mixu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>Výpočet spektrogramů stop</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Working out the chords</source>
         <translation>Zjišťování akordů</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Finding verses and choruses</source>
         <translation>Hledání slok a refrénů</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Finding the beat</source>
         <translation>Hledání taktu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Fine separation of the vocals</source>
         <translation>Jemné oddělení zpěvu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Fine separation of the drums</source>
         <translation>Jemné oddělení bicích</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Fine separation of the rest</source>
         <translation>Jemné oddělení zbytku</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Transcribing the notes</source>
         <translation>Přepis not</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Exporting the video</source>
         <translation>Export videa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Exporting the audio</source>
         <translation>Export zvuku</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Exporting the work</source>
         <translation>Export díla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Exporting the score</source>
         <translation>Export partitury</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Installing the AI engine</source>
         <translation>Instalace AI enginu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Installing a program</source>
         <translation>Instalace programu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Downloading instrument sounds</source>
         <translation>Stahování zvuků nástrojů</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>Syntetický hlas zpívá text</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Fine separation of the drum kit</source>
         <translation>Jemné oddělení bicí soupravy</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Fine separation of the percussion</source>
         <translation>Jemné oddělení perkusí</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="338"/>
+        <location filename="../tasks/step_labels.py" line="339"/>
         <source>Transcribing {part}</source>
         <translation>Přepis: {part}</translation>
     </message>
@@ -2705,44 +2705,44 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="66"/>
-        <location filename="../viewers/song_viewer_options.py" line="70"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="71"/>
         <source>Kit</source>
         <translation>Souprava</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="67"/>
-        <source>Show the drum kit lighting up with each hit</source>
-        <translation>Zobrazit bicí soupravu, jak se rozsvěcuje s každým úderem</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="71"/>
+        <location filename="../viewers/song_viewer_options.py" line="98"/>
         <source>Shows a drum kit that lights up with each hit. Use it to learn which piece to hit.</source>
         <translation>Ukazuje bicí soupravu, která se rozsvítí při každém úderu. Použijte ji, abyste se naučili, na kterou část udeřit.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <location filename="../viewers/song_viewer_options.py" line="73"/>
         <source>On</source>
         <translation>Zap</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="82"/>
+        <location filename="../viewers/song_viewer_options.py" line="83"/>
         <location filename="../viewers/song_viewer_options.py" line="86"/>
         <source>Pieces</source>
         <translation>Části</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
-        <source>Choose which pieces to show</source>
-        <translation>Vyberte, které části zobrazit</translation>
+        <location filename="../viewers/song_viewer_options.py" line="106"/>
+        <source>The score has no drum kit drawing: choose Lanes or Staff to see the kit.</source>
+        <translation>Partitura nemá kresbu bicí soupravy: zvolte Dráhy nebo Notová osnova, abyste ji viděli.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="87"/>
+        <location filename="../viewers/song_viewer_options.py" line="111"/>
+        <source>The score writes every piece of the kit: choose Lanes or Staff to hide some.</source>
+        <translation>Partitura zapisuje všechny části soupravy: zvolte Dráhy nebo Notová osnova, abyste některé skryli.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="101"/>
         <source>Chooses which pieces of the kit are drawn. Hide the ones you do not need to read a simpler pattern.</source>
         <translation>Vybírá, které části bicí soupravy se kreslí. Skryjte ty, které nepotřebujete, abyste četli jednodušší vzor.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="89"/>
+        <location filename="../viewers/song_viewer_options.py" line="88"/>
         <source>All pieces</source>
         <translation>Všechny části</translation>
     </message>
@@ -3659,96 +3659,91 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="226"/>
-        <source>The downbeats are missing</source>
-        <translation>První doby chybí</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Nejsou noty pro změření tempa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not read the beats file {path}</source>
         <translation>Soubor dob {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Toto dílo nemá zvuk, ve kterém by se dala najít doba: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Ve zvuku tohoto díla nebyla nalezena žádná doba</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>Could not read the notes {path}</source>
         <translation>Noty {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>No notes file was found in {directory}</source>
         <translation>V {directory} nebyl nalezen soubor not</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>The notes of {source} are empty</source>
         <translation>Noty z {source} jsou prázdné</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Noty leží mimo rozsah mapy tempa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore není nainstalován ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>{addon} is installed only after you accept the terms of its voice</source>
         <translation>{addon} se nainstaluje až po přijetí podmínek jeho hlasu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>The synthetic voice (OpenUtau with CHiAKi) is not installed</source>
         <translation>Syntetický hlas (OpenUtau s CHiAKi) není nainstalován</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>Transcribe the lyrics before singing them</source>
         <translation>Před zpěvem nejdřív přepište text</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>Transcribe the notes of the lead vocals before singing the lyrics</source>
         <translation>Před zpěvem textu přepište noty hlavního zpěvu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>No syllable of the lyrics falls on a lead vocals note</source>
         <translation>Žádná slabika textu nepadne na notu hlavního zpěvu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>The synthetic voice does not sing this language ({language})</source>
         <translation>Syntetický hlas tímto jazykem nezpívá ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>The synthetic voice could not read the lyrics in this language ({language})</source>
         <translation>Syntetický hlas nedokázal přečíst text v tomto jazyce ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>The synthetic voice could not sing the lyrics ({command})</source>
         <translation>Syntetický hlas nedokázal zazpívat text ({command})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The file {path} is not valid</source>
         <translation>Soubor {path} není platný</translation>
     </message>
@@ -3843,372 +3838,372 @@
         <translation>Spektrogram pro {tracks} se nepodařilo vypočítat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore nedokončil práci do {seconds} s</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore selhal (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris není nainstalován ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris selhal (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} nelze nainstalovat na {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Stažený program nelze rozbalit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Seznam AI enginů {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>AI engine ({tool}) nelze nainstalovat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>AI engine byl nainstalován, ale na tomto počítači nefunguje</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>V {path} není dost místa na disku pro AI engine: potřeba {needed_mb} MB, volných {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Soubor zobrazení má nepodporovanou verzi ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Soubor zobrazení má neplatnou hodnotu v {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>The view file is not valid</source>
         <translation>Soubor zobrazení není platný</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>Could not read {path}</source>
         <translation>{path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not save {path}</source>
         <translation>{path} nelze uložit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Soubor značek má nepodporovanou verzi ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not read the markers in {path}</source>
         <translation>Značky v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Could not save the markers in {path}</source>
         <translation>Značky nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Synchronizaci partitury v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Synchronizaci partitury nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Soubor poznámek má nepodporovanou verzi ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Poznámky v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Poznámky nelze uložit do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Dílo zatím nemá noty k exportu: nejdřív přepište nějaký part</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Could not read the notes in {path}</source>
         <translation>Noty v {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>The work has no score to export yet</source>
         <translation>Dílo zatím nemá partituru k exportu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The score has no PDF yet</source>
         <translation>Partitura zatím nemá PDF</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>Partitura nemá hlas pro stopu {track}: může být ztlumená nebo bez not</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>Hlasy partitury v {path} se nepodařilo načíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>Could not write the file {path}</source>
         <translation>Soubor {path} nelze zapsat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="286"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} není platný balíček Zapada</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Balíček má nepodporovanou verzi ({version}): aktualizujte Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Balíček obsahuje nebezpečnou položku ({entry}) a nebyl otevřen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>Could not create the work in {path}</source>
         <translation>Dílo nelze vytvořit v {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>V {path} není dost místa na disku pro import balíčku: potřeba {needed_mb} MB, volno {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Balíček má příliš mnoho souborů ({count}) a nebyl otevřen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>Could not read the work file {path}</source>
         <translation>Soubor díla {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Mapu tempa {path} nelze přečíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun nedokázal zapsat soubor MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Not run: a step it needs failed</source>
         <translation>Nespuštěno: selhal krok, který potřebuje</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Could not start {script}</source>
         <translation>{script} nelze spustit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>Audio input is not available on this computer</source>
         <translation>Zvukový vstup není na tomto počítači k dispozici</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not open the microphone</source>
         <translation>Mikrofon nelze otevřít</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Mikrofon nezachytil kalibrační kliknutí: zvyšte hlasitost nebo ho přibližte</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Příliš málo pravidelných klepnutí: klepejte s každým kliknutím a zkuste to znovu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Klepnutí přišla před kliknutím nebo příliš dlouho po něm: klepejte přesně s kliknutím</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>Could not back up the previous results</source>
         <translation>Předchozí výsledky nelze zálohovat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The work has no audio to transcribe</source>
         <translation>Dílo nemá zvuk k přepisu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>Nejdřív oddělte nástroje: každý se přepisuje ze své vlastní stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Dílo nemá oddělenou stopu „{track}“</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Stopa „{track}“ je tichá: není co přepisovat</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="314"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>„{track}“ je linka své sekce: přepíše se při přepisu sekce</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Nástroj „{instrument}“ neexistuje</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Nástroj „{instrument}“ nelze přepsat ze stopy „{track}“</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Bicí souprava zatím není rozdělena na části: nejdřív oddělte zpěv a bicí</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Přepis not selhal (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Model přepisu not {path} je poškozen nebo není ten očekávaný</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>Seznam přepsaných hlasů se nepodařilo načíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>Uložené přepisy hlasu se nepodařilo načíst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Engine {engine} nedokáže přepsat {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>The step ended with an unexpected error</source>
         <translation>Krok skončil neočekávanou chybou</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Informace o videu nelze přečíst (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Náhled nelze získat (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Hledání na YouTube selhalo (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Soubor nelze zkontrolovat (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Video pro úpravy nelze vytvořit (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Zvuk nelze extrahovat (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Video a zvuk nelze spojit (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="340"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Video nelze znovu zabalit (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="341"/>
+        <location filename="../tasks/error_messages.py" line="340"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Stažení videa selhalo (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="342"/>
+        <location filename="../tasks/error_messages.py" line="341"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Stažení zvuku selhalo (kód ukončení {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="346"/>
+        <location filename="../tasks/error_messages.py" line="345"/>
         <source>The audio has decoding errors</source>
         <translation>Zvuk má chyby dekódování</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="347"/>
+        <location filename="../tasks/error_messages.py" line="346"/>
         <source>The video has decoding errors</source>
         <translation>Video má chyby dekódování</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="350"/>
+        <location filename="../tasks/error_messages.py" line="349"/>
         <source>The step failed</source>
         <translation>Krok selhal</translation>
     </message>
@@ -5174,22 +5169,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="217"/>
+        <location filename="../tasks/step_labels.py" line="218"/>
         <source>Download</source>
         <translation>Stažení</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="218"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>Read the file</source>
         <translation>Čtení souboru</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>Read the score</source>
         <translation>Čtení partitury</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Prepare the video</source>
         <translation>Připravit video</translation>
     </message>
@@ -5416,153 +5411,153 @@
         <translation>Přepsat part: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="393"/>
+        <location filename="../tasks/step_labels.py" line="394"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>Průchod {pass_number} z {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="404"/>
-        <location filename="../tasks/step_labels.py" line="425"/>
+        <location filename="../tasks/step_labels.py" line="405"/>
+        <location filename="../tasks/step_labels.py" line="426"/>
         <source>Found: {names}</source>
         <translation>Nalezeno: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
+        <location filename="../tasks/step_labels.py" line="407"/>
         <source>No other instruments found</source>
         <translation>Žádné další nástroje nenalezeny</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="409"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>V průchodu {pass_number} nic nového</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="421"/>
+        <location filename="../tasks/step_labels.py" line="422"/>
         <source>No percussion instruments found</source>
         <translation>Nebyly nalezeny žádné perkusní nástroje</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="440"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Zarovnání textu ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="463"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>drum hits</source>
         <translation>údery bicích</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>percussion hits</source>
         <translation>údery perkusí</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="505"/>
+        <location filename="../tasks/step_labels.py" line="506"/>
         <source>Downloading {amount}</source>
         <translation>Stahování {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="510"/>
+        <location filename="../tasks/step_labels.py" line="511"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Stahování {done} z {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="535"/>
+        <location filename="../tasks/step_labels.py" line="536"/>
         <source>Frame {done} of {total}</source>
         <translation>Snímek {done} z {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="535"/>
+        <location filename="../tasks/step_labels.py" line="536"/>
         <source>Frame {done}</source>
         <translation>Snímek {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="536"/>
+        <location filename="../tasks/step_labels.py" line="537"/>
         <source>Segment {done} of {total}</source>
         <translation>Segment {done} z {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="537"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Segment {done}</source>
         <translation>Segment {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Block {done} of {total}</source>
         <translation>Blok {done} z {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Block {done}</source>
         <translation>Blok {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Tile {done} of {total}</source>
         <translation>Dlaždice {done} z {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Tile {done}</source>
         <translation>Dlaždice {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Sheet {done} of {total}</source>
         <translation>List {done} z {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Sheet {done}</source>
         <translation>List {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Track {done} of {total}</source>
         <translation>Stopa {done} z {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Track {done}</source>
         <translation>Stopa {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sound {done} of {total}</source>
         <translation>Zvuk {done} z {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sound {done}</source>
         <translation>Zvuk {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>{rate} fps</source>
         <translation>{rate} sn./s</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="554"/>
+        <location filename="../tasks/step_labels.py" line="555"/>
         <source>on GPU</source>
         <translation>na GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="556"/>
+        <location filename="../tasks/step_labels.py" line="557"/>
         <source>on CPU (slower)</source>
         <translation>na CPU (pomaleji)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>almost done</source>
         <translation>téměř hotovo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="565"/>
+        <location filename="../tasks/step_labels.py" line="566"/>
         <source>{time} left</source>
         <translation>zbývá {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Instrument sounds</source>
         <translation>Zvuky nástrojů</translation>
     </message>
@@ -5613,12 +5608,12 @@
 <context>
     <name>KaraokeOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="293"/>
+        <location filename="../viewers/song_viewer_options.py" line="318"/>
         <source>Karaoke settings</source>
         <translation>Nastavení karaoke</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <location filename="../viewers/song_viewer_options.py" line="319"/>
         <source>Changes the colors and size of the lyrics. Use it if the karaoke is hard to read.</source>
         <translation>Mění barvy a velikost textu. Použijte, pokud je karaoke špatně čitelné.</translation>
     </message>
@@ -5626,62 +5621,62 @@
 <context>
     <name>KaraokeSettingsDialog</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="303"/>
+        <location filename="../viewers/song_viewer_options.py" line="328"/>
         <source>Sung part of the line</source>
         <translation>Odzpívaná část řádku</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="304"/>
+        <location filename="../viewers/song_viewer_options.py" line="329"/>
         <source>Not sung yet</source>
         <translation>Ještě neodzpívaná</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="305"/>
+        <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines already sung</source>
         <translation>Již odzpívané řádky</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="306"/>
+        <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Next lines</source>
         <translation>Další řádky</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="307"/>
+        <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Background</source>
         <translation>Pozadí</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="355"/>
+        <location filename="../viewers/song_viewer_options.py" line="380"/>
         <source>Karaoke settings</source>
         <translation>Nastavení karaoke</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="360"/>
+        <location filename="../viewers/song_viewer_options.py" line="385"/>
         <source>Lines before the current one</source>
         <translation>Řádky před aktuálním</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="386"/>
         <source>Lines after the current one</source>
         <translation>Řádky po aktuálním</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="362"/>
+        <location filename="../viewers/song_viewer_options.py" line="387"/>
         <source>Size of the current line</source>
         <translation>Velikost aktuálního řádku</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="363"/>
+        <location filename="../viewers/song_viewer_options.py" line="388"/>
         <source>Size of the other lines</source>
         <translation>Velikost ostatních řádků</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="391"/>
+        <location filename="../viewers/song_viewer_options.py" line="416"/>
         <source>Reset</source>
         <translation>Obnovit</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="392"/>
+        <location filename="../viewers/song_viewer_options.py" line="417"/>
         <source>Back to the factory values</source>
         <translation>Zpět na tovární hodnoty</translation>
     </message>
@@ -8582,12 +8577,12 @@
         <translation>Zazpívat text syntetickým hlasem</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Fine separation: drum kit</source>
         <translation>Jemné oddělení: bicí souprava</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Fine separation: percussion</source>
         <translation>Jemné oddělení: perkuse</translation>
     </message>
@@ -8600,27 +8595,27 @@
         <translation>Předchozí výsledky zkopírovány do {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="282"/>
+        <location filename="../tasks/step_labels.py" line="283"/>
         <source>Complete missing steps</source>
         <translation>Dokončit chybějící kroky</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="283"/>
+        <location filename="../tasks/step_labels.py" line="284"/>
         <source>Reprocess steps</source>
         <translation>Zpracovat kroky znovu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="284"/>
+        <location filename="../tasks/step_labels.py" line="285"/>
         <source>Import work</source>
         <translation>Importovat dílo</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Separate instruments</source>
         <translation>Oddělit nástroje</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Generate score</source>
         <translation>Vytvořit partituru</translation>
     </message>
@@ -9789,82 +9784,82 @@
 <context>
     <name>ScoreActions</name>
     <message>
-        <location filename="../work/score_actions.py" line="59"/>
+        <location filename="../work/score_actions.py" line="60"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="60"/>
+        <location filename="../work/score_actions.py" line="61"/>
         <source>MusicXML (*.musicxml)</source>
         <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="61"/>
+        <location filename="../work/score_actions.py" line="62"/>
         <source>MIDI (*.mid)</source>
         <translation>MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="81"/>
+        <location filename="../work/score_actions.py" line="82"/>
         <source>View score</source>
         <translation>Zobrazit partituru</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="92"/>
+        <location filename="../work/score_actions.py" line="93"/>
         <source>Export {format}...</source>
         <translation>Exportovat {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="108"/>
+        <location filename="../work/score_actions.py" line="109"/>
         <source>Export score...</source>
         <translation>Exportovat partituru...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="113"/>
+        <location filename="../work/score_actions.py" line="114"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>Export partitury do {path}: sledujte ho v panelu Úlohy</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="119"/>
+        <location filename="../work/score_actions.py" line="120"/>
         <source>Show the score</source>
         <translation>Zobrazit partituru</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="149"/>
+        <location filename="../work/score_actions.py" line="143"/>
         <source>This work cannot make a score.</source>
         <translation>Toto dílo nemůže vytvořit partituru.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="194"/>
+        <location filename="../work/score_actions.py" line="188"/>
         <source>The score has no PDF yet.</source>
         <translation>Partitura zatím nemá PDF.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="197"/>
+        <location filename="../work/score_actions.py" line="191"/>
         <source>The system could not open {path}</source>
         <translation>Systém nemohl otevřít {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="207"/>
+        <location filename="../work/score_actions.py" line="201"/>
         <source>The score has no {format} file yet.</source>
         <translation>Partitura zatím nemá soubor {format}.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="216"/>
+        <location filename="../work/score_actions.py" line="210"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>Zatím nejsou přepsané noty k exportu.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="224"/>
+        <location filename="../work/score_actions.py" line="218"/>
         <source>Export score</source>
         <translation>Exportovat partituru</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="232"/>
+        <location filename="../work/score_actions.py" line="226"/>
         <source>Could not export the score: {error}</source>
         <translation>Partituru nelze exportovat: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="235"/>
+        <location filename="../work/score_actions.py" line="229"/>
         <source>Score exported to {path}.</source>
         <translation>Partitura exportována do {path}.</translation>
     </message>
@@ -10089,93 +10084,93 @@
 <context>
     <name>ScoreView</name>
     <message>
-        <location filename="../viewers/score/score_graphics.py" line="98"/>
+        <location filename="../viewers/score/score_graphics.py" line="148"/>
         <source>Drag to move this measure&apos;s start. Right-click to remove it.</source>
         <translation>Tažením posunete začátek tohoto taktu. Pravým kliknutím ho odstraníte.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="154"/>
+        <location filename="../viewers/score/score_view.py" line="173"/>
         <source>Current chord</source>
         <translation>Aktuální akord</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="156"/>
+        <location filename="../viewers/score/score_view.py" line="175"/>
         <source>Pages</source>
         <translation>Stránky</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="158"/>
+        <location filename="../viewers/score/score_view.py" line="177"/>
         <source>Strip</source>
         <translation>Pás</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="161"/>
+        <location filename="../viewers/score/score_view.py" line="180"/>
         <source>Previous page</source>
         <translation>Předchozí stránka</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="162"/>
+        <location filename="../viewers/score/score_view.py" line="181"/>
         <source>Next page</source>
         <translation>Další stránka</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="167"/>
+        <location filename="../viewers/score/score_view.py" line="186"/>
         <source>Zoom out the score</source>
         <translation>Oddálit partituru</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="168"/>
+        <location filename="../viewers/score/score_view.py" line="187"/>
         <source>Zoom in the score</source>
         <translation>Přiblížit partituru</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="189"/>
-        <location filename="../viewers/score/score_view.py" line="319"/>
+        <location filename="../viewers/score/score_view.py" line="208"/>
+        <location filename="../viewers/score/score_view.py" line="339"/>
         <source>All instruments</source>
         <translation>Všechny nástroje</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="218"/>
+        <location filename="../viewers/score/score_view.py" line="238"/>
         <source>Create score</source>
         <translation>Vytvořit partituru</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="223"/>
+        <location filename="../viewers/score/score_view.py" line="243"/>
         <source>Sync</source>
         <translation>Synchronizace</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="224"/>
+        <location filename="../viewers/score/score_view.py" line="244"/>
         <source>Click each measure as it starts, or drag its anchors</source>
         <translation>Klikejte na každý takt, jakmile začne, nebo táhněte jeho kotvy</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="228"/>
+        <location filename="../viewers/score/score_view.py" line="248"/>
         <source>not syncing</source>
         <translation>nesynchronizuje se</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="229"/>
+        <location filename="../viewers/score/score_view.py" line="249"/>
         <source>Sync options</source>
         <translation>Možnosti synchronizace</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="233"/>
+        <location filename="../viewers/score/score_view.py" line="253"/>
         <source>Build from the beats</source>
         <translation>Sestavit z dob</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="234"/>
+        <location filename="../viewers/score/score_view.py" line="254"/>
         <source>Mark the next measure</source>
         <translation>Označit další takt</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="235"/>
+        <location filename="../viewers/score/score_view.py" line="255"/>
         <source>Clear the anchors</source>
         <translation>Vymazat kotvy</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="254"/>
+        <location filename="../viewers/score/score_view.py" line="274"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>Kotev: %n</numerusform>
@@ -10184,88 +10179,88 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="260"/>
+        <location filename="../viewers/score/score_view.py" line="280"/>
         <source>Page {page} of {total}</source>
         <translation>Stránka {page} z {total}</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="266"/>
+        <location filename="../viewers/score/score_view.py" line="286"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
         <translation>Toto dílo zatím nemá partituru. Vytvořte ji z not a čtěte ji během přehrávání.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="267"/>
+        <location filename="../viewers/score/score_view.py" line="287"/>
         <source>Drawing the score...</source>
         <translation>Vykreslování partitury...</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="322"/>
+        <location filename="../viewers/score/score_view.py" line="342"/>
         <source>Choose which instrument&apos;s part to show</source>
         <translation>Vyberte, party kterého nástroje zobrazit</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="390"/>
+        <location filename="../viewers/score/score_view.py" line="430"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
         <translation>Přepis zvuku nedává spolehlivé takty, metrum ani tóninu.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="392"/>
+        <location filename="../viewers/score/score_view.py" line="432"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
         <translation>Toto MIDI bylo hráno živě, ne exportováno z notačního programu, takže jeho takty a metrum nejsou spolehlivé.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="395"/>
+        <location filename="../viewers/score/score_view.py" line="435"/>
         <source>Show the score as pages</source>
         <translation>Zobrazit partituru po stránkách</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="397"/>
+        <location filename="../viewers/score/score_view.py" line="437"/>
         <source>Show the score as one continuous strip</source>
         <translation>Zobrazit partituru jako jeden souvislý pás</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="398"/>
+        <location filename="../viewers/score/score_view.py" line="438"/>
         <source>Show the notes sounding now on a fixed staff</source>
         <translation>Zobrazit noty, které právě znějí, na pevné osnově</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="790"/>
+        <location filename="../viewers/score/score_view.py" line="916"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
         <translation>Režim synchronizace: klikejte na každý takt, jakmile začne, nebo táhněte jeho kotvy</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="808"/>
+        <location filename="../viewers/score/score_view.py" line="934"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
         <translation>Nejsou zjištěné doby, ze kterých by se synchronizace připravila: klikejte na takty během přehrávání</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="908"/>
+        <location filename="../viewers/score/score_view.py" line="1034"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
         <translation>Synchronizace partitury</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="909"/>
+        <location filename="../viewers/score/score_view.py" line="1035"/>
         <source>Stop syncing the score</source>
         <translation>Zastavit synchronizaci partitury</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="910"/>
+        <location filename="../viewers/score/score_view.py" line="1036"/>
         <source>Sync the score with the recording</source>
         <translation>Synchronizovat partituru s nahrávkou</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="913"/>
+        <location filename="../viewers/score/score_view.py" line="1039"/>
         <source>Mark the next measure as starting now</source>
         <translation>Označit další takt jako právě začínající</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="915"/>
+        <location filename="../viewers/score/score_view.py" line="1041"/>
         <source>Arm the sync from the detected beats</source>
         <translation>Připravit synchronizaci ze zjištěných dob</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="917"/>
+        <location filename="../viewers/score/score_view.py" line="1043"/>
         <source>Clear the sync anchors</source>
         <translation>Vymazat kotvy synchronizace</translation>
     </message>
@@ -11782,22 +11777,22 @@ Stávající díla se nepřesouvají.</translation>
         <translation>Text se nepodařilo uložit: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="486"/>
+        <location filename="../viewers/song_viewers.py" line="489"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>Výšku hlasu nelze přečíst: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="512"/>
+        <location filename="../viewers/song_viewers.py" line="515"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>Posun oktávy {octaves:+d}: part se do tohoto hlasu nevejde</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="515"/>
+        <location filename="../viewers/song_viewers.py" line="518"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>Zatím žádný text: přepište ho v panelu Úlohy</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="517"/>
+        <location filename="../viewers/song_viewers.py" line="520"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n úder perkusí vedle soupravy: najdete ho v zobrazení Perkuse</numerusform>
@@ -12042,39 +12037,39 @@ Stávající díla se nepřesouvají.</translation>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="254"/>
-        <location filename="../viewers/song_viewer_options.py" line="262"/>
+        <location filename="../viewers/song_viewer_options.py" line="279"/>
+        <location filename="../viewers/song_viewer_options.py" line="287"/>
         <source>Written</source>
         <translation>Zapsáno</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="255"/>
+        <location filename="../viewers/song_viewer_options.py" line="280"/>
         <source>Concert</source>
         <translation>Koncertně</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="258"/>
+        <location filename="../viewers/song_viewer_options.py" line="283"/>
         <source>Written or Concert</source>
         <translation>Zapsáno nebo Koncertně</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="259"/>
+        <location filename="../viewers/song_viewer_options.py" line="284"/>
         <source>For instruments that sound higher or lower than they are written, such as the clarinet. Written shows what the player reads; Concert shows the sounding notes.</source>
         <translation>Pro nástroje, které znějí výš nebo níž, než jsou zapsány, například klarinet. Zapsáno ukazuje, co hráč čte; Koncertně ukazuje znějící noty.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="269"/>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <location filename="../viewers/song_viewer_options.py" line="299"/>
         <source>This instrument sounds as written, so Written and Concert look the same.</source>
         <translation>Tento nástroj zní tak, jak je zapsán, takže Zapsáno a Koncertně vypadají stejně.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="270"/>
+        <location filename="../viewers/song_viewer_options.py" line="295"/>
         <source>Written: the notes as the player of this instrument reads them.</source>
         <translation>Zapsáno: noty tak, jak je čte hráč tohoto nástroje.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <location filename="../viewers/song_viewer_options.py" line="300"/>
         <source>Concert: the notes as they sound, in concert pitch.</source>
         <translation>Koncertně: noty tak, jak znějí, ve skutečné výšce.</translation>
     </message>
@@ -12133,92 +12128,92 @@ Stávající díla se nepřesouvají.</translation>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Each piece of the kit in its own track</source>
         <translation>Každá část soupravy na vlastní stopě</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Each percussion instrument in its own track</source>
         <translation>Každý perkusní nástroj na vlastní stopě</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="249"/>
+        <location filename="../tasks/step_labels.py" line="250"/>
         <source>The audio and video of the work</source>
         <translation>Zvuk a video díla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="250"/>
+        <location filename="../tasks/step_labels.py" line="251"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Aby se plynule přehrávalo při jakékoli rychlosti</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="251"/>
+        <location filename="../tasks/step_labels.py" line="252"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Zpěv, bicí a každá skupina nástrojů</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>What plays in each track</source>
         <translation>Co hraje v každé stopě</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>Hlavní zpěv a vokály zvlášť</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>Každá část bicí soupravy nebo každý perkusní nástroj ve vlastní stopě</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Dechové, klávesové, akordeon a další, každý ve vlastní stopě</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="258"/>
+        <location filename="../tasks/step_labels.py" line="259"/>
         <source>The frequencies of the whole song</source>
         <translation>Frekvence celé písně</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>They appear as each track is separated</source>
         <translation>Objevují se, jak se každá stopa odděluje</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="261"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Tempo a takty pro metronom</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>The chords of the whole song</source>
         <translation>Akordy celé písně</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>The parts of the song</source>
         <translation>Části písně</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>What each instrument plays</source>
         <translation>Co hraje každý nástroj</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>Synchronized word by word</source>
         <translation>Synchronizováno slovo po slovu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Vytvoří se podle potřeby, při exportu nebo otevření</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>Melodie hlavního zpěvu s textem, zazpívaná hlasem CHiAKi</translation>
     </message>
@@ -12226,22 +12221,22 @@ Stávající díla se nepřesouvají.</translation>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Prepare</source>
         <translation>Příprava</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="225"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>Separate</source>
         <translation>Oddělení</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>Listen</source>
         <translation>Poslech</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Transcribe</source>
         <translation>Přepis</translation>
     </message>
@@ -12505,21 +12500,21 @@ Stávající díla se nepřesouvají.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="74"/>
-        <source>Builds the score draft from the notes.</source>
-        <translation>Sestavuje návrh partitury z not.</translation>
+        <source>Keeps one meter for the whole song and names each percussion staff.</source>
+        <translation>Drží jedno metrum pro celou píseň a pojmenuje každou osnovu bicích.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
         <translation>Čte obecné akordy a jejich rozšířené barvy ze zvuku a z not doprovodu a basy.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Finds the sections of the song.</source>
         <translation>Nachází části písně.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>Zpívá text na noty hlavního zpěvu hlasem CHiAKi.</translation>
     </message>
@@ -12527,412 +12522,412 @@ Stávající díla se nepřesouvají.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Read the video information</source>
         <translation>Přečíst informace o videu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Download the video</source>
         <translation>Stáhnout video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Download the audio</source>
         <translation>Stáhnout zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Merge video and audio</source>
         <translation>Spojit video a zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Read the file</source>
         <translation>Přečíst soubor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Copy the file into the work</source>
         <translation>Zkopírovat soubor do díla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Read the MIDI notes</source>
         <translation>Přečíst noty MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Write the work package</source>
         <translation>Zapsat balíček díla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Render the MIDI to audio</source>
         <translation>Vykreslit MIDI do zvuku</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Read the Spotify track</source>
         <translation>Přečíst skladbu Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Find the song on YouTube</source>
         <translation>Najít píseň na YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Copy the video into the work</source>
         <translation>Zkopírovat video do díla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Create the playback proxy</source>
         <translation>Vytvořit proxy pro přehrávání</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Extract the audio</source>
         <translation>Extrahovat zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Make the thumbnail</source>
         <translation>Vytvořit náhled</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Save the work file</source>
         <translation>Uložit soubor díla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Load the model</source>
         <translation>Načíst model</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Read the audio</source>
         <translation>Přečíst zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Transcribe the notes</source>
         <translation>Přepsat noty</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Save the notes</source>
         <translation>Uložit noty</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Save the MIDI</source>
         <translation>Uložit MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Save the score</source>
         <translation>Uložit partituru</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Download the AI engine</source>
         <translation>Stáhnout AI engine</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Install the AI engine</source>
         <translation>Nainstalovat AI engine</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Check the AI engine</source>
         <translation>Zkontrolovat AI engine</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Download the models and programs</source>
         <translation>Stáhnout modely a programy</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Download the program</source>
         <translation>Stáhnout program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Install the program</source>
         <translation>Nainstalovat program</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Download instrument sounds</source>
         <translation>Stáhnout zvuky nástrojů</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Compute the spectrogram</source>
         <translation>Vypočítat spektrogram</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Save the spectrogram tiles</source>
         <translation>Uložit dlaždice spektrogramu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Read the notes</source>
         <translation>Přečíst noty</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Build the tempo map</source>
         <translation>Sestavit mapu tempa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Quantize the notes</source>
         <translation>Kvantizovat noty</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Build the score</source>
         <translation>Sestavit partituru</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Save the MusicXML</source>
         <translation>Uložit MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Vysázet PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Read the score (Audiveris)</source>
         <translation>Přečíst partituru (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Extract the MusicXML</source>
         <translation>Extrahovat MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Repair the MusicXML</source>
         <translation>Opravit MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Convert the score to MusicXML</source>
         <translation>Převést partituru na MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Listen to the audio</source>
         <translation>Poslechnout zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Zkontrolovat klavír v krátkém úseku</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Decide the kind of work</source>
         <translation>Určit druh díla</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Check the graphics memory</source>
         <translation>Zkontrolovat grafickou paměť</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Separate the instruments</source>
         <translation>Oddělit nástroje</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Oddělit hlavní a doprovodný zpěv</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Separate the drum kit</source>
         <translation>Oddělit bicí soupravu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Separate the percussion instruments</source>
         <translation>Oddělit perkusní nástroje</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Name each percussion track by its sound</source>
         <translation>Pojmenovat každou perkusní stopu podle jejího zvuku</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Save the stems</source>
         <translation>Uložit stopy</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Download the model (first time only)</source>
         <translation>Stáhnout model (jen poprvé)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Separate the instruments of the background mix</source>
         <translation>Oddělit nástroje pozadí mixu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Sort and save the found instruments</source>
         <translation>Roztřídit a uložit nalezené nástroje</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Measure each track against the mix</source>
         <translation>Změřit každou stopu vůči mixu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>Rozlišit bicí soupravu od perkusí, včetně stylu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Load the lyrics models</source>
         <translation>Načíst modely textu písně</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Transcribe the vocals</source>
         <translation>Přepsat zpěv</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Align the words and syllables</source>
         <translation>Zarovnat slova a slabiky</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Write the lyrics file</source>
         <translation>Zapsat soubor s textem</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Render the mix</source>
         <translation>Vykreslit mix</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Check the track and the instrument</source>
         <translation>Zkontrolovat stopu a nástroj</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Find the notes</source>
         <translation>Najít noty</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Odstranit duchové noty (ticho, přeslechy a šum)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Detect the drum hits</source>
         <translation>Zjistit údery bicích</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Find each percussion sound and its hits</source>
         <translation>Najít každý zvuk perkusí a jeho údery</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Připravit vizualizace a kodér</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Render the audio of the video</source>
         <translation>Vykreslit zvuk videa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Write the audio files</source>
         <translation>Zapsat zvukové soubory</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Draw and encode the frames</source>
         <translation>Vykreslit a zakódovat snímky</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Join the image and the audio</source>
         <translation>Spojit obraz a zvuk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Přečíst harmonii (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Choose the chords</source>
         <translation>Vybrat akordy</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Measure the sound of each bar</source>
         <translation>Změřit zvuk každého taktu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Find where the sections change</source>
         <translation>Najít, kde se části mění</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Name the sections by their repetitions</source>
         <translation>Pojmenovat části podle jejich opakování</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Find the beats (Beat This)</source>
         <translation>Najít doby (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Save the beats</source>
         <translation>Uložit doby</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>Přizpůsobit slabiky notám hlavního zpěvu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>Přečíst text tak, jak ho hlas vyslovuje</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>Zazpívat text (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Save the sung track</source>
         <translation>Uložit zazpívanou stopu</translation>
     </message>
@@ -13632,22 +13627,22 @@ Podrobnosti: {error}</translation>
         <translation>Oddělování nástrojů</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="477"/>
+        <location filename="../tasks/step_labels.py" line="478"/>
         <source>Redoing: {step}</source>
         <translation>Opakuje se: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="479"/>
+        <location filename="../tasks/step_labels.py" line="480"/>
         <source>Generating score</source>
         <translation>Vytváření partitury</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="482"/>
         <source>Importing score</source>
         <translation>Import partitury</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Running: {step}</source>
         <translation>Běží: {step}</translation>
     </message>
@@ -13658,13 +13653,13 @@ Podrobnosti: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="195"/>
-        <location filename="../tasks/step_labels.py" line="570"/>
+        <location filename="../tasks/step_labels.py" line="571"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Čekám na vaši odpověď: bicí souprava, nebo perkuse?</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="194"/>
-        <location filename="../tasks/step_labels.py" line="572"/>
+        <location filename="../tasks/step_labels.py" line="573"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Přeskočeno: stopa bicích je ve Vyřazených</translation>
     </message>
@@ -15220,104 +15215,104 @@ Kliknutím to zkusíte znovu.</translation>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="137"/>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="162"/>
+        <location filename="../viewers/song_viewer_options.py" line="173"/>
         <source>Karaoke</source>
         <translation>Karaoke</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="134"/>
-        <location filename="../viewers/song_viewer_options.py" line="145"/>
+        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <location filename="../viewers/song_viewer_options.py" line="170"/>
         <source>Notes</source>
         <translation>Noty</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="160"/>
         <source>Show the notes on a pitch grid with the keyboard</source>
         <translation>Zobrazit noty na mřížce výšek s klaviaturou</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="163"/>
         <source>Show the lyrics line by line, karaoke style</source>
         <translation>Zobrazit text řádek po řádku jako karaoke</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="144"/>
+        <location filename="../viewers/song_viewer_options.py" line="169"/>
         <source>Both with lyrics, Notes alone without</source>
         <translation>Obojí s textem, jen Noty bez textu</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="146"/>
+        <location filename="../viewers/song_viewer_options.py" line="171"/>
         <source>Shows the pitch of the voice on a keyboard grid. Turn it off to keep only the karaoke.</source>
         <translation>Zobrazuje výšku hlasu na mřížce s klaviaturou. Vypněte, aby zůstalo jen karaoke.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="149"/>
+        <location filename="../viewers/song_viewer_options.py" line="174"/>
         <source>Shows the lyrics line by line beside the notes. Turn it off to give the notes the whole viewer.</source>
         <translation>Zobrazuje text řádek po řádku vedle not. Vypněte, aby noty zabraly celý prohlížeč.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="151"/>
-        <location filename="../viewers/song_viewer_options.py" line="155"/>
+        <location filename="../viewers/song_viewer_options.py" line="176"/>
+        <location filename="../viewers/song_viewer_options.py" line="180"/>
         <source>Lyrics</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="152"/>
+        <location filename="../viewers/song_viewer_options.py" line="177"/>
         <source>Show the lyrics on the bars</source>
         <translation>Zobrazit text na pruzích</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="156"/>
+        <location filename="../viewers/song_viewer_options.py" line="181"/>
         <source>Writes the words on the bars of the roll, so you know what to sing on each note.</source>
         <translation>Napíše slova na pruhy rollu, abyste věděli, co zpívat na každé notě.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="158"/>
-        <location filename="../viewers/song_viewer_options.py" line="167"/>
+        <location filename="../viewers/song_viewer_options.py" line="183"/>
+        <location filename="../viewers/song_viewer_options.py" line="192"/>
         <source>On</source>
         <translation>Zap</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="159"/>
-        <location filename="../viewers/song_viewer_options.py" line="163"/>
+        <location filename="../viewers/song_viewer_options.py" line="184"/>
+        <location filename="../viewers/song_viewer_options.py" line="188"/>
         <source>Original curve</source>
         <translation>Původní křivka</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="160"/>
+        <location filename="../viewers/song_viewer_options.py" line="185"/>
         <source>Show the pitch of the original voice</source>
         <translation>Zobrazit výšku původního hlasu</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="164"/>
+        <location filename="../viewers/song_viewer_options.py" line="189"/>
         <source>Draws the exact pitch of the original singer over the bars. Use it to hear the slides and vibrato you want to copy.</source>
         <translation>Nakreslí přesnou výšku původního zpěváka přes pruhy. Použijte to, abyste slyšeli glissanda a vibrato, které chcete napodobit.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="170"/>
-        <location filename="../viewers/song_viewer_options.py" line="174"/>
+        <location filename="../viewers/song_viewer_options.py" line="195"/>
+        <location filename="../viewers/song_viewer_options.py" line="199"/>
         <source>My voice</source>
         <translation>Můj hlas</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="175"/>
-        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <location filename="../viewers/song_viewer_options.py" line="200"/>
+        <location filename="../viewers/song_viewer_options.py" line="256"/>
         <source>Listens to your microphone and draws your pitch over the bars. Use it to check if you are in tune.</source>
         <translation>Poslouchá váš mikrofon a kreslí vaši výšku přes pruhy. Použijte to ke kontrole, zda zpíváte čistě.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="178"/>
+        <location filename="../viewers/song_viewer_options.py" line="203"/>
         <source>Off</source>
         <translation>Vyp</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="227"/>
+        <location filename="../viewers/song_viewer_options.py" line="252"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>Můj hlas se kreslí nad pruhy, ne nad klavírním rollem. Kliknutím se vrátíte k Pruhům a zapnete ho.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
+        <location filename="../viewers/song_viewer_options.py" line="255"/>
         <source>My voice needs the notes: turn Notes on.</source>
         <translation>Můj hlas potřebuje noty: zapněte Noty.</translation>
     </message>
@@ -15805,97 +15800,97 @@ Podrobnosti: {detail}</translation>
         <translation>Noty: {source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="266"/>
+        <location filename="../work/work_view.py" line="267"/>
         <source>Tracks</source>
         <translation>Stopy</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="267"/>
+        <location filename="../work/work_view.py" line="268"/>
         <source>Markers</source>
         <translation>Značky</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="268"/>
+        <location filename="../work/work_view.py" line="269"/>
         <source>Annotations</source>
         <translation>Poznámky</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="269"/>
+        <location filename="../work/work_view.py" line="270"/>
         <source>Loops</source>
         <translation>Smyčky</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="270"/>
+        <location filename="../work/work_view.py" line="271"/>
         <source>Practice</source>
         <translation>Cvičení</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="271"/>
+        <location filename="../work/work_view.py" line="272"/>
         <source>Audio</source>
         <translation>Zvuk</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="272"/>
+        <location filename="../work/work_view.py" line="273"/>
         <source>Work</source>
         <translation>Dílo</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="273"/>
+        <location filename="../work/work_view.py" line="274"/>
         <source>Export</source>
         <translation>Exportovat</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="599"/>
+        <location filename="../work/work_view.py" line="602"/>
         <source>Notes of {track} on the stage</source>
         <translation>Noty stopy {track} na pódiu</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="898"/>
+        <location filename="../work/work_view.py" line="901"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Uložené zobrazení nelze přečíst: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="978"/>
+        <location filename="../work/work_view.py" line="981"/>
         <source>Could not save the view: {error}</source>
         <translation>Zobrazení nelze uložit: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1033"/>
+        <location filename="../work/work_view.py" line="1036"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>Zvuk tohoto díla chybí. Zopakujte krok Import, abyste ho získali znovu.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1043"/>
+        <location filename="../work/work_view.py" line="1046"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>Video tohoto díla chybí. Zopakujte krok Import, abyste ho získali znovu.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1054"/>
+        <location filename="../work/work_view.py" line="1057"/>
         <source>Redo Import</source>
         <translation>Zopakovat import</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1061"/>
+        <location filename="../work/work_view.py" line="1064"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>Toto dílo nemá vykreslený zvuk: noty se zobrazují, ale není slyšet nic. Importujte soubor znovu a zkuste ho vytvořit.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1046"/>
+        <location filename="../work/work_view.py" line="1049"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Proxy pro úpravy chybí: přehrává se originál (posun po snímcích nebude okamžitý).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1183"/>
+        <location filename="../work/work_view.py" line="1186"/>
         <source>This work has no video</source>
         <translation>Toto dílo nemá video</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1255"/>
+        <location filename="../work/work_view.py" line="1258"/>
         <source>Keyboard: full width</source>
         <translation>Klávesnice: plná šířka</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1256"/>
+        <location filename="../work/work_view.py" line="1259"/>
         <source>Keyboard: manual alignment</source>
         <translation>Klávesnice: ruční zarovnání</translation>
     </message>

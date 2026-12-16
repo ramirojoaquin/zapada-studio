@@ -255,6 +255,12 @@ def viewer_notes_mode(options: ViewerOptions, viewer: str) -> str:
     return str(options.get(viewer, {}).get(NOTES_OPTION, default_notes_mode(viewer)))
 
 
+def is_score_notation(options: ViewerOptions, viewer: str) -> bool:
+    """The drums or the percussion draw the work's score (layout `score`), unless Roll or Falling draw the notes."""
+    return (viewer in SONG_VIEWER_OPTIONS and song_viewer_option(options, viewer, "layout") == "score"
+            and viewer_notes_mode(options, viewer) == NOTES_OWN)
+
+
 def _parse_viewer_options(raw: object, field_path: str, viewers: tuple[str, ...]) -> ViewerOptions:
     """Validates the per-viewer options of `field_path` and leaves them without the defaults."""
     if not isinstance(raw, dict):

@@ -36,6 +36,7 @@ from zapada.app.export.video_export import (
     request_from_arguments,
     video_command,
 )
+from zapada.app.viewers.score.notation_frame import OffscreenNotation
 from zapada.app.viewers.video_frames import OFFSCREEN_VIEWERS, StageFrames, image_bytes
 from zapada.app.viewers.viewer_engine import SplitFrame
 from zapada.app.viewers.voice.voice_viewer import VOICE_BOTH_WEIGHTS
@@ -348,6 +349,41 @@ def test_drums_voice_karaoke_and_staff_export_with_their_saved_options(tmp_path)
         for top, bottom in ((0, 240), (300, 480)):
             region = pixels[top:bottom]
             assert not (region == region[0, 0]).all(axis=2).all()
+
+
+@pytest.mark.skipif(not engines.ENGINES["omr"].is_available(), reason="needs the omr extra (uv sync --extra engines)")
+def test_drums_in_score_export_the_score_the_viewer_shows(tmp_path):
+    """The drums viewer in Score draws the part's notation in the video too, with its staff name and its cursor, and
+    Lanes or Roll draw the hits as before; without a score yet, the video draws the hits."""
+    work = make_video_work(tmp_path / "song", 5.0, with_song=True, stage=[{"viewer": "drum-kit", "part": "drums"}])
+    view_path = work.transcription_dir / "view.json"
+    view = json.loads(view_path.read_text(encoding="utf-8"))
+    view["stage"]["viewer_options"] = {"drum-kit": {"layout": "score"}}
+    view_path.write_text(json.dumps(view), encoding="utf-8")
+    plan = replace(build_plan(request_for(work, tmp_path)).frames, width=640, height=360)
+    assert not isinstance(StageFrames(plan).frames[0], OffscreenNotation)
+    invocation = engines.omr_invocation("score_cli", [str(work.root)])
+    subprocess.run(invocation.command, env=invocation.environment, check=True, capture_output=True,
+                   stdin=subprocess.DEVNULL, timeout=180)
+    stage = StageFrames(plan)
+    notation = stage.frames[0]
+    assert isinstance(notation, OffscreenNotation)
+    score = notation.notation.score
+    assert score.state == "ready" and score.part_rows[score.part_index].track == "drums"
+    first = stage.render(30)
+    assert score.staff_names == ("Drums",) and score.cursor_rect is not None
+    early = score.cursor_rect.center().x()
+    later = stage.render(90)
+    assert first != later and score.cursor_rect.center().x() != early
+    assert first == StageFrames(plan).render(30)
+    image = stage.render(30)
+    pixels = image_bytes(image).reshape(360, 640, 4)
+    assert not (pixels == pixels[0, 0]).all(axis=2).all()
+    lanes = replace(plan, viewer_options={"drum-kit": {"layout": "lanes"}})
+    roll = replace(plan, viewer_options={"drum-kit": {"layout": "score", "notes": "scroll"}})
+    for options in (lanes, roll):
+        assert not isinstance(StageFrames(options).frames[0], OffscreenNotation)
+    assert StageFrames(lanes).render(30) != first
 
 
 # The whole job --------------------------------------------------------------------------------------------------

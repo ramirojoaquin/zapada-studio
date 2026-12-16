@@ -1046,6 +1046,7 @@ The transposition is that of the catalog entry (sounding minus written). If it i
 ```
 
 - `parts` of each entry: the indices (from 0, in order) of its `<part>` elements in the MusicXML; a keyboard carries two.
+- `lanes` (percussion parts only): the instrument of each of those `<part>` elements, in the same order: `drum-set` for the drum set staff of a kit, or the lane id of the percussion viewer (`percussion_sounds.toml`) for a 1-line staff. The drums and percussion Score names each staff with it; a draft without it names only a part with a single staff.
 - The syllables of the lyrics go on the note that starts closest to their start (a 0.35 s window, one per note); those that fall on none are reported on stderr.
 - The `score` step depends on `midi/<source>.notes.json`, `midi/<source>.hands.json`, every `midi/track-*.notes.json` and `midi/track-*.hands.json`, and `lyrics/lyrics.json`: transcribing a track again leaves the score out of date.
 
@@ -1067,12 +1068,12 @@ The transposition is that of the catalog entry (sounding minus written). If it i
 }
 ```
 
-- `source`: `alignment` (OMR score), `alignment+downbeats` (the same, corrected with the downbeats of `markers.json`), `downbeats` (marked downbeats and Beat This beats), `beat_this` (Beat This only) or `fixed` (an estimated fixed tempo, without audio).
+- `source`: `alignment` (OMR score), `alignment+downbeats` (the same, corrected with the downbeats of `markers.json`), `downbeats` (marked downbeats and Beat This beats), `beat_this` (Beat This only: the work's beat map, `score.beat_map`, with the tracker's missed and extra beats repaired per section, and one meter for the whole draft, `score.meter`, the same bars as the exported score, so a passage where the tracker hears a downbeat every 2 beats writes no 2/4 bars) or `fixed` (an estimated fixed tempo, without audio).
 - `beats`: seconds of each beat of the draft (a quarter note of the written meter); the last one is the end of the last bar.
 - `measures`: per bar, its number, the start second, the index of its first beat in `beats` and how many beats it has (numerator in quarter notes).
 - `span`: stretch in seconds the draft covers; notes with an attack outside it are left out. `null` with `beat_this` and `fixed`, which cover all the notes.
 - `alignment`: only with alignment (otherwise `null`); `matched_events` are the score events that stayed as anchors of the map. `released_measures`: bars the alignment piled up and that were left without anchors, spread at the neighboring tempo. `placeholder_measures`: bars the OMR lost and that were put back empty (only with alignment).
-- With `downbeats`, also `tracked_measures_after_downbeats`: bars that continue with the Beat This downbeats after the last marked one. With `beat_this` and `fixed`, `typical_measure_beats`.
+- With `downbeats`, also `tracked_measures_after_downbeats`: bars that continue with the Beat This downbeats after the last marked one. With `beat_this` and `fixed`, `typical_measure_beats` (the meter: the beats of every whole bar).
 
 ## <source>.mid
 
@@ -1579,7 +1580,6 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `downbeats-too-few` | - | There are too few downbeats to build a tempo map |
 | `beats-missing` | - | The beats file is missing |
 | `beats-too-few` | - | There are too few beats to build the grid |
-| `downbeats-missing` | - | The downbeats are missing |
 | `no-notes-for-tempo` | - | There are no notes to measure the tempo |
 | `beats-unreadable` | `path` | Could not read the beats file {path} |
 | `beats-audio-missing` | `path` | This work has no audio to find the beat in: {path} |

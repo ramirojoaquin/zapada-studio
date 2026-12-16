@@ -21,6 +21,8 @@ from zapada.score.score_timing import (
     read_tempo_grid,
 )
 from zapada.transcription.notes_io import read_notes_file
+from zapada.works.score_export import is_score_work, score_files
+from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +41,18 @@ class ScoreSources:
     # <source>.sync.json: the anchors (measure, second) that synchronize the score with the audio
     sync: Path | None = None
     markers: Path | None = None  # markers.json: its downbeats build the anchors when there is no tempo map
+
+
+def work_score_sources(paths: WorkPaths) -> ScoreSources | None:
+    """The files the score of the work and its time come from (the imported score of a score work, otherwise the
+    draft built from the notes); None while there is no MusicXML yet."""
+    files = score_files(paths)
+    if not files.musicxml.is_file():
+        return None
+    source = files.musicxml.stem
+    notes = paths.notes_file(source) if is_score_work(paths) else None
+    return ScoreSources(files.musicxml, paths.tempo_file(source), paths.midi_file(source), notes, files.parts,
+                        paths.sync_file(source), paths.markers_file)
 
 
 @dataclass(frozen=True)
@@ -120,12 +134,15 @@ def read_score_notes(path: Path | None, timemap) -> list[dict] | None:
 
 @dataclass(frozen=True)
 class PartRow:
-    """A row of parts.json: the name of an instrument of the full score, the indexes of its `<part>` elements and the
-    track it was written from (empty in a score that does not say it)."""
+    """A row of parts.json: the name of an instrument of the full score, the indexes of its `<part>` elements, the
+    track it was written from (empty in a score that does not say it) and, for a percussion part, the instrument of
+    each `<part>` (`zapada.score.percussion_notation`: the drum set staff or a lane id; empty in a score that does not
+    say it)."""
 
     name: str
     parts: tuple[int, ...]
     track: str = ""
+    lanes: tuple[str, ...] = ()
 
 
 def read_part_rows(path: Path | None) -> list[PartRow]:
@@ -135,7 +152,8 @@ def read_part_rows(path: Path | None) -> list[PartRow]:
     try:
         rows = json.loads(path.read_text(encoding="utf-8")).get("parts", [])
         return [PartRow(str(row.get("name") or row.get("track")), tuple(int(index) for index in row.get("parts", ())),
-                        str(row.get("track") or "")) for row in rows]
+                        str(row.get("track") or ""), tuple(str(lane) for lane in row.get("lanes", ())))
+                for row in rows]
     except (OSError, ValueError, TypeError, AttributeError) as error:
         logger.warning("Could not read %s: %s", path, error)
         return []

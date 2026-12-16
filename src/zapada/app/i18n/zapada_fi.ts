@@ -62,147 +62,147 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>Transcribing the piano</source>
         <translation>Litteroidaan pianoa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Computing the spectrogram of a track</source>
         <translation>Lasketaan raidan spektrogrammia</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Generating the score</source>
         <translation>Luodaan nuotinnos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Importing the score</source>
         <translation>Tuodaan nuotinnos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Transcribing the lyrics</source>
         <translation>Litteroidaan sanoja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Optimizing the mix</source>
         <translation>Optimoidaan miksausta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="85"/>
+        <location filename="../tasks/step_labels.py" line="86"/>
         <source>Downloading</source>
         <translation>Ladataan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="86"/>
+        <location filename="../tasks/step_labels.py" line="87"/>
         <source>General separation</source>
         <translation>Yleinen erottelu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Recognizing the instruments</source>
         <translation>Tunnistetaan soittimia</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>Lasketaan miksauksen spektrogrammia</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>Lasketaan raitojen spektrogrammeja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Working out the chords</source>
         <translation>Selvitetään sointuja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Finding verses and choruses</source>
         <translation>Etsitään säkeistöjä ja kertosäkeitä</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Finding the beat</source>
         <translation>Etsitään tahtia</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Fine separation of the vocals</source>
         <translation>Laulun hieno erottelu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Fine separation of the drums</source>
         <translation>Rumpujen hieno erottelu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Fine separation of the rest</source>
         <translation>Loppujen hieno erottelu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Transcribing the notes</source>
         <translation>Litteroidaan nuotteja</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Exporting the video</source>
         <translation>Viedään videota</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Exporting the audio</source>
         <translation>Viedään ääntä</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Exporting the work</source>
         <translation>Viedään teosta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Exporting the score</source>
         <translation>Viedään nuotinnosta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Installing the AI engine</source>
         <translation>Asennetaan tekoälymoottoria</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Installing a program</source>
         <translation>Asennetaan ohjelmaa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Downloading instrument sounds</source>
         <translation>Ladataan soitinääniä</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>Synteettinen ääni laulaa sanoitusta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="121"/>
+        <location filename="../tasks/step_labels.py" line="122"/>
         <source>Fine separation of the drum kit</source>
         <translation>Rumpusetin hieno erottelu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="122"/>
+        <location filename="../tasks/step_labels.py" line="123"/>
         <source>Fine separation of the percussion</source>
         <translation>Lyömäsoitinten hieno erottelu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="338"/>
+        <location filename="../tasks/step_labels.py" line="339"/>
         <source>Transcribing {part}</source>
         <translation>Litteroidaan: {part}</translation>
     </message>
@@ -2701,44 +2701,44 @@
 <context>
     <name>DrumOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="66"/>
-        <location filename="../viewers/song_viewer_options.py" line="70"/>
+        <location filename="../viewers/song_viewer_options.py" line="68"/>
+        <location filename="../viewers/song_viewer_options.py" line="71"/>
         <source>Kit</source>
         <translation>Setti</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="67"/>
-        <source>Show the drum kit lighting up with each hit</source>
-        <translation>Näytä rumpusetti, joka syttyy jokaisesta iskusta</translation>
-    </message>
-    <message>
-        <location filename="../viewers/song_viewer_options.py" line="71"/>
+        <location filename="../viewers/song_viewer_options.py" line="98"/>
         <source>Shows a drum kit that lights up with each hit. Use it to learn which piece to hit.</source>
         <translation>Näyttää rumpusetin, joka syttyy jokaisesta iskusta. Käytä sitä oppiaksesi, mitä osaa lyödä.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="72"/>
+        <location filename="../viewers/song_viewer_options.py" line="73"/>
         <source>On</source>
         <translation>Päällä</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="82"/>
+        <location filename="../viewers/song_viewer_options.py" line="83"/>
         <location filename="../viewers/song_viewer_options.py" line="86"/>
         <source>Pieces</source>
         <translation>Osat</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="83"/>
-        <source>Choose which pieces to show</source>
-        <translation>Valitse näytettävät osat</translation>
+        <location filename="../viewers/song_viewer_options.py" line="106"/>
+        <source>The score has no drum kit drawing: choose Lanes or Staff to see the kit.</source>
+        <translation>Nuotinnoksessa ei ole rumpusetin kuvaa: valitse Kaistat tai Nuottiviivasto nähdäksesi setin.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="87"/>
+        <location filename="../viewers/song_viewer_options.py" line="111"/>
+        <source>The score writes every piece of the kit: choose Lanes or Staff to hide some.</source>
+        <translation>Nuotinnos kirjoittaa setin kaikki osat: valitse Kaistat tai Nuottiviivasto piilottaaksesi joitakin.</translation>
+    </message>
+    <message>
+        <location filename="../viewers/song_viewer_options.py" line="101"/>
         <source>Chooses which pieces of the kit are drawn. Hide the ones you do not need to read a simpler pattern.</source>
         <translation>Valitsee, mitkä rumpusetin osat piirretään. Piilota ne, joita et tarvitse, jotta luet yksinkertaisempaa kuviota.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="89"/>
+        <location filename="../viewers/song_viewer_options.py" line="88"/>
         <source>All pieces</source>
         <translation>Kaikki osat</translation>
     </message>
@@ -3654,96 +3654,91 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="226"/>
-        <source>The downbeats are missing</source>
-        <translation>Tahdin ensiiskut puuttuvat</translation>
-    </message>
-    <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Nuotteja ei ole tempon mittaamiseen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>Could not read the beats file {path}</source>
         <translation>Iskutiedostoa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Tässä teoksessa ei ole ääntä, josta isku voitaisiin löytää: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Tämän teoksen äänestä ei löytynyt iskua</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>Could not read the notes {path}</source>
         <translation>Nuotteja {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>No notes file was found in {directory}</source>
         <translation>Hakemistosta {directory} ei löytynyt nuottitiedostoa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>The notes of {source} are empty</source>
         <translation>Lähteen {source} nuotit ovat tyhjät</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Nuotit jäävät tempokartan ulkopuolelle</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScorea ei ole asennettu ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="242"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>{addon} is installed only after you accept the terms of its voice</source>
         <translation>{addon} asennetaan vasta, kun hyväksyt sen äänen ehdot</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>The synthetic voice (OpenUtau with CHiAKi) is not installed</source>
         <translation>Synteettistä ääntä (OpenUtau ja CHiAKi) ei ole asennettu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>Transcribe the lyrics before singing them</source>
         <translation>Litteroi sanoitus ennen laulamista</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="246"/>
+        <location filename="../tasks/error_messages.py" line="245"/>
         <source>Transcribe the notes of the lead vocals before singing the lyrics</source>
         <translation>Litteroi päälaulun nuotit ennen sanoituksen laulamista</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>No syllable of the lyrics falls on a lead vocals note</source>
         <translation>Mikään sanoituksen tavu ei osu päälaulun nuotille</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="249"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>The synthetic voice does not sing this language ({language})</source>
         <translation>Synteettinen ääni ei laula tätä kieltä ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="251"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>The synthetic voice could not read the lyrics in this language ({language})</source>
         <translation>Synteettinen ääni ei pystynyt lukemaan sanoitusta tällä kielellä ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>The synthetic voice could not sing the lyrics ({command})</source>
         <translation>Synteettinen ääni ei pystynyt laulamaan sanoitusta ({command})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The file {path} is not valid</source>
         <translation>Tiedosto {path} ei kelpaa</translation>
     </message>
@@ -3838,372 +3833,372 @@
         <translation>Raidan {tracks} spektrogrammia ei voitu laskea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore ei valmistunut {seconds} s:ssa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore epäonnistui (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiverista ei ole asennettu ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris epäonnistui (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} ei voi asentaa alustalle {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Ladattua ohjelmaa ei voitu purkaa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="254"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Tekoälymoottorin luetteloa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="255"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Tekoälymoottoria ({tool}) ei voitu asentaa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="257"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Tekoälymoottori asennettiin, mutta se ei toimi tällä tietokoneella</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="259"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Polussa {path} ei ole tarpeeksi levytilaa tekoälymoottorille: tarvitaan {needed_mb} Mt, vapaana {free_mb} Mt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Näkymätiedostolla on tukematon versio ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="262"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Näkymätiedoston kentässä {field} on virheellinen arvo: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="263"/>
         <source>The view file is not valid</source>
         <translation>Näkymätiedosto ei kelpaa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>Could not read {path}</source>
         <translation>Tiedostoa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>Could not save {path}</source>
         <translation>Tiedostoa {path} ei voitu tallentaa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="268"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Merkkitiedostolla on tukematon versio ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not read the markers in {path}</source>
         <translation>Merkkejä tiedostossa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>Could not save the markers in {path}</source>
         <translation>Merkkejä ei voitu tallentaa polkuun {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="271"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Nuotinnoksen synkronointia tiedostossa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Nuotinnoksen synkronointia ei voitu tallentaa polkuun {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="274"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Merkintätiedostolla on tukematon versio ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Merkintöjä tiedostossa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Merkintöjä ei voitu tallentaa polkuun {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="277"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Teoksella ei vielä ole vietäviä nuotteja: litteroi ensin osa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Could not read the notes in {path}</source>
         <translation>Nuotteja tiedostossa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>The work has no score to export yet</source>
         <translation>Teoksella ei ole vielä vietävää nuotinnosta</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The score has no PDF yet</source>
         <translation>Nuotinnoksella ei ole vielä PDF-tiedostoa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="282"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>Nuotinnoksessa ei ole osaa raidalle {track}: se voi olla mykistetty tai siinä ei ole nuotteja</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>Nuotinnoksen osia ei voitu lukea kohteesta {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>Could not write the file {path}</source>
         <translation>Tiedostoa {path} ei voitu kirjoittaa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="286"/>
+        <location filename="../tasks/error_messages.py" line="285"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} ei ole kelvollinen Zapada-paketti</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="287"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Paketilla on tukematon versio ({version}): päivitä Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Paketissa on vaarallinen kohde ({entry}), eikä sitä avattu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>Could not create the work in {path}</source>
         <translation>Teosta ei voitu luoda polkuun {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="291"/>
+        <location filename="../tasks/error_messages.py" line="290"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Kohteessa {path} ei ole tarpeeksi levytilaa paketin tuomiseen: tarvitaan {needed_mb} Mt, vapaana {free_mb} Mt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="293"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Paketissa on liian monta tiedostoa ({count}), eikä sitä avattu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="294"/>
         <source>Could not read the work file {path}</source>
         <translation>Teostiedostoa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Tempokarttaa {path} ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="296"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun ei voinut kirjoittaa MIDI-tiedostoa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Not run: a step it needs failed</source>
         <translation>Ei suoritettu: sen tarvitsema vaihe epäonnistui</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Could not start {script}</source>
         <translation>Kohdetta {script} ei voitu käynnistää</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>Audio input is not available on this computer</source>
         <translation>Äänitulo ei ole käytettävissä tällä tietokoneella</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Could not open the microphone</source>
         <translation>Mikrofonia ei voitu avata</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="302"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Mikrofoni ei havainnut kalibrointinaksahduksia: nosta äänenvoimakkuutta tai siirrä se lähemmäs</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="304"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Liian vähän tasaisia napautuksia: napauta jokaisen naksahduksen mukana ja yritä uudelleen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="306"/>
+        <location filename="../tasks/error_messages.py" line="305"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Napautukset tulivat ennen naksahdusta tai liian myöhään sen jälkeen: napauta täsmälleen naksahduksen kanssa</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="307"/>
         <source>Could not back up the previous results</source>
         <translation>Edellisiä tuloksia ei voitu varmuuskopioida</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The work has no audio to transcribe</source>
         <translation>Teoksella ei ole litteroitavaa ääntä</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="310"/>
+        <location filename="../tasks/error_messages.py" line="309"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>Erottele ensin soittimet: kukin litteroidaan omalta raidaltaan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Teoksella ei ole erotettua raitaa &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Raita &quot;{track}&quot; on hiljainen: litteroitavaa ei ole</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="314"/>
+        <location filename="../tasks/error_messages.py" line="313"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; on osansa rivi: se litteroidaan, kun osa litteroidaan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Soitinta &quot;{instrument}&quot; ei ole</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="317"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Soitinta &quot;{instrument}&quot; ei voi litteroida raidasta &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="319"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Rumpusettiä ei ole vielä erotettu osiinsa: erottele ensin laulu ja rummut</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="320"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Nuottien litterointi epäonnistui (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="322"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Nuottien litterointimalli {path} on vioittunut tai ei ole odotettu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>Litteroitujen osien luetteloa ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="326"/>
+        <location filename="../tasks/error_messages.py" line="325"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>Osan tallennettuja litterointeja ei voitu lukea</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Moottori {engine} ei voi litteroida soitinta {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="328"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>The step ended with an unexpected error</source>
         <translation>Vaihe päättyi odottamattomaan virheeseen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="332"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Videon tietoja ei voitu lukea (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="333"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Pikkukuvaa ei saatu (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="334"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>YouTube-haku epäonnistui (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Tiedostoa ei voitu tutkia (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Muokkausvideota ei voitu rakentaa (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Ääntä ei voitu purkaa (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Videota ja ääntä ei voitu yhdistää (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="340"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Videota ei voitu pakata uudelleen (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="341"/>
+        <location filename="../tasks/error_messages.py" line="340"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Videon lataus epäonnistui (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="342"/>
+        <location filename="../tasks/error_messages.py" line="341"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Äänen lataus epäonnistui (poistumiskoodi {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="346"/>
+        <location filename="../tasks/error_messages.py" line="345"/>
         <source>The audio has decoding errors</source>
         <translation>Äänessä on dekoodausvirheitä</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="347"/>
+        <location filename="../tasks/error_messages.py" line="346"/>
         <source>The video has decoding errors</source>
         <translation>Videossa on dekoodausvirheitä</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="350"/>
+        <location filename="../tasks/error_messages.py" line="349"/>
         <source>The step failed</source>
         <translation>Vaihe epäonnistui</translation>
     </message>
@@ -5162,22 +5157,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="217"/>
+        <location filename="../tasks/step_labels.py" line="218"/>
         <source>Download</source>
         <translation>Lataa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="218"/>
+        <location filename="../tasks/step_labels.py" line="219"/>
         <source>Read the file</source>
         <translation>Lue tiedosto</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="219"/>
+        <location filename="../tasks/step_labels.py" line="220"/>
         <source>Read the score</source>
         <translation>Lue nuotinnos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Prepare the video</source>
         <translation>Valmistele video</translation>
     </message>
@@ -5403,153 +5398,153 @@
         <translation>Litteroi osa: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="393"/>
+        <location filename="../tasks/step_labels.py" line="394"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>Kierros {pass_number}/{passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="404"/>
-        <location filename="../tasks/step_labels.py" line="425"/>
+        <location filename="../tasks/step_labels.py" line="405"/>
+        <location filename="../tasks/step_labels.py" line="426"/>
         <source>Found: {names}</source>
         <translation>Löydetty: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="406"/>
+        <location filename="../tasks/step_labels.py" line="407"/>
         <source>No other instruments found</source>
         <translation>Muita soittimia ei löytynyt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="409"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>Ei mitään uutta kierroksella {pass_number}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="421"/>
+        <location filename="../tasks/step_labels.py" line="422"/>
         <source>No percussion instruments found</source>
         <translation>Lyömäsoittimia ei löytynyt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="439"/>
+        <location filename="../tasks/step_labels.py" line="440"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Sanoitusten kohdistus ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="463"/>
+        <location filename="../tasks/step_labels.py" line="464"/>
         <source>drum hits</source>
         <translation>rumpuiskut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="465"/>
+        <location filename="../tasks/step_labels.py" line="466"/>
         <source>percussion hits</source>
         <translation>lyömäsoitinten iskut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="505"/>
+        <location filename="../tasks/step_labels.py" line="506"/>
         <source>Downloading {amount}</source>
         <translation>Ladataan {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="510"/>
+        <location filename="../tasks/step_labels.py" line="511"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Ladataan {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="535"/>
+        <location filename="../tasks/step_labels.py" line="536"/>
         <source>Frame {done} of {total}</source>
         <translation>Ruutu {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="535"/>
+        <location filename="../tasks/step_labels.py" line="536"/>
         <source>Frame {done}</source>
         <translation>Ruutu {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="536"/>
+        <location filename="../tasks/step_labels.py" line="537"/>
         <source>Segment {done} of {total}</source>
         <translation>Segmentti {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="537"/>
+        <location filename="../tasks/step_labels.py" line="538"/>
         <source>Segment {done}</source>
         <translation>Segmentti {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Block {done} of {total}</source>
         <translation>Lohko {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Block {done}</source>
         <translation>Lohko {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Tile {done} of {total}</source>
         <translation>Laatta {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Tile {done}</source>
         <translation>Laatta {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Sheet {done} of {total}</source>
         <translation>Sivu {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Sheet {done}</source>
         <translation>Sivu {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Track {done} of {total}</source>
         <translation>Raita {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Track {done}</source>
         <translation>Raita {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sound {done} of {total}</source>
         <translation>Ääni {done}/{total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Sound {done}</source>
         <translation>Ääni {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="554"/>
+        <location filename="../tasks/step_labels.py" line="555"/>
         <source>on GPU</source>
         <translation>näytönohjaimella</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="556"/>
+        <location filename="../tasks/step_labels.py" line="557"/>
         <source>on CPU (slower)</source>
         <translation>suorittimella (hitaampi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>almost done</source>
         <translation>melkein valmis</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="565"/>
+        <location filename="../tasks/step_labels.py" line="566"/>
         <source>{time} left</source>
         <translation>{time} jäljellä</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="444"/>
         <source>Instrument sounds</source>
         <translation>Soitinäänet</translation>
     </message>
@@ -5600,12 +5595,12 @@
 <context>
     <name>KaraokeOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="293"/>
+        <location filename="../viewers/song_viewer_options.py" line="318"/>
         <source>Karaoke settings</source>
         <translation>Karaoke-asetukset</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <location filename="../viewers/song_viewer_options.py" line="319"/>
         <source>Changes the colors and size of the lyrics. Use it if the karaoke is hard to read.</source>
         <translation>Muuttaa sanoitusten värejä ja kokoa. Käytä sitä, jos karaokea on vaikea lukea.</translation>
     </message>
@@ -5613,62 +5608,62 @@
 <context>
     <name>KaraokeSettingsDialog</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="303"/>
+        <location filename="../viewers/song_viewer_options.py" line="328"/>
         <source>Sung part of the line</source>
         <translation>Rivin laulettu osa</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="304"/>
+        <location filename="../viewers/song_viewer_options.py" line="329"/>
         <source>Not sung yet</source>
         <translation>Ei vielä laulettu</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="305"/>
+        <location filename="../viewers/song_viewer_options.py" line="330"/>
         <source>Lines already sung</source>
         <translation>Jo lauletut rivit</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="306"/>
+        <location filename="../viewers/song_viewer_options.py" line="331"/>
         <source>Next lines</source>
         <translation>Seuraavat rivit</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="307"/>
+        <location filename="../viewers/song_viewer_options.py" line="332"/>
         <source>Background</source>
         <translation>Tausta</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="355"/>
+        <location filename="../viewers/song_viewer_options.py" line="380"/>
         <source>Karaoke settings</source>
         <translation>Karaoke-asetukset</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="360"/>
+        <location filename="../viewers/song_viewer_options.py" line="385"/>
         <source>Lines before the current one</source>
         <translation>Rivejä ennen nykyistä</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="361"/>
+        <location filename="../viewers/song_viewer_options.py" line="386"/>
         <source>Lines after the current one</source>
         <translation>Rivejä nykyisen jälkeen</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="362"/>
+        <location filename="../viewers/song_viewer_options.py" line="387"/>
         <source>Size of the current line</source>
         <translation>Nykyisen rivin koko</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="363"/>
+        <location filename="../viewers/song_viewer_options.py" line="388"/>
         <source>Size of the other lines</source>
         <translation>Muiden rivien koko</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="391"/>
+        <location filename="../viewers/song_viewer_options.py" line="416"/>
         <source>Reset</source>
         <translation>Palauta</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="392"/>
+        <location filename="../viewers/song_viewer_options.py" line="417"/>
         <source>Back to the factory values</source>
         <translation>Takaisin tehdasarvoihin</translation>
     </message>
@@ -8560,12 +8555,12 @@
         <translation>Laula sanoitus synteettisellä äänellä</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="117"/>
+        <location filename="../tasks/step_labels.py" line="118"/>
         <source>Fine separation: drum kit</source>
         <translation>Hieno erottelu: rumpusetti</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="118"/>
+        <location filename="../tasks/step_labels.py" line="119"/>
         <source>Fine separation: percussion</source>
         <translation>Hieno erottelu: lyömäsoittimet</translation>
     </message>
@@ -8578,27 +8573,27 @@
         <translation>Aiemmat tulokset kopioitu kohteeseen {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="282"/>
+        <location filename="../tasks/step_labels.py" line="283"/>
         <source>Complete missing steps</source>
         <translation>Täydennä puuttuvat vaiheet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="283"/>
+        <location filename="../tasks/step_labels.py" line="284"/>
         <source>Reprocess steps</source>
         <translation>Käsittele vaiheet uudelleen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="284"/>
+        <location filename="../tasks/step_labels.py" line="285"/>
         <source>Import work</source>
         <translation>Tuo teos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Separate instruments</source>
         <translation>Erottele soittimet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Generate score</source>
         <translation>Luo nuotinnos</translation>
     </message>
@@ -9766,82 +9761,82 @@
 <context>
     <name>ScoreActions</name>
     <message>
-        <location filename="../work/score_actions.py" line="59"/>
+        <location filename="../work/score_actions.py" line="60"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="60"/>
+        <location filename="../work/score_actions.py" line="61"/>
         <source>MusicXML (*.musicxml)</source>
         <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="61"/>
+        <location filename="../work/score_actions.py" line="62"/>
         <source>MIDI (*.mid)</source>
         <translation>MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="81"/>
+        <location filename="../work/score_actions.py" line="82"/>
         <source>View score</source>
         <translation>Näytä nuotinnos</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="92"/>
+        <location filename="../work/score_actions.py" line="93"/>
         <source>Export {format}...</source>
         <translation>Vie {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="108"/>
+        <location filename="../work/score_actions.py" line="109"/>
         <source>Export score...</source>
         <translation>Vie nuotinnos...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="113"/>
+        <location filename="../work/score_actions.py" line="114"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>Viedään nuotinnosta kohteeseen {path}: seuraa sitä Työt-paneelissa</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="119"/>
+        <location filename="../work/score_actions.py" line="120"/>
         <source>Show the score</source>
         <translation>Näytä nuotinnos</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="149"/>
+        <location filename="../work/score_actions.py" line="143"/>
         <source>This work cannot make a score.</source>
         <translation>Tästä teoksesta ei voi tehdä nuotinnosta.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="194"/>
+        <location filename="../work/score_actions.py" line="188"/>
         <source>The score has no PDF yet.</source>
         <translation>Nuotinnoksella ei vielä ole PDF-tiedostoa.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="197"/>
+        <location filename="../work/score_actions.py" line="191"/>
         <source>The system could not open {path}</source>
         <translation>Järjestelmä ei voinut avata kohdetta {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="207"/>
+        <location filename="../work/score_actions.py" line="201"/>
         <source>The score has no {format} file yet.</source>
         <translation>Nuotinnoksella ei vielä ole {format}-tiedostoa.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="216"/>
+        <location filename="../work/score_actions.py" line="210"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>Litteroituja nuotteja ei vielä ole vietäväksi.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="224"/>
+        <location filename="../work/score_actions.py" line="218"/>
         <source>Export score</source>
         <translation>Vie nuotinnos</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="232"/>
+        <location filename="../work/score_actions.py" line="226"/>
         <source>Could not export the score: {error}</source>
         <translation>Nuotinnoksen vienti ei onnistunut: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="235"/>
+        <location filename="../work/score_actions.py" line="229"/>
         <source>Score exported to {path}.</source>
         <translation>Nuotinnos viety kohteeseen {path}.</translation>
     </message>
@@ -10066,93 +10061,93 @@
 <context>
     <name>ScoreView</name>
     <message>
-        <location filename="../viewers/score/score_graphics.py" line="98"/>
+        <location filename="../viewers/score/score_graphics.py" line="148"/>
         <source>Drag to move this measure&apos;s start. Right-click to remove it.</source>
         <translation>Vedä siirtääksesi tämän tahdin alkua. Napsauta oikealla poistaaksesi sen.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="154"/>
+        <location filename="../viewers/score/score_view.py" line="173"/>
         <source>Current chord</source>
         <translation>Nykyinen sointu</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="156"/>
+        <location filename="../viewers/score/score_view.py" line="175"/>
         <source>Pages</source>
         <translation>Sivut</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="158"/>
+        <location filename="../viewers/score/score_view.py" line="177"/>
         <source>Strip</source>
         <translation>Nauha</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="161"/>
+        <location filename="../viewers/score/score_view.py" line="180"/>
         <source>Previous page</source>
         <translation>Edellinen sivu</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="162"/>
+        <location filename="../viewers/score/score_view.py" line="181"/>
         <source>Next page</source>
         <translation>Seuraava sivu</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="167"/>
+        <location filename="../viewers/score/score_view.py" line="186"/>
         <source>Zoom out the score</source>
         <translation>Loitonna nuotinnosta</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="168"/>
+        <location filename="../viewers/score/score_view.py" line="187"/>
         <source>Zoom in the score</source>
         <translation>Lähennä nuotinnosta</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="189"/>
-        <location filename="../viewers/score/score_view.py" line="319"/>
+        <location filename="../viewers/score/score_view.py" line="208"/>
+        <location filename="../viewers/score/score_view.py" line="339"/>
         <source>All instruments</source>
         <translation>Kaikki soittimet</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="218"/>
+        <location filename="../viewers/score/score_view.py" line="238"/>
         <source>Create score</source>
         <translation>Luo nuotinnos</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="223"/>
+        <location filename="../viewers/score/score_view.py" line="243"/>
         <source>Sync</source>
         <translation>Synkronoi</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="224"/>
+        <location filename="../viewers/score/score_view.py" line="244"/>
         <source>Click each measure as it starts, or drag its anchors</source>
         <translation>Napsauta jokaista tahtia sen alkaessa tai vedä sen ankkureita</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="228"/>
+        <location filename="../viewers/score/score_view.py" line="248"/>
         <source>not syncing</source>
         <translation>ei synkronoida</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="229"/>
+        <location filename="../viewers/score/score_view.py" line="249"/>
         <source>Sync options</source>
         <translation>Synkronointiasetukset</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="233"/>
+        <location filename="../viewers/score/score_view.py" line="253"/>
         <source>Build from the beats</source>
         <translation>Rakenna iskuista</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="234"/>
+        <location filename="../viewers/score/score_view.py" line="254"/>
         <source>Mark the next measure</source>
         <translation>Merkitse seuraava tahti</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="235"/>
+        <location filename="../viewers/score/score_view.py" line="255"/>
         <source>Clear the anchors</source>
         <translation>Tyhjennä ankkurit</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="254"/>
+        <location filename="../viewers/score/score_view.py" line="274"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>%n ankkuri</numerusform>
@@ -10160,88 +10155,88 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="260"/>
+        <location filename="../viewers/score/score_view.py" line="280"/>
         <source>Page {page} of {total}</source>
         <translation>Sivu {page} / {total}</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="266"/>
+        <location filename="../viewers/score/score_view.py" line="286"/>
         <source>This work has no score yet. Create it from the notes to read along while it plays.</source>
         <translation>Tällä teoksella ei vielä ole nuotinnosta. Luo se nuoteista lukeaksesi mukana toiston aikana.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="267"/>
+        <location filename="../viewers/score/score_view.py" line="287"/>
         <source>Drawing the score...</source>
         <translation>Piirretään nuotinnosta...</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="322"/>
+        <location filename="../viewers/score/score_view.py" line="342"/>
         <source>Choose which instrument&apos;s part to show</source>
         <translation>Valitse, minkä soittimen osa näytetään</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="390"/>
+        <location filename="../viewers/score/score_view.py" line="430"/>
         <source>Audio transcription does not give reliable measures, meter or key.</source>
         <translation>Äänen litterointi ei anna luotettavia tahteja, tahtilajia tai sävellajia.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="392"/>
+        <location filename="../viewers/score/score_view.py" line="432"/>
         <source>This MIDI was played live, not exported from notation software, so its measures and meter are not reliable.</source>
         <translation>Tämä MIDI soitettiin livenä, ei viety nuotinnusohjelmasta, joten sen tahdit ja tahtilaji eivät ole luotettavia.</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="395"/>
+        <location filename="../viewers/score/score_view.py" line="435"/>
         <source>Show the score as pages</source>
         <translation>Näytä nuotinnos sivuina</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="397"/>
+        <location filename="../viewers/score/score_view.py" line="437"/>
         <source>Show the score as one continuous strip</source>
         <translation>Näytä nuotinnos yhtenä jatkuvana nauhana</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="398"/>
+        <location filename="../viewers/score/score_view.py" line="438"/>
         <source>Show the notes sounding now on a fixed staff</source>
         <translation>Näytä parhaillaan soivat nuotit kiinteällä nuottiviivastolla</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="790"/>
+        <location filename="../viewers/score/score_view.py" line="916"/>
         <source>Sync mode: click each measure as it starts, or drag its anchors</source>
         <translation>Synkronointitila: napsauta jokaista tahtia sen alkaessa tai vedä sen ankkureita</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="808"/>
+        <location filename="../viewers/score/score_view.py" line="934"/>
         <source>There are no detected beats to arm the sync from: click the measures while it plays</source>
         <translation>Tunnistettuja iskuja ei ole synkronoinnin valmisteluun: napsauta tahteja toiston aikana</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="908"/>
+        <location filename="../viewers/score/score_view.py" line="1034"/>
         <location filename="../work/work_editing.py" line="94"/>
         <source>Score sync</source>
         <translation>Nuotinnoksen synkronointi</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="909"/>
+        <location filename="../viewers/score/score_view.py" line="1035"/>
         <source>Stop syncing the score</source>
         <translation>Lopeta nuotinnoksen synkronointi</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="910"/>
+        <location filename="../viewers/score/score_view.py" line="1036"/>
         <source>Sync the score with the recording</source>
         <translation>Synkronoi nuotinnos äänitteen kanssa</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="913"/>
+        <location filename="../viewers/score/score_view.py" line="1039"/>
         <source>Mark the next measure as starting now</source>
         <translation>Merkitse seuraava tahti alkavaksi nyt</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="915"/>
+        <location filename="../viewers/score/score_view.py" line="1041"/>
         <source>Arm the sync from the detected beats</source>
         <translation>Valmistele synkronointi tunnistetuista iskuista</translation>
     </message>
     <message>
-        <location filename="../viewers/score/score_view.py" line="917"/>
+        <location filename="../viewers/score/score_view.py" line="1043"/>
         <source>Clear the sync anchors</source>
         <translation>Tyhjennä synkronointiankkurit</translation>
     </message>
@@ -11756,22 +11751,22 @@ Olemassa olevia teoksia ei siirretä.</translation>
         <translation>Sanoja ei voitu tallentaa: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="486"/>
+        <location filename="../viewers/song_viewers.py" line="489"/>
         <source>Could not read the pitch of the voice: {error}</source>
         <translation>Äänen sävelkorkeutta ei voitu lukea: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="512"/>
+        <location filename="../viewers/song_viewers.py" line="515"/>
         <source>Octave shift {octaves:+d}: the part does not fit this voice</source>
         <translation>Oktaavisiirto {octaves:+d}: osa ei sovi tälle äänelle</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewers.py" line="515"/>
+        <location filename="../viewers/song_viewers.py" line="518"/>
         <source>No lyrics yet: transcribe them from the Jobs panel</source>
         <translation>Ei vielä sanoja: litteroi ne Työt-paneelista</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="517"/>
+        <location filename="../viewers/song_viewers.py" line="520"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n lyömäsoittimen isku rumpusetin vieressä: katso se näkymästä Lyömäsoittimet</numerusform>
@@ -12012,39 +12007,39 @@ Olemassa olevia teoksia ei siirretä.</translation>
 <context>
     <name>StaffPitchOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="254"/>
-        <location filename="../viewers/song_viewer_options.py" line="262"/>
+        <location filename="../viewers/song_viewer_options.py" line="279"/>
+        <location filename="../viewers/song_viewer_options.py" line="287"/>
         <source>Written</source>
         <translation>Kirjoitettu</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="255"/>
+        <location filename="../viewers/song_viewer_options.py" line="280"/>
         <source>Concert</source>
         <translation>Konsertti</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="258"/>
+        <location filename="../viewers/song_viewer_options.py" line="283"/>
         <source>Written or Concert</source>
         <translation>Kirjoitettu tai Konsertti</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="259"/>
+        <location filename="../viewers/song_viewer_options.py" line="284"/>
         <source>For instruments that sound higher or lower than they are written, such as the clarinet. Written shows what the player reads; Concert shows the sounding notes.</source>
         <translation>Soittimille, jotka soivat korkeammalta tai matalammalta kuin kirjoitettu, kuten klarinetti. Kirjoitettu näyttää, mitä soittaja lukee; Konsertti näyttää soivat nuotit.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="269"/>
-        <location filename="../viewers/song_viewer_options.py" line="274"/>
+        <location filename="../viewers/song_viewer_options.py" line="294"/>
+        <location filename="../viewers/song_viewer_options.py" line="299"/>
         <source>This instrument sounds as written, so Written and Concert look the same.</source>
         <translation>Tämä soitin soi kirjoitetusti, joten Kirjoitettu ja Konsertti näyttävät samalta.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="270"/>
+        <location filename="../viewers/song_viewer_options.py" line="295"/>
         <source>Written: the notes as the player of this instrument reads them.</source>
         <translation>Kirjoitettu: nuotit sellaisina kuin tämän soittimen soittaja ne lukee.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="275"/>
+        <location filename="../viewers/song_viewer_options.py" line="300"/>
         <source>Concert: the notes as they sound, in concert pitch.</source>
         <translation>Konsertti: nuotit sellaisina kuin ne soivat, konserttisävelkorkeudessa.</translation>
     </message>
@@ -12103,92 +12098,92 @@ Olemassa olevia teoksia ei siirretä.</translation>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="125"/>
+        <location filename="../tasks/step_labels.py" line="126"/>
         <source>Each piece of the kit in its own track</source>
         <translation>Jokainen rumpusetin osa omalle raidalleen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="126"/>
+        <location filename="../tasks/step_labels.py" line="127"/>
         <source>Each percussion instrument in its own track</source>
         <translation>Jokainen lyömäsoitin omalle raidalleen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="249"/>
+        <location filename="../tasks/step_labels.py" line="250"/>
         <source>The audio and video of the work</source>
         <translation>Teoksen ääni ja video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="250"/>
+        <location filename="../tasks/step_labels.py" line="251"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Jotta se toistuu sujuvasti millä nopeudella tahansa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="251"/>
+        <location filename="../tasks/step_labels.py" line="252"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Laulu, rummut ja jokainen soitinryhmä</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>What plays in each track</source>
         <translation>Mitä kullakin raidalla soi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>Päälaulu ja taustalaulu erikseen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>Jokainen rumpusetin osa tai jokainen lyömäsoitin omalla raidallaan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Puhaltimet, koskettimet, hanuri ja muut, kukin omalla raidallaan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="258"/>
+        <location filename="../tasks/step_labels.py" line="259"/>
         <source>The frequencies of the whole song</source>
         <translation>Koko kappaleen taajuudet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>They appear as each track is separated</source>
         <translation>Ne ilmestyvät sitä mukaa kuin kukin raita erotellaan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="261"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Tempo ja tahdit metronomia varten</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>The chords of the whole song</source>
         <translation>Koko kappaleen soinnut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>The parts of the song</source>
         <translation>Kappaleen osat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>What each instrument plays</source>
         <translation>Mitä kukin soitin soittaa</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>Synchronized word by word</source>
         <translation>Synkronoitu sana sanalta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Tehdään pyynnöstä, kun viet tai avaat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>Päälaulun melodia sanoituksineen, CHiAKin äänellä laulettuna</translation>
     </message>
@@ -12196,22 +12191,22 @@ Olemassa olevia teoksia ei siirretä.</translation>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Prepare</source>
         <translation>Valmistele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="225"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>Separate</source>
         <translation>Erottele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="226"/>
+        <location filename="../tasks/step_labels.py" line="227"/>
         <source>Listen</source>
         <translation>Kuuntele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Transcribe</source>
         <translation>Litteroi</translation>
     </message>
@@ -12475,21 +12470,21 @@ Olemassa olevia teoksia ei siirretä.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="74"/>
-        <source>Builds the score draft from the notes.</source>
-        <translation>Rakentaa nuotinnosluonnoksen nuoteista.</translation>
+        <source>Keeps one meter for the whole song and names each percussion staff.</source>
+        <translation>Pitää koko kappaleessa yhden tahtilajin ja nimeää jokaisen lyömäsoitinviivaston.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
         <translation>Lukee yleiset soinnut ja niiden laajennetut värit äänestä sekä säestyksen ja basson nuoteista.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="78"/>
+        <location filename="../tasks/step_labels.py" line="79"/>
         <source>Finds the sections of the song.</source>
         <translation>Löytää kappaleen osat.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="79"/>
+        <location filename="../tasks/step_labels.py" line="80"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>Laulaa sanoituksen päälaulun nuottien päälle CHiAKin äänellä.</translation>
     </message>
@@ -12497,412 +12492,412 @@ Olemassa olevia teoksia ei siirretä.</translation>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="130"/>
+        <location filename="../tasks/step_labels.py" line="131"/>
         <source>Read the video information</source>
         <translation>Lue videon tiedot</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="131"/>
+        <location filename="../tasks/step_labels.py" line="132"/>
         <source>Download the video</source>
         <translation>Lataa video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Download the audio</source>
         <translation>Lataa ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Merge video and audio</source>
         <translation>Yhdistä video ja ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Read the file</source>
         <translation>Lue tiedosto</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Copy the file into the work</source>
         <translation>Kopioi tiedosto teokseen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Read the MIDI notes</source>
         <translation>Lue MIDI-nuotit</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Write the work package</source>
         <translation>Kirjoita teospaketti</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Render the MIDI to audio</source>
         <translation>Renderöi MIDI ääneksi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Read the Spotify track</source>
         <translation>Lue Spotify-kappale</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Find the song on YouTube</source>
         <translation>Etsi kappale YouTubesta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Copy the video into the work</source>
         <translation>Kopioi video teokseen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Create the playback proxy</source>
         <translation>Luo toiston välityspalvelin</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Extract the audio</source>
         <translation>Pura ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Make the thumbnail</source>
         <translation>Tee pikkukuva</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Save the work file</source>
         <translation>Tallenna teostiedosto</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Load the model</source>
         <translation>Lataa malli</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Read the audio</source>
         <translation>Lue ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Transcribe the notes</source>
         <translation>Litteroi nuotit</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Save the notes</source>
         <translation>Tallenna nuotit</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Save the MIDI</source>
         <translation>Tallenna MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Save the score</source>
         <translation>Tallenna nuotinnos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Download the AI engine</source>
         <translation>Lataa tekoälymoottori</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Install the AI engine</source>
         <translation>Asenna tekoälymoottori</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Check the AI engine</source>
         <translation>Tarkista tekoälymoottori</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Download the models and programs</source>
         <translation>Lataa mallit ja ohjelmat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Download the program</source>
         <translation>Lataa ohjelma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Install the program</source>
         <translation>Asenna ohjelma</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Download instrument sounds</source>
         <translation>Lataa soitinäänet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Compute the spectrogram</source>
         <translation>Laske spektrogrammi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Save the spectrogram tiles</source>
         <translation>Tallenna spektrogrammin laatat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Read the notes</source>
         <translation>Lue nuotit</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Build the tempo map</source>
         <translation>Rakenna tempokartta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Quantize the notes</source>
         <translation>Kvantisoi nuotit</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Build the score</source>
         <translation>Rakenna nuotinnos</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Save the MusicXML</source>
         <translation>Tallenna MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>Kaiverra PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Read the score (Audiveris)</source>
         <translation>Lue nuotinnos (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Extract the MusicXML</source>
         <translation>Pura MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Repair the MusicXML</source>
         <translation>Korjaa MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Convert the score to MusicXML</source>
         <translation>Muunna nuotinnos MusicXML-muotoon</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Listen to the audio</source>
         <translation>Kuuntele ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Check the piano in a short excerpt</source>
         <translation>Tarkista piano lyhyestä otteesta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Decide the kind of work</source>
         <translation>Päätä teoksen tyyppi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Check the graphics memory</source>
         <translation>Tarkista grafiikkamuisti</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Separate the instruments</source>
         <translation>Erottele soittimet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Separate the lead and backing vocals</source>
         <translation>Erottele pää- ja taustalaulu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Separate the drum kit</source>
         <translation>Erottele rumpusetti</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Separate the percussion instruments</source>
         <translation>Erottele lyömäsoittimet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Name each percussion track by its sound</source>
         <translation>Nimeä jokainen lyömäsoitinraita sen äänen mukaan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Save the stems</source>
         <translation>Tallenna raidat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Download the model (first time only)</source>
         <translation>Lataa malli (vain ensimmäisellä kerralla)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Separate the instruments of the background mix</source>
         <translation>Erota miksin taustan soittimet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Sort and save the found instruments</source>
         <translation>Lajittele ja tallenna löydetyt soittimet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Measure each track against the mix</source>
         <translation>Mittaa jokainen raita miksaukseen nähden</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>Erota rumpusetti lyömäsoittimista, ja tyyli</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Load the lyrics models</source>
         <translation>Lataa sanamallit</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Transcribe the vocals</source>
         <translation>Litteroi laulu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Align the words and syllables</source>
         <translation>Kohdista sanat ja tavut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Write the lyrics file</source>
         <translation>Kirjoita sanatiedosto</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Render the mix</source>
         <translation>Renderöi miksaus</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Check the track and the instrument</source>
         <translation>Tarkista raita ja soitin</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Find the notes</source>
         <translation>Etsi nuotit</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Pudota haamunuotit (hiljaisuus, vuoto ja kohina)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Detect the drum hits</source>
         <translation>Tunnista rumpuiskut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Find each percussion sound and its hits</source>
         <translation>Etsi jokainen lyömäsoitinääni ja sen iskut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Valmistele katselimet ja kooderi</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Render the audio of the video</source>
         <translation>Renderöi videon ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Write the audio files</source>
         <translation>Kirjoita äänitiedostot</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Draw and encode the frames</source>
         <translation>Piirrä ja koodaa ruudut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Join the image and the audio</source>
         <translation>Yhdistä kuva ja ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Lue harmonia (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Choose the chords</source>
         <translation>Valitse soinnut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Measure the sound of each bar</source>
         <translation>Mittaa jokaisen tahdin ääni</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Find where the sections change</source>
         <translation>Etsi, missä osat vaihtuvat</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Name the sections by their repetitions</source>
         <translation>Nimeä osat niiden toistojen mukaan</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Find the beats (Beat This)</source>
         <translation>Etsi iskut (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Save the beats</source>
         <translation>Tallenna iskut</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>Sovita tavut päälaulun nuotteihin</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>Lue sanoitus niin kuin ääni sen lausuu</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>Laula sanoitus (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Save the sung track</source>
         <translation>Tallenna laulettu raita</translation>
     </message>
@@ -13601,22 +13596,22 @@ Tiedot: {error}</translation>
         <translation>Erotellaan soittimia</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="477"/>
+        <location filename="../tasks/step_labels.py" line="478"/>
         <source>Redoing: {step}</source>
         <translation>Tehdään uudelleen: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="479"/>
+        <location filename="../tasks/step_labels.py" line="480"/>
         <source>Generating score</source>
         <translation>Luodaan nuotinnosta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="482"/>
         <source>Importing score</source>
         <translation>Tuodaan nuotinnosta</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Running: {step}</source>
         <translation>Suoritetaan: {step}</translation>
     </message>
@@ -13627,13 +13622,13 @@ Tiedot: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="195"/>
-        <location filename="../tasks/step_labels.py" line="570"/>
+        <location filename="../tasks/step_labels.py" line="571"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Odotetaan vastaustasi: rumpusetti vai lyömäsoittimet?</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="194"/>
-        <location filename="../tasks/step_labels.py" line="572"/>
+        <location filename="../tasks/step_labels.py" line="573"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Ohitettu: rumpuraita on kohdassa Hylätyt</translation>
     </message>
@@ -15182,104 +15177,104 @@ Napsauta yrittääksesi uudelleen.</translation>
 <context>
     <name>VoiceOptions</name>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="137"/>
-        <location filename="../viewers/song_viewer_options.py" line="148"/>
+        <location filename="../viewers/song_viewer_options.py" line="162"/>
+        <location filename="../viewers/song_viewer_options.py" line="173"/>
         <source>Karaoke</source>
         <translation>Karaoke</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="134"/>
-        <location filename="../viewers/song_viewer_options.py" line="145"/>
+        <location filename="../viewers/song_viewer_options.py" line="159"/>
+        <location filename="../viewers/song_viewer_options.py" line="170"/>
         <source>Notes</source>
         <translation>Nuotit</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="135"/>
+        <location filename="../viewers/song_viewer_options.py" line="160"/>
         <source>Show the notes on a pitch grid with the keyboard</source>
         <translation>Näytä nuotit sävelkorkeusruudukossa koskettimiston kanssa</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="138"/>
+        <location filename="../viewers/song_viewer_options.py" line="163"/>
         <source>Show the lyrics line by line, karaoke style</source>
         <translation>Näytä sanat rivi riviltä karaoketyyliin</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="144"/>
+        <location filename="../viewers/song_viewer_options.py" line="169"/>
         <source>Both with lyrics, Notes alone without</source>
         <translation>Molemmat, kun sanat on, pelkät Nuotit ilman</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="146"/>
+        <location filename="../viewers/song_viewer_options.py" line="171"/>
         <source>Shows the pitch of the voice on a keyboard grid. Turn it off to keep only the karaoke.</source>
         <translation>Näyttää äänen korkeuden ruudukossa koskettimiston kanssa. Kytke pois, jos haluat vain karaoken.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="149"/>
+        <location filename="../viewers/song_viewer_options.py" line="174"/>
         <source>Shows the lyrics line by line beside the notes. Turn it off to give the notes the whole viewer.</source>
         <translation>Näyttää sanat rivi riviltä nuottien vieressä. Kytke pois, jotta nuotit saavat koko näkymän.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="151"/>
-        <location filename="../viewers/song_viewer_options.py" line="155"/>
+        <location filename="../viewers/song_viewer_options.py" line="176"/>
+        <location filename="../viewers/song_viewer_options.py" line="180"/>
         <source>Lyrics</source>
         <translation>Sanat</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="152"/>
+        <location filename="../viewers/song_viewer_options.py" line="177"/>
         <source>Show the lyrics on the bars</source>
         <translation>Näytä sanat palkeissa</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="156"/>
+        <location filename="../viewers/song_viewer_options.py" line="181"/>
         <source>Writes the words on the bars of the roll, so you know what to sing on each note.</source>
         <translation>Kirjoittaa sanat rullan palkkeihin, jotta tiedät, mitä laulaa kullakin nuotilla.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="158"/>
-        <location filename="../viewers/song_viewer_options.py" line="167"/>
+        <location filename="../viewers/song_viewer_options.py" line="183"/>
+        <location filename="../viewers/song_viewer_options.py" line="192"/>
         <source>On</source>
         <translation>Päällä</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="159"/>
-        <location filename="../viewers/song_viewer_options.py" line="163"/>
+        <location filename="../viewers/song_viewer_options.py" line="184"/>
+        <location filename="../viewers/song_viewer_options.py" line="188"/>
         <source>Original curve</source>
         <translation>Alkuperäinen käyrä</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="160"/>
+        <location filename="../viewers/song_viewer_options.py" line="185"/>
         <source>Show the pitch of the original voice</source>
         <translation>Näytä alkuperäisen äänen sävelkorkeus</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="164"/>
+        <location filename="../viewers/song_viewer_options.py" line="189"/>
         <source>Draws the exact pitch of the original singer over the bars. Use it to hear the slides and vibrato you want to copy.</source>
         <translation>Piirtää alkuperäisen laulajan tarkan sävelkorkeuden palkkien päälle. Käytä sitä kuullaksesi liu&apos;ut ja vibraton, jotka haluat kopioida.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="170"/>
-        <location filename="../viewers/song_viewer_options.py" line="174"/>
+        <location filename="../viewers/song_viewer_options.py" line="195"/>
+        <location filename="../viewers/song_viewer_options.py" line="199"/>
         <source>My voice</source>
         <translation>Oma ääneni</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="175"/>
-        <location filename="../viewers/song_viewer_options.py" line="231"/>
+        <location filename="../viewers/song_viewer_options.py" line="200"/>
+        <location filename="../viewers/song_viewer_options.py" line="256"/>
         <source>Listens to your microphone and draws your pitch over the bars. Use it to check if you are in tune.</source>
         <translation>Kuuntelee mikrofoniasi ja piirtää sävelkorkeutesi palkkien päälle. Käytä sitä tarkistaaksesi, laulatko puhtaasti.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="178"/>
+        <location filename="../viewers/song_viewer_options.py" line="203"/>
         <source>Off</source>
         <translation>Pois</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="227"/>
+        <location filename="../viewers/song_viewer_options.py" line="252"/>
         <source>My voice is drawn over the bars, not over the piano roll. Click to go back to Bars and turn it on.</source>
         <translation>Oma ääneni piirretään palkkien päälle, ei pianorullan päälle. Napsauta palataksesi Palkkeihin ja kytkeäksesi sen päälle.</translation>
     </message>
     <message>
-        <location filename="../viewers/song_viewer_options.py" line="230"/>
+        <location filename="../viewers/song_viewer_options.py" line="255"/>
         <source>My voice needs the notes: turn Notes on.</source>
         <translation>Oma ääneni tarvitsee nuotit: kytke Nuotit päälle.</translation>
     </message>
@@ -15763,97 +15758,97 @@ Tiedot: {detail}</translation>
         <translation>Nuotit: {source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="266"/>
+        <location filename="../work/work_view.py" line="267"/>
         <source>Tracks</source>
         <translation>Raidat</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="267"/>
+        <location filename="../work/work_view.py" line="268"/>
         <source>Markers</source>
         <translation>Merkit</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="268"/>
+        <location filename="../work/work_view.py" line="269"/>
         <source>Annotations</source>
         <translation>Merkinnät</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="269"/>
+        <location filename="../work/work_view.py" line="270"/>
         <source>Loops</source>
         <translation>Silmukat</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="270"/>
+        <location filename="../work/work_view.py" line="271"/>
         <source>Practice</source>
         <translation>Harjoittelu</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="271"/>
+        <location filename="../work/work_view.py" line="272"/>
         <source>Audio</source>
         <translation>Ääni</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="272"/>
+        <location filename="../work/work_view.py" line="273"/>
         <source>Work</source>
         <translation>Teos</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="273"/>
+        <location filename="../work/work_view.py" line="274"/>
         <source>Export</source>
         <translation>Vie</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="599"/>
+        <location filename="../work/work_view.py" line="602"/>
         <source>Notes of {track} on the stage</source>
         <translation>Raidan {track} nuotit lavalla</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="898"/>
+        <location filename="../work/work_view.py" line="901"/>
         <source>Could not read the saved view: {error}</source>
         <translation>Tallennettua näkymää ei voitu lukea: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="978"/>
+        <location filename="../work/work_view.py" line="981"/>
         <source>Could not save the view: {error}</source>
         <translation>Näkymää ei voitu tallentaa: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1033"/>
+        <location filename="../work/work_view.py" line="1036"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>Tämän teoksen ääni puuttuu. Tee Tuo-vaihe uudelleen saadaksesi sen takaisin.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1043"/>
+        <location filename="../work/work_view.py" line="1046"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>Tämän teoksen video puuttuu. Tee Tuo-vaihe uudelleen saadaksesi sen takaisin.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1054"/>
+        <location filename="../work/work_view.py" line="1057"/>
         <source>Redo Import</source>
         <translation>Tee Tuo uudelleen</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1061"/>
+        <location filename="../work/work_view.py" line="1064"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>Tällä teoksella ei ole renderöityä ääntä: nuotit näkyvät, mutta ääntä ei ole. Tuo tiedosto uudelleen yrittääksesi luoda sen.</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1046"/>
+        <location filename="../work/work_view.py" line="1049"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>Muokkausvälityspalvelin puuttuu: toistetaan alkuperäinen (ruutuaskeleet eivät ole välittömiä).</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1183"/>
+        <location filename="../work/work_view.py" line="1186"/>
         <source>This work has no video</source>
         <translation>Tällä teoksella ei ole videota</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1255"/>
+        <location filename="../work/work_view.py" line="1258"/>
         <source>Keyboard: full width</source>
         <translation>Koskettimisto: koko leveys</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1256"/>
+        <location filename="../work/work_view.py" line="1259"/>
         <source>Keyboard: manual alignment</source>
         <translation>Koskettimisto: manuaalinen kohdistus</translation>
     </message>

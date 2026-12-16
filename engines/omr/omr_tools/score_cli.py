@@ -37,7 +37,7 @@ from zapada.errors import CodedError, run_cli
 from zapada.lyrics.document import read_lyrics_document
 from zapada.progress import PlannedStep, ProgressReporter
 from zapada.runtime.musescore import engrave_pdf_if_available
-from zapada.score.beat_map import read_beats_file
+from zapada.score.beat_map import build_beat_map, read_beats_file, read_section_edges
 from zapada.score.score_parts import (
     PIANO_TRACK,
     STAFF_GRAND,
@@ -81,18 +81,24 @@ def find_source(transcription_dir: Path, requested: str | None) -> str:
 
 
 def tracked_beats(transcription_dir: Path, notes: list[dict]) -> tuple[list[float], list[float], bool]:
-    """Beat This beats and downbeats (analysis/beats.json, shared with the metronome); with no audio or file, a fixed
-    tempo."""
+    """The work's beat map (`zapada.score.beat_map`): the Beat This beats and downbeats of analysis/beats.json (shared
+    with the metronome), with a missed or an extra beat of the tracker repaired and the jitter smoothed per section of
+    the song, as the exported score reads them; with no audio or file, a fixed tempo."""
+    paths = WorkPaths(transcription_dir.parent)
     audio_path = transcription_dir / AUDIO_FILE_NAME
     beats_file = transcription_dir / ANALYSIS_DIR_NAME / BEATS_FILE_NAME
     if audio_path.is_file():
         beats, downbeats = load_or_track_beats(audio_path, beats_file)
+    else:
+        document = read_beats_file(beats_file)
+        if document is None:
+            beats, downbeats = estimate_fixed_beats(notes)
+            return beats, downbeats, False
+        beats, downbeats = document.beats, document.downbeats
+    beat_map = build_beat_map(beats, downbeats, read_section_edges(paths.structure_file))
+    if beat_map is None:
         return beats, downbeats, True
-    document = read_beats_file(beats_file)
-    if document is not None:
-        return document.beats, document.downbeats, True
-    beats, downbeats = estimate_fixed_beats(notes)
-    return beats, downbeats, False
+    return [float(value) for value in beat_map.beats], beat_map.downbeats, True
 
 
 def align_with_reference(reference_path: Path, notes: list[dict], taps: list[float]) -> TempoMap | None:

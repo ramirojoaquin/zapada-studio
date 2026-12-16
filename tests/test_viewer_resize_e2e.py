@@ -71,11 +71,15 @@ def keyboard_share(stage) -> float:
 
 
 def show_video_beside(qtbot, window, tmp_path):
-    """The synthetic band work has no video: its panel is shown as a video work would (the strip then gives the top
-    row the height the person chose)."""
+    """The synthetic band work has no video: it is taken as a video work, which opens with the video hidden, and the
+    header's video switch shows it as the person does (the strip then gives the top row the height the person
+    chose)."""
     root, view, stage = open_tall_stage(qtbot, window, tmp_path)
     view.has_video = True
     view._apply_work_layout()
+    assert not stage.video_frame.isVisible()
+    click(window.header.part_buttons[HEADER["video"]])
+    qtbot.waitUntil(stage.video_frame.isVisible, timeout=3000)
     QApplication.processEvents()
     assert stage.video_splitter.is_beside()
     return root, stage

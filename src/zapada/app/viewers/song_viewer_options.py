@@ -56,20 +56,21 @@ class ZoomOptions(QWidget):
 
 class DrumOptions(QWidget):
     """Kit (the drum drawing), Show pieces (a menu with a checkbox per lane) and the zoom. Lanes or Staff is part of
-    the notes control of the bar (`notes_modes.OWN_VARIANTS`)."""
+    the notes control of the bar (`notes_modes.OWN_VARIANTS`). In Score the part is written as notation, which has
+    no drum drawing and writes every piece: Kit and Pieces show disabled there and say why."""
 
     hidden_lanes_changed = Signal(tuple)
     kit_toggled = Signal(bool)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.kit_button = ChipButton(lambda: self.tr("Kit"), "ph.disc",
-                                     lambda: self.tr("Show the drum kit lighting up with each hit"), is_checkable=True)
+        self.is_score_shown = False
+        self.kit_button = ChipButton(lambda: self.tr("Kit"), "ph.disc", self._kit_tooltip, is_checkable=True)
         self.kit_button.setChecked(True)
         self.kit_button.toggled.connect(self.kit_toggled)
-        explain(self.kit_button, lambda: self.tr("Kit"),
-                lambda: self.tr("Shows a drum kit that lights up with each hit. Use it to learn which piece to hit."))
-        enable_reset_on_right_click(self.kit_button, lambda: self.kit_button.setChecked(True), lambda: self.tr("On"))
+        explain(self.kit_button, lambda: self.tr("Kit"), self._kit_explanation, is_tooltip=False)
+        self._kit_reset = enable_reset_on_right_click(self.kit_button, lambda: self.kit_button.setChecked(True),
+                                                      lambda: self.tr("On"))
         self.pieces_menu = QMenu(self)
         self.lane_actions: dict[str, QAction] = {}
         for lane in DRUM_LANES:
@@ -79,14 +80,12 @@ class DrumOptions(QWidget):
             bind_text(action, lambda name=lane: lane_label(name))
             action.toggled.connect(lambda _checked: self.hidden_lanes_changed.emit(self.hidden_lanes()))
             self.lane_actions[lane] = action
-        self.pieces_button = ChipButton(lambda: self.tr("Pieces"), "ph.eye",
-                                        lambda: self.tr("Choose which pieces to show"))
+        self.pieces_button = ChipButton(lambda: self.tr("Pieces"), "ph.eye", self._pieces_tooltip)
         self.pieces_button.setMenu(self.pieces_menu)
         self.pieces_button.setPopupMode(ChipButton.ToolButtonPopupMode.InstantPopup)
-        explain(self.pieces_button, lambda: self.tr("Pieces"),
-                lambda: self.tr("Chooses which pieces of the kit are drawn. Hide the ones you do not need to read "
-                                "a simpler pattern."))
-        enable_reset_on_right_click(self.pieces_button, lambda: self._reset_pieces(), lambda: self.tr("All pieces"))
+        explain(self.pieces_button, lambda: self.tr("Pieces"), self._pieces_explanation, is_tooltip=False)
+        self._pieces_reset = enable_reset_on_right_click(self.pieces_button, lambda: self._reset_pieces(),
+                                                         lambda: self.tr("All pieces"))
         self.zoom = ZoomOptions()
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -94,6 +93,32 @@ class DrumOptions(QWidget):
         layout.addWidget(set_zone(self.kit_button, Zone.SHOW))
         layout.addWidget(set_zone(self.pieces_button, Zone.SHOW))
         layout.addWidget(set_zone(self.zoom, Zone.VIEW))
+
+    def _kit_explanation(self) -> str:
+        return self.tr("Shows a drum kit that lights up with each hit. Use it to learn which piece to hit.")
+
+    def _pieces_explanation(self) -> str:
+        return self.tr("Chooses which pieces of the kit are drawn. Hide the ones you do not need to read a simpler "
+                       "pattern.")
+
+    def _kit_tooltip(self) -> str:
+        if self.is_score_shown:
+            return self.tr("The score has no drum kit drawing: choose Lanes or Staff to see the kit.")
+        return self._kit_explanation()
+
+    def _pieces_tooltip(self) -> str:
+        if self.is_score_shown:
+            return self.tr("The score writes every piece of the kit: choose Lanes or Staff to hide some.")
+        return self._pieces_explanation()
+
+    def set_score_shown(self, is_shown: bool) -> None:
+        """The viewer shows the score instead of the lanes or the staff: Kit and Pieces disabled, with the reason."""
+        self.is_score_shown = is_shown
+        for button, tooltip, reset in ((self.kit_button, self._kit_tooltip, self._kit_reset),
+                                       (self.pieces_button, self._pieces_tooltip, self._pieces_reset)):
+            button.setEnabled(not is_shown)
+            button.setToolTip(tooltip())
+            reset.refresh_hint()
 
     def hidden_lanes(self) -> tuple[str, ...]:
         return tuple(lane for lane, action in self.lane_actions.items() if not action.isChecked())

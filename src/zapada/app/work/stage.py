@@ -483,7 +483,17 @@ class Stage(QWidget):
         if viewer not in self.notations:
             return
         is_own = viewer != DRUM_VIEWER or self.notes_modes.mode(DRUM_VIEWER) == NOTES_OWN
-        self.panes[viewer].show_notation(self.notation_layouts[viewer] == "score" and is_own)
+        is_shown = self.notation_layouts[viewer] == "score" and is_own
+        self.panes[viewer].show_notation(is_shown)
+        if viewer == DRUM_VIEWER:
+            self.drum_options.set_score_shown(is_shown)
+
+    def zoom_viewer(self, viewer: str, direction: int) -> None:
+        """The zoom buttons of the drums or the percussion: the score when it is shown, otherwise the hits in time."""
+        if self.panes[viewer].is_notation_shown():
+            self.notations[viewer].score.change_zoom(direction)
+        else:
+            self.song_canvases[viewer].zoom(direction)
 
     def is_notation_shown(self, viewer: str) -> bool:
         return viewer in self.notations and self.is_viewer_shown(viewer) and self.panes[viewer].is_notation_shown()

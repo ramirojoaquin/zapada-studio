@@ -672,6 +672,11 @@ def test_loop_handles_chords_row_drag_scroll_scrollbar_strip_header_and_the_part
     lanes = multitrack(window)
     canvas = lanes.canvas
     lanes.set_following(False)
+    # The work opens with the video hidden; the header's video switch shows it and hides it again, and the multitrack
+    # takes the whole row.
+    assert not view.stage.video_frame.isVisible()
+    click(window.header.part_buttons[0])
+    qtbot.waitUntil(view.stage.video_frame.isVisible, timeout=3000)
     click(window.header.part_buttons[0])
     qtbot.waitUntil(lambda: not view.stage.video_frame.isVisible() and lanes.width() == view.video_splitter.width(),
                     timeout=3000)

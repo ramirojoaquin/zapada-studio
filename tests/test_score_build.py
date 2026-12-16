@@ -10,9 +10,10 @@ music21 = pytest.importorskip("music21")
 
 from omr_tools.build_score import chords_for_hand, detect_key, spell_pitch
 from omr_tools.full_score import PartInput, build_full_score
-from omr_tools.grid import QuantizedNote, fit_beats_to_notes, measure_lengths, measure_starts, quantize_notes
+from omr_tools.grid import QuantizedNote, quantize_notes
 
 from zapada.instruments.catalog import load_catalog
+from zapada.score.meter import build_bar_grid
 from zapada.score.score_parts import build_score_part
 from zapada.transcription.hands import split_hands
 
@@ -24,9 +25,10 @@ def load_fixture_score():
     notes = json.loads((FIXTURE / "Transcription" / "midi" / "piano-stem.notes.json").read_text())["notes"]
     for note, hand in zip(notes, split_hands(notes), strict=True):
         note["hand"] = hand
-    beats = fit_beats_to_notes(notes, beats_doc["beats"])
+    grid = build_bar_grid(beats_doc["beats"], beats_doc["downbeats"], min(note["start"] for note in notes),
+                          max(note["end"] for note in notes))
+    beats, measures = grid.beats, grid.bars
     quantized = quantize_notes(notes, beats)
-    measures = measure_lengths(measure_starts(beats, beats_doc["downbeats"]), 32)
     piano = load_catalog().get("piano")
     part = PartInput(build_score_part("piano", "track-piano", piano.name, piano), quantized)
     score, _ = build_full_score([part], measures, beats, "Fixture", detect_key(quantized))
@@ -82,3 +84,17 @@ def test_triplet_pieces_are_cut_at_beats():
     assert _writable_segments(Fraction(5, 3), Fraction(7, 3)) == [(Fraction(5, 3), Fraction(2)),
                                                                   (Fraction(2), Fraction(7, 3))]
     assert _writable_segments(Fraction(0), Fraction(2, 3)) == [(Fraction(0), Fraction(2, 3))]
+
+
+def test_a_short_first_bar_is_a_pickup_under_the_meter_of_the_song():
+    """The bar grid starts with 1 beat before the first downbeat: the score writes it as a pickup of a 4/4 bar, with
+    a single time signature, not as a 1/4 bar followed by a 4/4 one."""
+    from fractions import Fraction
+    notes = [QuantizedNote(60, Fraction(beat), Fraction(beat + 1), 70, None) for beat in range(9)]
+    flute = load_catalog().get("flute")
+    part = PartInput(build_score_part("flute", "track-flute", flute.name, flute), notes)
+    beats = [0.5 * index for index in range(10)]
+    score, _ = build_full_score([part], [(0, 1), (1, 4), (5, 4)], beats, "Pickup", music21.key.Key("C"))
+    measures = score.parts[0].getElementsByClass("Measure")
+    signatures = [signature.ratioString for signature in score.parts[0].recurse().getElementsByClass("TimeSignature")]
+    assert signatures == ["4/4"] and measures[0].paddingLeft == 3

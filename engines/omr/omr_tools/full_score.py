@@ -133,11 +133,11 @@ def build_pitched_part(part: ScorePart, notes: list[QuantizedNote], measures: li
 
 
 def build_percussion_parts(part: ScorePart, notes: list[QuantizedNote], measures: list[tuple[int, int]],
-                           tonality: key.Key) -> list[stream.Part]:
+                           tonality: key.Key, staves: list[PercussionStaff]) -> list[stream.Part]:
     """The staves of a percussion part as the export writes them (`percussion_staves`): the drum set staff of a drum
     kit and a 1-line staff per other instrument, so Latin percussion is drawn too."""
     built = []
-    for staff in percussion_staves([quantized.pitch for quantized in notes], part.instrument == DRUM_KIT):
+    for staff in staves:
         hits = staff_notes(notes, staff)
         made = build_part(hits, measures, tonality, clef_object(part.clef), staff.name, events=drum_events(hits),
                           make_factory=percussion_factory(staff), with_key=False)
@@ -147,11 +147,18 @@ def build_percussion_parts(part: ScorePart, notes: list[QuantizedNote], measures
     return built
 
 
+def part_percussion_staves(entry: PartInput) -> list[PercussionStaff]:
+    """The staves of a percussion part (none for a pitched one)."""
+    if entry.part.staff != STAFF_PERCUSSION:
+        return []
+    return percussion_staves([quantized.pitch for quantized in entry.notes], entry.part.instrument == DRUM_KIT)
+
+
 def build_part_staves(entry: PartInput, measures: list[tuple[int, int]], tonality: key.Key,
                       labels: DraftLabels) -> list[stream.Part]:
     part = entry.part
     if part.staff == STAFF_PERCUSSION:
-        return build_percussion_parts(part, entry.notes, measures, tonality)
+        return build_percussion_parts(part, entry.notes, measures, tonality, part_percussion_staves(entry))
     if part.staff == STAFF_GRAND:
         right = [quantized for quantized in entry.notes if quantized.hand != "L"]
         left = [quantized for quantized in entry.notes if quantized.hand == "L"]
@@ -169,7 +176,8 @@ def clef_label(spec: ClefSpec) -> str:
 def build_full_score(inputs: list[PartInput], measures: list[tuple[int, int]], beats: list[float], title: str,
                      tonality: key.Key, labels: DraftLabels = DraftLabels()) -> tuple[stream.Score, list[dict]]:
     """The score with all the parts in order. Also returns, per part, which `<part>` of the MusicXML are its own
-    (a keyboard has 2, one per hand) so the viewer can show just one."""
+    (a keyboard has 2, one per hand) so the viewer can show just one, and for a percussion part the instrument of each
+    of them (`lanes`: the drum set staff or a lane of the percussion viewer), so the viewer names them."""
     score = stream.Score()
     score.metadata = metadata.Metadata(title=title, composer=labels.composer)
     built_parts: list[stream.Part] = []
@@ -182,6 +190,9 @@ def build_full_score(inputs: list[PartInput], measures: list[tuple[int, int]], b
                      "family": entry.part.family, "staff": entry.part.staff, "clef": clef_label(entry.part.clef),
                      "transposition": entry.part.transposition,
                      "parts": list(range(len(built_parts), len(built_parts) + len(staves)))})
+        lanes = [staff.id for staff in part_percussion_staves(entry)]
+        if lanes:
+            rows[-1]["lanes"] = lanes
         built_parts.extend(staves)
     for number, bpm in tempo_marks(beats, measures):
         built_parts[0].getElementsByClass(stream.Measure)[number].insert(0, tempo.MetronomeMark(number=bpm))

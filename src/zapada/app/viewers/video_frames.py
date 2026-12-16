@@ -40,12 +40,16 @@ from zapada.app.viewers.percussion.percussion_viewer import OffscreenPercussion
 from zapada.app.viewers.piano.falling_roll import OffscreenFallingRoll
 from zapada.app.viewers.piano.keyboard import OffscreenKeyboard, visual_palette
 from zapada.app.viewers.piano.piano_roll import OffscreenPianoRoll, RollLayer
+from zapada.app.viewers.score.notation_frame import OffscreenNotation
+from zapada.app.viewers.score.part_notation import PartNames
+from zapada.app.viewers.score.score_loading import work_score_sources
 from zapada.app.viewers.score.staff_frame import OffscreenStaff
 from zapada.app.viewers.song_viewers import (
     build_part_drum_hits,
     build_part_percussion_hits,
     build_part_voice_notes,
     percussion_mode,
+    percussion_row_tracks,
     staff_pitch_offset,
     voice_instrument,
 )
@@ -92,6 +96,7 @@ from zapada.works.parts import Part, available_parts
 from zapada.works.view_state import (
     STRING_VIEWERS,
     VIEWERS,
+    is_score_notation,
     resolve_voice_mode,
     song_viewer_option,
     string_viewer_settings,
@@ -296,8 +301,29 @@ def build_staff_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
     return frame
 
 
+def build_notation_frame(notes: WorkNotes, part: Part, viewer: str, names: PartNames) -> ViewerFrame | None:
+    """The Score of the drums or the percussion when the viewer shows it (`is_score_notation`), as on screen; None
+    when it shows its own drawing, or when the work has no score yet (the viewer offers to create it, the video draws
+    the hits)."""
+    if not is_score_notation(notes.plan.viewer_options, viewer):
+        return None
+    sources = work_score_sources(notes.paths)
+    if sources is None:
+        logger.info("The %s viewer is in Score but the work has no score yet: the video draws its hits", viewer)
+        return None
+    frame = OffscreenNotation(sources, part.track, names)
+    if not frame.load():
+        logger.warning("The score of %s could not be engraved: the %s viewer of the video draws its hits",
+                       sources.musicxml, viewer)
+        return None
+    return frame
+
+
 def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
-    """The drums with the hits of the part, the measure ruler and their saved options."""
+    """The drums with the hits of the part, the measure ruler and their saved options; the Score if it shows."""
+    notation = build_notation_frame(notes, part, DRUM_VIEWER, lambda: (track_label(part), {}))
+    if notation is not None:
+        return notation
     options = notes.plan.viewer_options
     scene = OffscreenDrums()
     scene.set_hits(build_part_drum_hits(notes.part_index(part)))
@@ -311,7 +337,11 @@ def build_drum_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
 
 
 def build_percussion_frame(notes: WorkNotes, part: Part) -> ViewerFrame:
-    """The percussion with the hits of the part in their lanes and the measure ruler."""
+    """The percussion with the hits of the part in their lanes and the measure ruler; the Score if it shows."""
+    notation = build_notation_frame(notes, part, PERCUSSION_VIEWER,
+                                    lambda: (track_label(part), percussion_row_tracks(part)[1]))
+    if notation is not None:
+        return notation
     scene = OffscreenPercussion()
     scene.set_hits(build_part_percussion_hits(notes.part_index(part), percussion_mode(part)))
     scene.set_measure_times(notes.measure_times())

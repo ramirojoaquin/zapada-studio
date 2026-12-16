@@ -19,6 +19,7 @@ from omr_tools.score_reference import load_reference
 from omr_tools.tempo_map import (
     SOURCE_ALIGNMENT,
     SOURCE_ALIGNMENT_DOWNBEATS,
+    SOURCE_BEAT_TRACKER,
     SOURCE_DOWNBEATS,
     filter_notes_to_span,
     tempo_map_from_alignment,
@@ -118,3 +119,20 @@ def test_cli_uses_taps_without_a_reference_and_builds_a_score(tmp_path):
     part = PartInput(build_score_part("piano", "track-piano", piano.name, piano), quantized)
     score, _ = build_full_score([part], tempo_map.measures, tempo_map.beats, "Fixture", detect_key(quantized))
     assert len(score.parts[0].getElementsByClass("Measure")) == len(tempo_map.measures)
+
+
+def test_cli_reads_the_work_beat_map_so_a_missed_beat_of_the_tracker_writes_no_short_bar(tmp_path):
+    """The tracker skipped one beat (an interval twice as long) and heard a downbeat every 2 beats in one passage: the
+    draft quantizes over the repaired beat map with one meter, so every bar has 4 beats."""
+    work = tmp_path / "Transcription"
+    (work / "analysis").mkdir(parents=True)
+    beats = [0.5 + 0.5 * index for index in range(48)]
+    tracked = beats[:21] + beats[22:]
+    downbeats = beats[0:24:4] + beats[24:32:2] + beats[32:48:4]
+    (work / "analysis" / "beats.json").write_text(json.dumps(
+        {"version": 1, "source": "beat_this", "beats": tracked, "downbeats": downbeats}))
+    notes = [{"pitch": 36, "start": time, "end": time + 0.1, "velocity": 90, "hand": None} for time in beats[:-1]]
+    tempo_map = build_tempo_map(work, "audio", notes)
+    assert tempo_map.source == SOURCE_BEAT_TRACKER
+    assert {length for _, length in tempo_map.measures} == {4}
+    assert tempo_map.beats[:47] == pytest.approx(beats[:47], abs=0.02)

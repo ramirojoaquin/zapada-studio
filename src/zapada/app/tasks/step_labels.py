@@ -71,7 +71,8 @@ STEP_IMPROVEMENTS = {
     "lyrics": QT_TRANSLATE_NOOP("StepImprovements", "Transcribes the lyrics with their words and syllables."),
     "transcribe-tracks": QT_TRANSLATE_NOOP("StepImprovements",
                                            "Transcribes each track with the engine that suits it."),
-    "score": QT_TRANSLATE_NOOP("StepImprovements", "Builds the score draft from the notes."),
+    "score": QT_TRANSLATE_NOOP("StepImprovements",
+                               "Keeps one meter for the whole song and names each percussion staff."),
     "chords": QT_TRANSLATE_NOOP("StepImprovements",
                                 "Reads the general chords and their expanded colors from the audio and the notes of "
                                 "the accompaniment and the bass."),

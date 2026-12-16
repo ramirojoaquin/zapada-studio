@@ -5,15 +5,14 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from statistics import median
 
 import numpy as np
 
 from omr_tools.align import Alignment, map_score_to_time
-from omr_tools.grid import beat_position, fit_beats_to_notes, measure_lengths, measure_starts
 from omr_tools.score_reference import ScoreReference
 from zapada.errors import CodedError
 from zapada.score.beat_map import bars_from_downbeats, grid_from_bars
+from zapada.score.meter import build_bar_grid
 
 SOURCE_ALIGNMENT = "alignment"
 SOURCE_ALIGNMENT_DOWNBEATS = "alignment+downbeats"
@@ -175,14 +174,14 @@ def tempo_map_from_downbeats(taps: list[float], tracked_beats: list[float],
 
 
 def tempo_map_from_beat_tracker(notes: list[dict], beats: list[float], downbeats: list[float], source: str) -> TempoMap:
-    """Previous path: detected beats and downbeats, extended to cover all the notes."""
-    fitted = fit_beats_to_notes(notes, beats)
-    starts = measure_starts(fitted, downbeats)
-    last_beat = int(np.ceil(max(beat_position(note["end"], fitted) for note in notes)))
-    measures = measure_lengths([start for start in starts if start < last_beat], last_beat)
-    details = {"alignment": None, "downbeats_used": 0,
-               "typical_measure_beats": int(median(length for _, length in measures))}
-    return TempoMap(source, fitted, measures, list(range(1, len(measures) + 1)), None, details)
+    """Detected beats and downbeats with one meter for the whole draft (`zapada.score.meter`, the same bars as the
+    exported score), extended to cover all the notes: a tracker that hears a downbeat every 2 beats in one passage
+    and every 4 in the next does not write 2/4 bars in the middle of a 4/4 song."""
+    start = min(note["start"] for note in notes)
+    end = max(note["end"] for note in notes)
+    grid = build_bar_grid(beats, downbeats, start, end)
+    details = {"alignment": None, "downbeats_used": 0, "typical_measure_beats": grid.meter}
+    return TempoMap(source, grid.beats, grid.bars, list(range(1, len(grid.bars) + 1)), None, details)
 
 
 def filter_notes_to_span(notes: list[dict], span: tuple[float, float] | None) -> tuple[list[dict], list[str]]:

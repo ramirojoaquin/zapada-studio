@@ -26,6 +26,18 @@ def test_the_strip_is_a_single_wide_page():
     assert strip.pages[0].width > strip.pages[0].height
 
 
+def test_each_system_says_where_its_staves_are_for_their_names():
+    for layout in (LAYOUT_PAGES, LAYOUT_STRIP):
+        page = engrave(FIXTURE, layout, 0, INK).pages[0]
+        assert len(page.system_staves) == len(page.system_ids)
+        for system in page.system_staves:
+            # The 2 staves of the hands, from the top, each 4 staff spaces high, and their lines start inside the page.
+            assert len(system.lines) == 2
+            (top, bottom), (lower_top, _) = system.lines
+            assert bottom - top == pytest.approx(4 * page.staff_space, rel=0.05) and lower_top > bottom
+            assert 0 < system.left < page.width / 2
+
+
 def test_transposing_changes_the_drawing_and_keeps_the_timings():
     original = engrave(FIXTURE, LAYOUT_PAGES, 0, INK)
     raised = engrave(FIXTURE, LAYOUT_PAGES, 2, INK)

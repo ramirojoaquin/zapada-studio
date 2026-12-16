@@ -43,6 +43,7 @@ from zapada.app.viewers.song_viewers import SongViewers
 from zapada.app.viewers.sounding_notes import TRANSCRIBED_SOURCES
 from zapada.app.viewers.viewer_catalog import (
     KARAOKE_VIEWER,
+    PERCUSSION_VIEWER,
     PIANO_VIEWER,
     ROLL_VIEWER,
     STAFF_VIEWER,
@@ -403,8 +404,10 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         self.falling.lookahead_changed.connect(self._on_lookahead_changed)
         self.stage.roll_options.zoom_in_button.clicked.connect(lambda: self.generic_roll.zoom(1))
         self.stage.roll_options.zoom_out_button.clicked.connect(lambda: self.generic_roll.zoom(-1))
-        self.stage.percussion_options.zoom_in_button.clicked.connect(lambda: self.stage.percussion.zoom(1))
-        self.stage.percussion_options.zoom_out_button.clicked.connect(lambda: self.stage.percussion.zoom(-1))
+        self.stage.percussion_options.zoom_in_button.clicked.connect(
+            lambda: self.stage.zoom_viewer(PERCUSSION_VIEWER, 1))
+        self.stage.percussion_options.zoom_out_button.clicked.connect(
+            lambda: self.stage.zoom_viewer(PERCUSSION_VIEWER, -1))
         tablature_zoom = self.stage.tablature_options.zoom
         tablature_zoom.zoom_in_button.clicked.connect(lambda: self.tablature.zoom(1))
         tablature_zoom.zoom_out_button.clicked.connect(lambda: self.tablature.zoom(-1))

@@ -228,7 +228,7 @@
 <context>
     <name>ScoreView</name>
     <message numerus="yes">
-        <location filename="../viewers/score/score_view.py" line="254"/>
+        <location filename="../viewers/score/score_view.py" line="274"/>
         <source>%n anchors</source>
         <translation>
             <numerusform>%n anchor</numerusform>
@@ -261,7 +261,7 @@
 <context>
     <name>SongViewers</name>
     <message numerus="yes">
-        <location filename="../viewers/song_viewers.py" line="517"/>
+        <location filename="../viewers/song_viewers.py" line="520"/>
         <source>%n hits of percussion beside the kit: see them in the Percussion viewer</source>
         <translation>
             <numerusform>%n hit of percussion beside the kit: see it in the Percussion viewer</numerusform>

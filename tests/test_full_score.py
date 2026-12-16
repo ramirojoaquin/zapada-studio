@@ -15,7 +15,7 @@ from omr_tools.grid import QuantizedNote
 from omr_tools.score_cli import parse_arguments
 
 from zapada.instruments.catalog import load_catalog
-from zapada.score.percussion_notation import NORMAL_NOTEHEAD, stroke_for
+from zapada.score.percussion_notation import NORMAL_NOTEHEAD, percussion_staves, stroke_for
 from zapada.score.score_parts import build_score_part
 
 MEASURES = [(0, 4), (4, 4)]
@@ -55,6 +55,7 @@ def test_each_instrument_is_a_part_in_the_given_order_with_its_clef(tmp_path):
     assert [(row["track"], row["parts"]) for row in rows] == [("drums", [0]), ("piano", [1, 2]), ("guitar", [3]),
                                                               ("bass", [4])]
     assert [row["staff"] for row in rows] == ["percussion", "grand", "single", "single"]
+    assert rows[0]["lanes"] == ["drum-set"] and all("lanes" not in row for row in rows[1:])
 
 
 def test_a_clarinet_is_written_a_tone_higher_with_a_transpose_element(tmp_path):
@@ -82,6 +83,8 @@ def test_latin_percussion_gets_a_one_line_staff_per_instrument_in_the_draft(tmp_
     root, rows = export([part_input("percussion", "drums", notes)], tmp_path)
     parts = root.findall("part")
     assert rows[0]["parts"] == [0, 1, 2]
+    # parts.json says which instrument each staff holds, so the viewer names them.
+    assert rows[0]["lanes"] == [staff.id for staff in percussion_staves([note.pitch for note in notes])]
     assert [part.findtext("measure/attributes/staff-details/staff-lines") for part in parts] == ["1", "1", "1"]
     assert all(len([note for note in part.iter("note") if note.find("unpitched") is not None]) == 1 for part in parts)
 

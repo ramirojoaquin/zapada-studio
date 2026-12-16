@@ -85,7 +85,7 @@ STEP_VERSIONS: dict[str, StepVersion] = {
     LYRICS_STAGE: StepVersion(1, "WhisperX", "Transcribes the lyrics with their words and syllables."),
     TRACKS_TRANSCRIPTION_STAGE: StepVersion(1, "",
                                             "Transcribes each track with the engine that suits it."),
-    SCORE_STAGE: StepVersion(1, "", "Builds the score draft from the notes."),
+    SCORE_STAGE: StepVersion(2, "", "Keeps one meter for the whole song and names each percussion staff."),
     CHORDS_STAGE: StepVersion(2, "NNLS Chroma", "Reads the general chords and their expanded colors from the audio "
                                                 "and the notes of the accompaniment and the bass."),
     STRUCTURE_STAGE: StepVersion(1, "", "Finds the sections of the song."),

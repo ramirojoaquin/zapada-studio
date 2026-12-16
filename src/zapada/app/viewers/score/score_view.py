@@ -10,6 +10,7 @@ import logging
 import math
 from bisect import bisect_right
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from PySide6.QtCore import QByteArray, QPoint, QPointF, QRectF, Qt, Signal
@@ -32,7 +33,7 @@ from zapada.app.tasks.error_messages import error_text
 from zapada.app.ui import theme
 from zapada.app.ui.bar_layout import Zone
 from zapada.app.ui.controls import ChipButton, IconButton, SegmentedControl, set_property
-from zapada.app.ui.live_text import bind_call, bind_text, translate
+from zapada.app.ui.live_text import bind_call, bind_text, on_language_change, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.workers import LatestTask
 from zapada.app.viewers.score.notes_view import NotesView
@@ -44,7 +45,13 @@ from zapada.app.viewers.score.score_engraving import (
     PageLayout,
     tint_notes,
 )
-from zapada.app.viewers.score.score_graphics import AnchorHandle, OverlaySvgItem, ScoreGraphicsView, SvgTileItem
+from zapada.app.viewers.score.score_graphics import (
+    AnchorHandle,
+    OverlaySvgItem,
+    ScoreGraphicsView,
+    StaffNamesItem,
+    SvgTileItem,
+)
 from zapada.app.viewers.score.score_loading import (
     LoadedScore,
     PartRow,
@@ -57,6 +64,7 @@ from zapada.app.viewers.score.score_loading import (
 from zapada.app.viewers.time_window import PLAYHEAD_FRACTION
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.errors import ErrorInfo
+from zapada.score.score_plan import unique_abbreviations
 from zapada.score.score_reliability import REASON_LIVE_MIDI, REASON_TRANSCRIBED_AUDIO
 from zapada.score.score_sync import (
     ScoreSyncError,
@@ -74,6 +82,9 @@ logger = logging.getLogger(__name__)
 
 MAX_LOADED_SCORES = 6
 READABLE_STAFF_SPACE_PIXELS = 12.0  # size of the score with the zoom at 1
+# The staff names: their size and their distance to the staff lines, in staff spaces.
+NAME_SIZE_STAFF_SPACES = 1.1
+NAME_GAP_STAFF_SPACES = 1.0
 ZOOM_STEP = 1.2
 MIN_ZOOM = 0.5
 MAX_ZOOM = 3.0
@@ -116,6 +127,7 @@ class ScoreView(QWidget):
         self.layout_name = LAYOUT_NOTES
         self._unreliable_reason: str | None = None
         self.zoom = 1.0
+        self.has_scroll_bars = True  # without them in the video export, where nobody scrolls
         self.transpose = 0
         self.sources: ScoreSources | None = None
         self.is_generating_possible = True
@@ -143,11 +155,18 @@ class ScoreView(QWidget):
         self._table: SyncTable | None = None
         self._is_syncing = False
         self._handles: list[AnchorHandle] = []
+        # Who names the staves (`set_staff_namer`), the names drawn before each system and, in Strip, the column of
+        # short names that stays at the left edge once the start of the strip scrolls out of view.
+        self.staff_namer: Callable[[PartRow | None], tuple[str, ...]] | None = None
+        self._name_items: list[StaffNamesItem] = []
+        self._sticky_names: StaffNamesItem | None = None
+        self._names_start = 0.0
         self.task = LatestTask("score", self)
         self.task.finished.connect(self._on_loaded)
         self.task.failed.connect(self._on_failed)
         self._build_interface()
         bind_call(self, self._refresh_texts)
+        on_language_change(self, self.refresh_staff_names)
 
     def _build_interface(self) -> None:
         self.layout_control = SegmentedControl()
@@ -193,6 +212,7 @@ class ScoreView(QWidget):
         self.view.handle_dropped.connect(self._on_handle_dropped)
         self.view.handle_removed.connect(self._on_handle_removed)
         self.view.zoom_requested.connect(self.change_zoom)
+        self.view.horizontalScrollBar().valueChanged.connect(self._on_scrolled)
         self.message = QLabel()
         self.message.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.message.setWordWrap(True)
@@ -342,6 +362,26 @@ class ScoreView(QWidget):
 
     def _cache_key(self) -> tuple:
         return (self.layout_name, self.transpose, self.part_index)
+
+    def load_now(self) -> bool:
+        """Engraves the score in this thread, for the offscreen viewers of the video export, which cannot draw a frame
+        before it is ready; True if it is ready (False without a score or when it could not be engraved)."""
+        if self.sources is None or self.layout_name == LAYOUT_NOTES:
+            return False
+        self._requested_key = self._cache_key()
+        self._on_loaded(load_score(self.sources, self.layout_name, self.transpose, theme.TEXT.name(),
+                                   self._selected_indices()))
+        return self._state == "ready"
+
+    def fit_height(self) -> None:
+        """In Strip, the zoom that fills the height of the view with the whole strip (within the zoom limits): the video
+        export, where nobody can scroll or zoom it."""
+        if not self._current or self.layout_name != LAYOUT_STRIP:
+            return
+        page = self._current.engraved.pages[0]
+        natural = (page.height + 2 * PAGE_MARGIN) * READABLE_STAFF_SPACE_PIXELS / page.staff_space
+        self.zoom = min(max(self.view.viewport().height() / natural, MIN_ZOOM), MAX_ZOOM)
+        self._apply_zoom()
 
     def activate(self) -> None:
         """The viewer became visible: it loads the score if it was not asked for yet."""
@@ -520,6 +560,8 @@ class ScoreView(QWidget):
         self._handles.clear()
         self._cursor_item = None
         self._tile_item = None
+        self._name_items = []
+        self._sticky_names = None
         self._shown_page = -1
         self._followed_seconds = -1.0
 
@@ -546,6 +588,7 @@ class ScoreView(QWidget):
         self._tile_item = SvgTileItem(geometry.renderer, page.width, page.height)
         self._tile_item.setZValue(0)
         self.scene.addItem(self._tile_item)
+        self._add_staff_names(page, geometry)
         self.scene.setSceneRect(QRectF(-PAGE_MARGIN, -PAGE_MARGIN, page.width + 2 * PAGE_MARGIN,
                                        page.height + 2 * PAGE_MARGIN))
         cursor = QGraphicsRectItem(0, 0, CURSOR_WIDTH, 10)
@@ -561,6 +604,87 @@ class ScoreView(QWidget):
         self.view.verticalScrollBar().setValue(self.view.verticalScrollBar().minimum())
         self._refresh_marks()
         self._refresh_handles()
+
+    def set_staff_namer(self, namer: Callable[[PartRow | None], tuple[str, ...]] | None) -> None:
+        """Who names the staves: `namer(row)` gives the name of each `<part>` of that row of parts.json (None, the
+        whole score), in the current language. Without a namer, or when its names do not match the staves of the
+        engraved score (an imported part with 2 staves), no names are written."""
+        self.staff_namer = namer
+        self.refresh_staff_names()
+
+    def refresh_staff_names(self) -> None:
+        """Writes the names again (the language or the part's name changed)."""
+        if not self._current or self._shown_page < 0:
+            return
+        for item in self._name_items:
+            self.scene.removeItem(item)
+        if self._sticky_names is not None:
+            self.scene.removeItem(self._sticky_names)
+        self._add_staff_names(self._current.engraved.pages[self._shown_page], self._geometry[self._shown_page])
+        self._place_sticky_names()
+
+    @property
+    def staff_names(self) -> tuple[str, ...]:
+        """The names written before the first system, as they show (cut where they do not fit)."""
+        return self._name_items[0].shown_names if self._name_items else ()
+
+    @property
+    def sticky_staff_names(self) -> tuple[str, ...]:
+        """The short names of the column at the left edge of the strip; empty while it is hidden."""
+        is_shown = self._sticky_names is not None and self._sticky_names.isVisible()
+        return self._sticky_names.shown_names if is_shown else ()
+
+    def _add_staff_names(self, page: PageLayout, geometry: _PageGeometry) -> None:
+        """The full name of each staff before the first system and the short one before the rest, like a printed
+        score; in Strip, also the column of short names that `_place_sticky_names` shows once the start scrolls out."""
+        self._name_items = []
+        self._sticky_names = None
+        if self.staff_namer is None or not page.system_staves:
+            return
+        row_index = self._index_of(self._current.engraved.part_indices)
+        names = tuple(self.staff_namer(None if row_index is None else self.part_rows[row_index]))
+        if not names or any(len(system.lines) != len(names) for system in page.system_staves):
+            return
+        short_names = tuple(unique_abbreviations(names))
+        size = NAME_SIZE_STAFF_SPACES * page.staff_space
+        gap = NAME_GAP_STAFF_SPACES * page.staff_space
+        for index, system in enumerate(page.system_staves):
+            room = system.left - 2 * gap
+            if room < size:
+                continue
+            texts = names if index == 0 else short_names
+            item = StaffNamesItem([(text, (top + bottom) / 2) for text, (top, bottom) in zip(texts, system.lines,
+                                                                                            strict=True)], size, room)
+            item.setPos(system.left - gap, 0.0)
+            item.setZValue(1.1)
+            self.scene.addItem(item)
+            self._name_items.append(item)
+        if self.layout_name != LAYOUT_STRIP or not self._name_items or not geometry.system_rects:
+            return
+        first = page.system_staves[0]
+        self._names_start = first.left - gap - max(StaffNamesItem.text_width(name, size) for name in names)
+        room = min(max(StaffNamesItem.text_width(name, size) for name in short_names) + gap / 2, first.left - 2 * gap)
+        band = geometry.system_rects[0]
+        backing = QRectF(-room - gap, band.top() - gap, room + 2 * gap, band.height() + 2 * gap)
+        self._sticky_names = StaffNamesItem([(text, (top + bottom) / 2) for text, (top, bottom)
+                                             in zip(short_names, first.lines, strict=True)], size, room, backing)
+        self._sticky_names.setZValue(1.8)
+        self._sticky_names.hide()
+        self.scene.addItem(self._sticky_names)
+
+    def _on_scrolled(self, _value: int) -> None:
+        self._place_sticky_names()
+
+    def _place_sticky_names(self) -> None:
+        """In Strip, once the full names start to leave the left edge, the short ones stay there over the notes."""
+        if self._sticky_names is None:
+            return
+        visible_left = self.view.mapToScene(QPoint(0, 0)).x()
+        is_cut = visible_left > self._names_start
+        if is_cut:
+            gap = NAME_GAP_STAFF_SPACES * self._current.engraved.pages[self._shown_page].staff_space
+            self._sticky_names.setPos(visible_left + self._sticky_names.room + gap, 0.0)
+        self._sticky_names.setVisible(is_cut)
 
     @staticmethod
     def _ensure_rects(page: PageLayout, geometry: _PageGeometry) -> None:
@@ -592,14 +716,16 @@ class ScoreView(QWidget):
         else:
             base = readable
         scale = base * self.zoom
-        self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff if self.layout_name == LAYOUT_PAGES
-                                               else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        is_scrolled_by_hand = self.layout_name != LAYOUT_PAGES and self.has_scroll_bars
+        self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded if is_scrolled_by_hand
+                                               else Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.view.resetTransform()
         self.view.scale(scale, scale)
         if self.layout_name == LAYOUT_STRIP:
             self.view.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         else:
             self.view.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+        self._place_sticky_names()
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)

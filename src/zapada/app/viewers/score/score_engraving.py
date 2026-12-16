@@ -35,6 +35,8 @@ _ELEMENT = re.compile(r'<g id="([^"]+)" class="(system|measure|staff|note)(?: [^
 _TRANSLATE = re.compile(r"translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)")
 _PAGE_MARGIN = re.compile(r'class="page-margin" transform="translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)"')
 _TRANSLATE_REACH = 700
+# A staff line: the first children of a `staff` group, each a horizontal path.
+_STAFF_LINE = re.compile(r'\s*<path d="M(-?[\d.]+) (-?[\d.]+) L(-?[\d.]+) (-?[\d.]+)"[^>]*/>')
 _BROKEN_SCALE = re.compile(r"scale\((\d+),(\d+),\s*(\d+),(\d+)\)")
 
 
@@ -53,6 +55,15 @@ class NoteGlyph:
 
 
 @dataclass(frozen=True)
+class SystemStaves:
+    """The staves of a system as its first measure draws them, in page units: the x where their lines start and, from
+    the top, the y of each staff's top and bottom lines (the same y for a 1-line staff)."""
+
+    left: float
+    lines: tuple[tuple[float, float], ...]
+
+
+@dataclass(frozen=True)
 class PageLayout:
     svg: bytes
     width: float
@@ -65,6 +76,8 @@ class PageLayout:
     origin_x: float  # page margin in SVG units: the QtSvg bounds do not include it
     origin_y: float
     ink: str
+    # The staves of each system, where a printed score writes the name of each one.
+    system_staves: tuple[SystemStaves, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -111,17 +124,28 @@ def _parse_page(svg: str, ink: str, name: str) -> PageLayout:
     notes: dict[str, NoteGlyph] = {}
     measure_ids: list[str] = []
     system_ids: list[str] = []
+    system_staves: list[SystemStaves] = []
     staff = system = -1
+    is_first_measure = False
     for match in _ELEMENT.finditer(svg):
         element_id, kind = match.groups()
         if kind == "system":
             system_ids.append(element_id)
             system += 1
+            system_staves.append(SystemStaves(0.0, ()))
+            is_first_measure = True
         elif kind == "measure":
+            if measure_ids and system_staves and system_staves[-1].lines:
+                is_first_measure = False
             measure_ids.append(element_id)
             staff = -1
         elif kind == "staff":
             staff += 1
+            lines = _staff_lines(svg, svg.index(">", match.end()) + 1) if is_first_measure else []
+            if lines and system_staves:
+                ys = [y * factor + origin_y for _, y in lines]
+                system_staves[-1] = SystemStaves(min(x for x, _ in lines) * factor + origin_x,
+                                                 (*system_staves[-1].lines, (min(ys), max(ys))))
         else:
             head = _TRANSLATE.search(svg, match.end(), match.end() + _TRANSLATE_REACH)
             if head is not None:
@@ -129,7 +153,17 @@ def _parse_page(svg: str, ink: str, name: str) -> PageLayout:
                                               float(head.group(2)) * factor + origin_y,
                                               max(staff, 0), max(system, 0))
     return PageLayout(data, width, height, notes, tuple(measure_ids), tuple(system_ids), STAFF_SPACE * factor, factor,
-                      origin_x, origin_y, ink)
+                      origin_x, origin_y, ink, tuple(system_staves))
+
+
+def _staff_lines(svg: str, start: int) -> list[tuple[float, float]]:
+    """(left x, y) of the lines that open a staff group, in Verovio units."""
+    lines = []
+    line = _STAFF_LINE.match(svg, start)
+    while line is not None and line.group(2) == line.group(4):
+        lines.append((float(line.group(1)), float(line.group(2))))
+        line = _STAFF_LINE.match(svg, line.end())
+    return lines
 
 
 _GROUP_TAG = re.compile(r"<g\b[^>]*>|</g>")

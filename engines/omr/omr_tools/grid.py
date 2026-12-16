@@ -6,7 +6,6 @@ import math
 from bisect import bisect_right
 from dataclasses import dataclass
 from fractions import Fraction
-from statistics import median
 
 from zapada.errors import CodedError
 
@@ -24,17 +23,6 @@ class QuantizedNote:
     velocity: int | None
     hand: str | None
     lyric: str | None = None
-
-
-def extend_beats(beats: list[float], count_before: int = 0, count_after: int = 0) -> list[float]:
-    """Adds extrapolated beats with the interval of each edge (for notes outside the tracking)."""
-    if len(beats) < 2:
-        raise CodedError("beats-too-few")
-    head_step = beats[1] - beats[0]
-    tail_step = beats[-1] - beats[-2]
-    head = [beats[0] - head_step * (i + 1) for i in range(count_before)][::-1]
-    tail = [beats[-1] + tail_step * (i + 1) for i in range(count_after)]
-    return head + list(beats) + tail
 
 
 def beat_position(time: float, beats: list[float]) -> float:
@@ -91,29 +79,6 @@ def quantize_notes(notes: list[dict], beats: list[float], duple: int = DUPLE_DIV
     return sorted(quantized, key=lambda quantized_note: (quantized_note.start, quantized_note.pitch))
 
 
-def measure_starts(beats: list[float], downbeats: list[float]) -> list[int]:
-    """Beat index where each measure starts, from the downbeat times."""
-    starts = []
-    for downbeat in downbeats:
-        index = min(range(len(beats)), key=lambda candidate: abs(beats[candidate] - downbeat))
-        if not starts or index > starts[-1]:
-            starts.append(index)
-    if not starts:
-        raise CodedError("downbeats-missing")
-    return starts
-
-
-def measure_lengths(starts: list[int], total_beats: int) -> list[tuple[int, int]]:
-    """Pairs (start, length in beats). A pickup comes first if the first downbeat is not beat 0."""
-    boundaries = ([0] if starts[0] > 0 else []) + starts + [max(total_beats, starts[-1] + 1)]
-    lengths = [(boundaries[i], boundaries[i + 1] - boundaries[i]) for i in range(len(boundaries) - 1)]
-    typical = median(length for _, length in lengths[1:] or lengths)
-    # The last measure is trimmed to what exists: never longer than the typical one
-    last_start, last_length = lengths[-1]
-    lengths[-1] = (last_start, min(last_length, int(typical)) or 1)
-    return lengths
-
-
 def estimate_fixed_beats(notes: list[dict]) -> tuple[list[float], list[float]]:
     """Fallback without audio: a fixed beat whose tempo (40 to 180 bpm) best aligns the onsets; measures of 4 beats."""
     if not notes:
@@ -131,16 +96,6 @@ def estimate_fixed_beats(notes: list[dict]) -> tuple[list[float], list[float]]:
     count = int((last - first) / best_period) + 2
     beats = [first + i * best_period for i in range(count)]
     return beats, beats[::4]
-
-
-def fit_beats_to_notes(notes: list[dict], beats: list[float]) -> list[float]:
-    """Extends the grid to cover the notes that fall more than half a sixteenth outside the beats."""
-    tolerance = 1 / (2 * DUPLE_DIVISIONS)
-    first = min(beat_position(note["start"], beats) for note in notes)
-    last = max(beat_position(note["end"], beats) for note in notes)
-    before = math.ceil(-first - tolerance) if first < -tolerance else 0
-    after = math.ceil(last - (len(beats) - 1) - tolerance) if last > len(beats) - 1 + tolerance else 0
-    return extend_beats(beats, before, after) if before or after else list(beats)
 
 
 NOTATABLE_DENOMINATORS = (1, 2, 3, 4, 6, 8)

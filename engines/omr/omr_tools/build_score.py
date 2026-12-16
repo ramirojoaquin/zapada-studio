@@ -165,7 +165,7 @@ def build_part(hand_notes: list[QuantizedNote], measures: list[tuple[int, int]],
     typical = int(median(length for _, length in measures))
     for number, (measure_start, measure_length) in enumerate(measures):
         measure = stream.Measure(number=number + 1)
-        is_pickup = number == 0 and measure_start > 0 and measure_length < typical
+        is_pickup = number == 0 and measure_length < typical
         numerator = typical if is_pickup else measure_length
         if number == 0:
             measure.insert(0, clef_object)

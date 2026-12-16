@@ -199,8 +199,8 @@ class SongViewers(QObject):
             canvas.row_headers.order_changed.connect(
                 lambda order, name=viewer, scene=canvas: self._on_row_order(name, scene, order))
         stage.drum_options.kit_toggled.connect(self._on_drum_kit)
-        stage.drum_options.zoom.zoom_in_button.clicked.connect(lambda: stage.drums.zoom(1))
-        stage.drum_options.zoom.zoom_out_button.clicked.connect(lambda: stage.drums.zoom(-1))
+        stage.drum_options.zoom.zoom_in_button.clicked.connect(lambda: stage.zoom_viewer(DRUM_VIEWER, 1))
+        stage.drum_options.zoom.zoom_out_button.clicked.connect(lambda: stage.zoom_viewer(DRUM_VIEWER, -1))
         stage.voice_options.mode_chosen.connect(self._on_voice_mode)
         stage.voice_options.lyrics_toggled.connect(self._on_voice_lyrics)
         stage.voice_options.curve_toggled.connect(self._on_voice_curve)
@@ -455,6 +455,7 @@ class SongViewers(QObject):
         self.stage.drums.set_note_color(part_notes_color(part))
         self.stage.drums.set_row_tracks(*drum_row_tracks(part))
         self.stage.notations[DRUM_VIEWER].set_track(None if part is None else part.track)
+        self.stage.notations[DRUM_VIEWER].set_part_names(None if part is None else lambda: (track_label(part), {}))
         self.row_tracks_changed.emit()
 
     def _apply_percussion(self, part: Part | None, index: HandNoteIndex | None) -> None:
@@ -468,6 +469,8 @@ class SongViewers(QObject):
         self.stage.percussion.set_row_tracks(*percussion_row_tracks(part))
         self.stage.percussion.set_fallback_icon(None if part is None or part.node is None else node_icon(part.node))
         self.stage.notations[PERCUSSION_VIEWER].set_track(None if part is None else part.track)
+        self.stage.notations[PERCUSSION_VIEWER].set_part_names(
+            None if part is None else lambda: (track_label(part), percussion_row_tracks(part)[1]))
         self.row_tracks_changed.emit()
 
     def _pitch_curve(self, paths: WorkPaths | None, part: Part | None) -> PitchCurve | None:

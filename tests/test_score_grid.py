@@ -5,16 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
 
-from omr_tools.grid import (
-    beat_position,
-    choose_beat_divisions,
-    estimate_fixed_beats,
-    fit_beats_to_notes,
-    measure_lengths,
-    measure_starts,
-    notatable_length,
-    quantize_notes,
-)
+from omr_tools.grid import beat_position, choose_beat_divisions, estimate_fixed_beats, notatable_length, quantize_notes
 
 STEADY_BEATS = [i * 0.5 for i in range(20)]
 
@@ -59,22 +50,6 @@ def test_triplet_onsets_quantize_to_thirds():
 def test_short_notes_get_a_minimum_duration():
     quantized = quantize_notes([make_note(0.0, 0.01)], STEADY_BEATS)
     assert quantized[0].end - quantized[0].start == Fraction(1, 4)
-
-
-def test_measure_starts_and_pickup():
-    beats = [i * 0.5 for i in range(13)]
-    starts = measure_starts(beats, [1.0, 3.0, 5.0])
-    assert starts == [2, 6, 10]
-    lengths = measure_lengths(starts, 12)
-    assert lengths[0] == (0, 2)  # pickup of 2 beats
-    assert lengths[1] == (2, 4)
-
-
-def test_fit_beats_extends_grid_for_early_and_late_notes():
-    beats = [1.0 + i * 0.5 for i in range(5)]
-    fitted = fit_beats_to_notes([make_note(0.0, 0.4), make_note(3.4, 4.6)], beats)
-    assert len(fitted) > len(beats)
-    assert fitted[0] <= 0.0 and fitted[-1] >= 4.6
 
 
 def test_fixed_beat_estimate_finds_the_tempo():

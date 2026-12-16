@@ -223,7 +223,6 @@ MESSAGES: dict[str, Callable[[], str]] = {
     "downbeats-too-few": lambda: translate("Errors", "There are too few downbeats to build a tempo map"),
     "beats-missing": lambda: translate("Errors", "The beats file is missing"),
     "beats-too-few": lambda: translate("Errors", "There are too few beats to build the grid"),
-    "downbeats-missing": lambda: translate("Errors", "The downbeats are missing"),
     "no-notes-for-tempo": lambda: translate("Errors", "There are no notes to measure the tempo"),
     "beats-unreadable": lambda: translate("Errors", "Could not read the beats file {path}"),
     "beats-audio-missing": lambda: translate("Errors", "This work has no audio to find the beat in: {path}"),

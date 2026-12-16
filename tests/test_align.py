@@ -22,12 +22,14 @@ from omr_tools.align import (
 from omr_tools.score_reference import ReferenceMeasure, ScoreReference, fill_missing_measures, infer_numerators
 from omr_tools.tempo_map import (
     SOURCE_ALIGNMENT_DOWNBEATS,
+    SOURCE_BEAT_TRACKER,
     SOURCE_DOWNBEATS,
     assign_taps_to_measures,
     filter_notes_to_span,
     local_correction,
     read_downbeats,
     tempo_map_from_alignment,
+    tempo_map_from_beat_tracker,
     tempo_map_from_downbeats,
 )
 
@@ -105,6 +107,28 @@ def test_downbeats_only_use_taps_as_measure_starts_and_tracked_beats_inside():
     assert tempo_map.beats[first_start + 1:first_start + 4] == tracked[3:6]
     assert starts[4:] == [tracked[index] for index in range(16, 40, 4)]
     assert tempo_map.span[0] == taps[0]
+
+
+def test_the_beat_tracker_draft_keeps_one_meter_where_the_tracker_hears_half_bars():
+    """A 4/4 song whose tracker hears a downbeat every 2 beats in one passage (bars 5 to 8): the draft keeps 4 beats
+    per bar there instead of writing 2/4 bars in the middle of the song."""
+    beats = [0.5 + index * 0.6 for index in range(64)]
+    downbeats = ([beats[index] for index in range(0, 16, 4)] + [beats[index] for index in range(16, 32, 2)]
+                 + [beats[index] for index in range(32, 64, 4)])
+    notes = [{"pitch": 36, "start": beat, "end": beat + 0.1} for beat in beats[:-1]]
+    tempo_map = tempo_map_from_beat_tracker(notes, beats, downbeats, SOURCE_BEAT_TRACKER)
+    assert {length for _, length in tempo_map.measures} == {4}
+    assert [tempo_map.beats[start] for start, _ in tempo_map.measures][:4] == downbeats[:4]
+    assert tempo_map.details["typical_measure_beats"] == 4
+    assert tempo_map.beats[-1] >= notes[-1]["end"]
+
+
+def test_a_note_before_the_first_tracked_beat_makes_the_first_bar_a_pickup():
+    beats = [1.1 + index * 0.6 for index in range(32)]
+    notes = [{"pitch": 38, "start": 0.5, "end": 0.6}, {"pitch": 36, "start": 1.1, "end": 1.2}]
+    tempo_map = tempo_map_from_beat_tracker(notes, beats, beats[::4], SOURCE_BEAT_TRACKER)
+    assert tempo_map.measures[0] == (0, 1) and tempo_map.beats[0] <= 0.5
+    assert {length for _, length in tempo_map.measures[1:]} == {4}
 
 
 def test_local_correction_is_exact_at_anchors_and_fades_away():

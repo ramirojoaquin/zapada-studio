@@ -1,12 +1,13 @@
 """The QGraphics pieces of the score viewer: the SVG pages painted by cached tiles, the overlay of the sounding
-notes, the handles of the sync anchors and the view that drags, clicks and zooms."""
+notes, the names of the staves, the handles of the sync anchors and the view that drags, clicks and zooms."""
 from __future__ import annotations
 
 import math
 from collections import OrderedDict
+from collections.abc import Sequence
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QPainter, QPen, QPixmap, QWheelEvent
+from PySide6.QtGui import QBrush, QFontMetricsF, QPainter, QPen, QPixmap, QWheelEvent
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QFrame, QGraphicsItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QWidget
 
@@ -15,6 +16,8 @@ from zapada.app.ui.layout_direction import keep_left_to_right
 from zapada.app.ui.live_text import translate
 
 TILE_PIXELS = 768
+# The staff names are laid out at this font size and scaled to the page, so they grow and shrink with the score.
+NAME_FONT_PIXELS = 100
 MAX_CACHED_TILES = 48
 CLICK_TOLERANCE_PIXELS = 4
 
@@ -65,6 +68,53 @@ class SvgTileItem(QGraphicsItem):
         if len(self._tiles) > MAX_CACHED_TILES:
             self._tiles.popitem(last=False)
         return pixmap
+
+
+class StaffNamesItem(QGraphicsItem):
+    """The names of the staves of a system, as a printed score writes them: each one right-aligned before its staff
+    (`names` with the y of each staff's middle, in page units), `size` units high and cut with an ellipsis where it
+    does not fit in `room`. The item's x is the right edge of the names. With a `backing` rectangle (item units) it is
+    painted over the notes under it: the column that stays at the left edge of the strip."""
+
+    def __init__(self, names: Sequence[tuple[str, float]], size: float, room: float,
+                 backing: QRectF | None = None) -> None:
+        super().__init__()
+        self.names = tuple(names)
+        self.room = room
+        self.backing = backing
+        self._scale = size / NAME_FONT_PIXELS
+        self._font = theme.ui_font(NAME_FONT_PIXELS)
+        metrics = QFontMetricsF(self._font)
+        self.shown_names = tuple(metrics.elidedText(name, Qt.TextElideMode.ElideRight, room / self._scale)
+                                 for name, _ in self.names)
+        self._text_height = metrics.height() * self._scale
+        ys = [y for _, y in self.names] or [0.0]
+        self._bounds = QRectF(-room, min(ys) - self._text_height, room, max(ys) - min(ys) + 2 * self._text_height)
+        if backing is not None:
+            self._bounds = self._bounds.united(backing)
+
+    @staticmethod
+    def text_width(text: str, size: float) -> float:
+        """The width of a name `size` units high, in the same units."""
+        return QFontMetricsF(theme.ui_font(NAME_FONT_PIXELS)).horizontalAdvance(text) * size / NAME_FONT_PIXELS
+
+    def boundingRect(self) -> QRectF:
+        return self._bounds
+
+    def paint(self, painter: QPainter, _option, _widget=None) -> None:
+        if self.backing is not None:
+            painter.fillRect(self.backing, theme.SURFACE)
+            painter.setPen(QPen(theme.BORDER, 0))
+            painter.drawLine(self.backing.topRight(), self.backing.bottomRight())
+        painter.setFont(self._font)
+        painter.setPen(theme.TEXT_MUTED)
+        for text, (_, y) in zip(self.shown_names, self.names, strict=True):
+            painter.save()
+            painter.translate(0.0, y)
+            painter.scale(self._scale, self._scale)
+            box = QRectF(-self.room / self._scale, -NAME_FONT_PIXELS, self.room / self._scale, 2 * NAME_FONT_PIXELS)
+            painter.drawText(box, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, text)
+            painter.restore()
 
 
 class OverlaySvgItem(QGraphicsItem):

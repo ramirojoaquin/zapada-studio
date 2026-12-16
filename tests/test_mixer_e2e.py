@@ -455,7 +455,10 @@ def test_a_part_open_leaves_no_black_gap_under_the_compact_lanes(qtbot, window, 
 def test_a_part_open_in_a_work_with_video_keeps_the_video_frame(qtbot, window, band_work):
     open_band_work(qtbot, window, band_work)
     work_view = window.work_view
-    assert work_view.has_video
+    assert work_view.has_video and not work_view.stage.video_frame.isVisible()
+    # A work opens with the video hidden: the header's video switch shows it, as the person does.
+    click(window.header.part_buttons[0])
+    qtbot.waitUntil(work_view.stage.video_frame.isVisible, timeout=3000)
     click(header(window, "bass").open_button)
     qtbot.waitUntil(lambda: work_view.stage.isVisible() and work_view.requested_part_track == "bass", timeout=5000)
     assert work_view.stage.video_frame.isVisible()
