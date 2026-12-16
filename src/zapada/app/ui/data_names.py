@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
+from zapada.app import i18n
 from zapada.audio.track_tree import (
     DRUM_KIT_NAME_KEY,
     DRUM_PIECE_NAMES,
@@ -352,6 +353,9 @@ UNIDENTIFIED_PERCUSSION = QT_TRANSLATE_NOOP("DataNames", "Unidentified percussio
 UNIDENTIFIED_PERCUSSION_NUMBERED = QT_TRANSLATE_NOOP("DataNames", "Unidentified percussion {number}")
 # A DrumSep track of percussion drums named after 2 instruments: "Cowbell or agogo and Snare".
 PERCUSSION_PAIR = QT_TRANSLATE_NOOP("DataNames", "{first} and {second}")
+# The languages whose names keep their capital in the middle of a sentence: English writes names in title case and
+# German capitalizes every noun. In the rest the second name of a pair reads in sentence case ("Claves y cencerro").
+CAPITALIZED_NAME_LANGUAGES = frozenset({"en", "de"})
 
 
 def track_name(track: str) -> str:
@@ -445,7 +449,7 @@ def name_text(name: NodeName) -> str:
         return percussion_lane_text(name.key, name.text, name.number)
     if kind == NameKind.PERCUSSION_PAIR:
         first, second = (name_text(part) for part in name.parts)
-        return _translate(PERCUSSION_PAIR).format(first=first, second=second)
+        return _translate(PERCUSSION_PAIR).format(first=first, second=second_in_pair(second))
     if kind == NameKind.UNIDENTIFIED_PERCUSSION:
         if name.number:
             return _translate(UNIDENTIFIED_PERCUSSION_NUMBERED).format(number=name.number)
@@ -453,6 +457,17 @@ def name_text(name: NodeName) -> str:
     if kind == NameKind.GROUP_KIND:
         return group_kind_text(name.key)
     return _translate(UNIDENTIFIED_NAME)
+
+
+def second_in_pair(name: str) -> str:
+    """The name that follows the other in a pair, written for the current language: with its first letter lowercased
+    in the languages that do not capitalize names inside a sentence. A name whose second letter is also a capital
+    (an acronym) stays as it is."""
+    if i18n.installed_language in CAPITALIZED_NAME_LANGUAGES:
+        return name
+    if len(name) > 1 and name[1].isupper():
+        return name
+    return name[:1].lower() + name[1:]
 
 
 def group_kind_text(key: str) -> str:

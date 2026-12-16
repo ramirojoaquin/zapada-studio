@@ -6,6 +6,7 @@ import pytest
 
 from zapada.app.i18n import install_language
 from zapada.app.ui import data_names
+from zapada.audio.track_tree import NameKind, NodeName
 from zapada.instruments.catalog import load_catalog
 from zapada.separation.curated_tracks import CuratedUnit
 from zapada.separation.curation import AMBIGUOUS, TAXONOMY, DoubtQuestion
@@ -118,3 +119,26 @@ def test_every_label_and_doubt_of_the_fingering_tables_is_marked_for_translation
     assert all(data_names.fingering_text(text) == text for text in texts)
     install_language("es")
     assert data_names.fingering_text("Forked F") == "Fa de horquilla"
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [("en", "Claves and Cowbell"), ("de", "Claves und Cowbell"), ("es", "Claves y cencerro")],
+)
+def test_the_second_name_of_a_percussion_pair_follows_the_capitals_of_the_language(language, expected):
+    install_language(language)
+    pair = NodeName(
+        NameKind.PERCUSSION_PAIR,
+        "",
+        "",
+        parts=(
+            NodeName(NameKind.PERCUSSION_LANE, "claves", "Claves"),
+            NodeName(NameKind.PERCUSSION_LANE, "cowbell", "Cowbell"),
+        ),
+    )
+    assert data_names.name_text(pair) == expected
+
+
+def test_an_acronym_keeps_its_capitals_as_the_second_name_of_a_pair():
+    install_language("es")
+    assert data_names.second_in_pair("TR 808") == "TR 808"
