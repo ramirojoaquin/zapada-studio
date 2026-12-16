@@ -310,6 +310,12 @@ class MixControlMixin:
         return (*self._sent_part_renders, *(track for track in self._ready_live_tracks()
                                             if track not in self._sent_part_renders))
 
+    def _mixed_part_renders(self) -> frozenset[str]:
+        """The tracks whose MIDI the mixer plays from its render. The part renderer reports every up-to-date render on
+        disk, those an export or Optimize made for the tracks that play live too: a track whose live voice is ready
+        plays that voice, so its MIDI never sounds twice."""
+        return frozenset(self._sent_part_renders) - frozenset(self._ready_live_tracks())
+
     def _on_live_voice_ready(self, _track: str) -> None:
         self._on_live_voices_changed()
 
@@ -857,7 +863,7 @@ class MixControlMixin:
         """The gain of the render (`part_term`) each live track would have in an export: part of the Optimize key."""
         gains = self.current_playback_mix()[0]
         return {part_term(track): gains[part_term(track)] for track in self._ready_live_tracks()
-                if track not in self._sent_part_renders and part_term(track) in gains}
+                if part_term(track) in gains}
 
     def current_source_gains(self) -> dict[str, float]:
         """The gains of each file of the current mix (the ones Optimize and the video export use)."""
@@ -910,9 +916,10 @@ class MixControlMixin:
         gains = {ORIGINAL_SOURCE: recorded_share if is_original else 0.0}
         gains.update({name: gain * track_share
                       for name, gain in source_gains(recorded, self._stem_names, self._curated_mix).items()})
+        rendered = self._mixed_part_renders()
         for track, gain in part_gains(state, self._stem_names, self._played_parts(), self._curated_mix).items():
             if track in self._sent_part_renders:
-                gains[part_term(track)] = gain * midi_share if track in midi else 0.0
+                gains[part_term(track)] = gain * midi_share if track in midi and track in rendered else 0.0
         # The sung lyrics are a recording too: they sound with the recorded tracks, in place of their track.
         for track, gain in part_gains(state, self._stem_names, tuple(self._sung_files), self._curated_mix).items():
             gains[sung_term(track)] = gain * recorded_share if track in voiced else 0.0

@@ -19,11 +19,14 @@ from zapada.audio.mix_state import (
     is_original_mix,
     load_mix_state,
     midi_tracks,
+    part_gains,
     read_mix_state,
     recorded_state,
     save_mix_state,
     source_gains,
     volume_slider,
+    with_all_sources,
+    with_track_solo,
 )
 from zapada.errors import CodedError
 from zapada.works.work import WorkPaths
@@ -337,6 +340,36 @@ def test_the_recorded_state_mutes_only_the_midi_tracks():
     assert recorded.settings("bass").is_muted and recorded.settings("bass").volume_percent == 60
     assert not recorded.settings("vocals").is_muted
     assert not state.settings("bass").is_muted
+
+
+SPLIT_DRUMS = ("vocals", "drums", "bass", "toms", "snare", "hi_hat")
+
+
+def heard_while_loading(state: MixState, ready: tuple[str, ...]) -> set[str]:
+    """What sounds when only the parts in `ready` have their MIDI: the recordings and the MIDI of each part."""
+    midi = midi_tracks(state, SPLIT_DRUMS, ready)
+    recordings = source_gains(recorded_state(state, midi), SPLIT_DRUMS)
+    parts = part_gains(state, SPLIT_DRUMS, ready)
+    return ({f"rec:{name}" for name, gain in recordings.items() if gain > 0}
+            | {f"midi:{track}" for track in midi if parts[track] > 0})
+
+
+def test_a_soloed_split_track_plays_its_recording_until_its_own_midi_is_ready():
+    """The drums' MIDI plays track by track once a DrumSep track is soloed: the drums' recording is not replaced by
+    the drums' MIDI, so the soloed track keeps its own recording while its voice loads (it used to go silent)."""
+    state = with_track_solo(with_all_sources(MixState(), SPLIT_DRUMS, TrackSource.MIDI), "toms", True)
+    assert midi_tracks(state, SPLIT_DRUMS, ("drums", "bass")) == frozenset({"bass"})
+    assert heard_while_loading(state, ("drums", "bass")) == {"rec:toms"}
+    assert heard_while_loading(state, ("drums", "toms", "bass")) == {"midi:toms"}
+
+
+def test_the_drums_play_their_recording_whole_until_their_whole_midi_is_ready():
+    """A DrumSep track inside the drums' whole MIDI is replaced by that MIDI, not by its own: until the drums' voice
+    loads, the drums' recording plays whole (the split tracks whose voice had loaded used to go silent)."""
+    state = with_all_sources(MixState(), SPLIT_DRUMS, TrackSource.MIDI)
+    assert midi_tracks(state, SPLIT_DRUMS, ("toms", "snare", "bass")) == frozenset({"bass"})
+    assert heard_while_loading(state, ("toms", "snare", "bass")) == {"rec:vocals", "rec:drums", "midi:bass"}
+    assert heard_while_loading(state, ("drums", "toms", "snare", "bass")) == {"rec:vocals", "midi:drums", "midi:bass"}
 
 
 def save_mixes(root: str, count: int) -> None:

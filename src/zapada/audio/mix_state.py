@@ -479,6 +479,13 @@ class _MixRules:
         """Gain of a separated track by itself (without looking at whether it sounds through its children)."""
         return self.level(name) if self.is_audible(name) else 0.0
 
+    def is_heard_through_children(self, name: str) -> bool:
+        """A parent whose recording sounds through its children's files (its own is silent): a child changed, or the
+        Play along part is inside it."""
+        return self.is_part_inside(name) or any(not self.settings(child).is_sound_default()
+                                                or _part_factor(self.state, child, self.curated) != 1.0
+                                                for child in self.children_of.get(name, ()))
+
     @cached_property
     def track_gains(self) -> dict[str, float]:
         """Gain of each separated track file. A parent (vocals, drums) sounds with its own file while all its children
@@ -490,9 +497,7 @@ class _MixRules:
                 continue
             children = self.children_of.get(name, [])
             is_part_inside = self.is_part_inside(name)
-            uses_children = is_part_inside or any(not self.settings(child).is_sound_default()
-                                                  or _part_factor(self.state, child, self.curated) != 1.0
-                                                  for child in children)
+            uses_children = self.is_heard_through_children(name)
             parent_level = self.settings(name).volume_percent / 100.0 if is_part_inside else self.level(name)
             gains[name] = 0.0 if uses_children or not self.is_audible(name) else self.level(name)
             for child in children:
@@ -634,6 +639,15 @@ class _MixRules:
             parent = self.derived_parent(parent)
         return False
 
+    def is_replaced_by_own_midi(self, name: str) -> bool:
+        """Its recording is silent because its own MIDI audio plays in its place. Not a track whose notes sound inside
+        the whole MIDI of a track containing it (that one replaces both recordings), nor a parent whose MIDI plays track
+        by track while its recording sounds through its children's files: each child decides by its own MIDI, and one
+        whose MIDI is not ready yet keeps its recording."""
+        if not self.is_midi(name) or self.is_inside_whole_midi(name):
+            return False
+        return not (self.is_split_midi(name) and self.is_heard_through_children(name))
+
     def part_gain(self, track: str, split_sections: set[str]) -> float:
         """Gain of the MIDI audio of one part (see `part_gains`)."""
         if track in split_sections or self.is_split_midi(track) or self.is_inside_whole_midi(track):
@@ -765,11 +779,13 @@ def is_original_mix(state: MixState, stem_names: list[str] | tuple[str, ...],
 
 def midi_tracks(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
                 curated: CuratedMix = NO_CURATION) -> frozenset[str]:
-    """The tracks among `tracks` (the ones with a MIDI render) that play their MIDI audio: those whose source is MIDI or
-    that sit inside a track (its parent, its section, Other) whose source is MIDI."""
+    """The tracks among `tracks` (the ones with a MIDI render or a ready live voice) whose recording their own MIDI
+    audio replaces: their source is MIDI or they sit inside a track (its parent, its section, Other) whose source is
+    MIDI (`_MixRules.is_replaced_by_own_midi`). A drum piece inside the whole MIDI of the drums is not one of them, nor
+    are the drums while their MIDI plays piece by piece: until the MIDI that replaces a recording is ready, that
+    recording keeps sounding."""
     rules = _MixRules(state, stem_names, curated)
-    return frozenset(track for track in tracks
-                     if any(rules.settings(member).source == TrackSource.MIDI for member in rules.chain(track)))
+    return frozenset(track for track in tracks if rules.is_replaced_by_own_midi(track))
 
 
 def recorded_state(state: MixState, midi: frozenset[str]) -> MixState:
