@@ -15,10 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The percussion is split into its instruments (kick, snare, congas, shakers and more), each one a track of its own with its own notes. Latin, hand and orchestral percussion play with the sound of the right instrument and a different stroke for each note, and the transcription tells apart the strokes of a conga and which instrument each hit of a mixed family is.
 - The drums and the percussion have a Score drawing, with each staff named after its instrument, and the Score also shows in the exported video. The rows of the drums and the percussion have their icon, can be dragged to reorder and have M and S buttons.
 - The chords are now read at 2 levels, general and expanded, from the audio and from the notes of the separated parts. A control in the chord sheet, the Notes view and the multitrack chooses which one you see, and chords with several added tones are written like Am(add9,11).
-- The bars follow the real meter of the song: the beats are decoded as a whole instead of one peak at a time, and the score draft, the chord sheet, the ruler and the metronome share the same bars.
 - Export a score of the parts you choose, or the part of any viewer for any instrument. It is engraved again from the notes in one meter and the key of the work, in the usual orchestral order and with percussion staves, every staff is named as in the track list, and it plays in time with the recording, cleaner and in voices.
 - The lead vocals can be sung back from the lyrics: a synthetic voice (CHiAKi, installed when you ask for it) sings the lyrics over the notes of the lead vocals, and "Sung lyrics" is a source you can listen to for that track.
-- Instrument sounds can be chosen in the first start window and in Settings; the chosen packs download after the engines and count in the disk check, and "Choose later" is now "Install without sounds".
+- Instrument sounds can be chosen in the first start window and in Settings; the chosen packs download after the engines and count in the disk check, and "Install without sounds" skips them.
 - The audio driver, the output and the buffer are chosen in Settings and applied live, and every sound of the app plays on the chosen output.
 - The viewer bars have 6 zones with what plays shown in the header, minimal layouts and a two-row bar, and the multitrack bar has the same zones. An upcoming notes toggle and anticipation cues show what is coming before it sounds.
 - The source menu has a caret that marks it, and the sung track counts in what plays.
@@ -48,7 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Works with older files show a single Reprocess notice instead of several.
 - A score draft written before the one-meter bars is marked as outdated, and a part left out when choosing parts no longer leaves its group behind.
 - Kit and Pieces are disabled in the drums Score, with the reason shown.
-- The rings that mark the notes in the viewers are born inside their room and close onto the note's dot.
+- The rings that mark the notes in the viewers start inside their lane and close onto the note.
 - A row of the Tracks panel at the edge of its width no longer flips back and forth.
 - The viewer bars no longer refit all the time.
 - A sound pack that several parts need at once is prepared whole, without errors.
