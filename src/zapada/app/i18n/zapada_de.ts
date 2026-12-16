@@ -8470,9 +8470,19 @@
         <translation>Getrenntes Klavier transkribieren</translation>
     </message>
     <message>
+        <location filename="../tasks/step_labels.py" line="29"/>
+        <source>Spectrogram of the full mix</source>
+        <translation>Spektrogramm des gesamten Mixes</translation>
+    </message>
+    <message>
         <location filename="../tasks/step_labels.py" line="30"/>
         <source>Spectrogram of a track</source>
         <translation>Spektrogramm einer Spur</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="31"/>
+        <source>Spectrogram of the separated tracks</source>
+        <translation>Spektrogramm der getrennten Spuren</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="36"/>
@@ -8503,16 +8513,6 @@
         <location filename="../tasks/step_labels.py" line="27"/>
         <source>Recognize the instruments</source>
         <translation>Instrumente erkennen</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
-        <source>Spectrogram of the mix</source>
-        <translation>Spektrogramm des Mixes</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
-        <source>Spectrograms of the tracks</source>
-        <translation>Spektrogramme der Spuren</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="32"/>
@@ -13742,8 +13742,17 @@ Details: {error}</translation>
         <source>Waiting for you</source>
         <translation>Wartet auf dich</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_session.py" line="441"/>
+        <source>{done} of %n tracks</source>
+        <translation>
+            <numerusform>{done} von %n Spur</numerusform>
+            <numerusform>{done} von %n Spuren</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../tasks/task_session.py" line="434"/>
+        <location filename="../tasks/task_session.py" line="442"/>
+        <location filename="../tasks/task_session.py" line="477"/>
         <source>Waiting for {separation}</source>
         <translation>Wartet auf {separation}</translation>
     </message>
@@ -13751,34 +13760,34 @@ Details: {error}</translation>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="510"/>
+        <location filename="../tasks/task_progress.py" line="513"/>
         <source>Run in background</source>
         <translation>Im Hintergrund ausführen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="512"/>
+        <location filename="../tasks/task_progress.py" line="515"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="514"/>
+        <location filename="../tasks/task_progress.py" line="517"/>
         <source>Retry</source>
         <translation>Wiederholen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="729"/>
-        <location filename="../tasks/task_progress.py" line="739"/>
+        <location filename="../tasks/task_progress.py" line="732"/>
+        <location filename="../tasks/task_progress.py" line="742"/>
         <source>Expand {name}</source>
         <translation>{name} aufklappen</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="730"/>
-        <location filename="../tasks/task_progress.py" line="740"/>
+        <location filename="../tasks/task_progress.py" line="733"/>
+        <location filename="../tasks/task_progress.py" line="743"/>
         <source>Collapse {name}</source>
         <translation>{name} zuklappen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="751"/>
+        <location filename="../tasks/task_progress.py" line="754"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n Schritt erledigt</numerusform>
@@ -13786,8 +13795,8 @@ Details: {error}</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="763"/>
-        <location filename="../tasks/task_progress.py" line="840"/>
+        <location filename="../tasks/task_progress.py" line="766"/>
+        <location filename="../tasks/task_progress.py" line="843"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} von %n Schritt</numerusform>
@@ -13795,22 +13804,22 @@ Details: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="861"/>
+        <location filename="../tasks/task_progress.py" line="864"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>Etwas ist fehlgeschlagen. Wiederholen Sie den Schritt oder schließen Sie dieses Fenster.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="863"/>
+        <location filename="../tasks/task_progress.py" line="866"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>Etwas ist fehlgeschlagen. Wiederholen Sie den Schritt oder öffnen Sie das Werk, wie es ist.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="865"/>
+        <location filename="../tasks/task_progress.py" line="868"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>Alles andere ist fertig. Beantworte die Frage, um das Schlagzeug zu trennen.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="867"/>
+        <location filename="../tasks/task_progress.py" line="870"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>Noch nicht fertig: %n Schritt übrig. Du kannst die App weiter benutzen, während er im Hintergrund läuft.</numerusform>
@@ -13818,17 +13827,17 @@ Details: {error}</translation>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="870"/>
+        <location filename="../tasks/task_progress.py" line="873"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>Es läuft. Sie können die App weiter benutzen: Die Aufgaben laufen im Hintergrund.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="872"/>
+        <location filename="../tasks/task_progress.py" line="875"/>
         <source>The task was cancelled.</source>
         <translation>Die Aufgabe wurde abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="874"/>
+        <location filename="../tasks/task_progress.py" line="877"/>
         <source>Finished: every step is done.</source>
         <translation>Fertig: Alle Schritte sind erledigt.</translation>
     </message>
@@ -13836,12 +13845,12 @@ Details: {error}</translation>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="304"/>
+        <location filename="../tasks/task_progress.py" line="307"/>
         <source>Retry</source>
         <translation>Wiederholen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="418"/>
+        <location filename="../tasks/task_progress.py" line="421"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>{done} von %n Spur erledigt</numerusform>
@@ -13900,12 +13909,12 @@ Klicken, um es erneut zu versuchen.</translation>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="481"/>
+        <location filename="../mixer/tracks_panel.py" line="488"/>
         <source>Show or hide its pieces</source>
         <translation>Seine Teile ein- oder ausblenden</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="486"/>
+        <location filename="../mixer/tracks_panel.py" line="493"/>
         <source>I play</source>
         <translation>Ich spiele</translation>
     </message>
@@ -13956,7 +13965,7 @@ Klicken, um es erneut zu versuchen.</translation>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="174"/>
+        <location filename="../mixer/tracks_panel.py" line="181"/>
         <source>Volume: {percent} %</source>
         <translation>Lautstärke: {percent} %</translation>
     </message>
@@ -14081,7 +14090,7 @@ Klicken, um es erneut zu versuchen.</translation>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="317"/>
+        <location filename="../mixer/tracks_panel.py" line="324"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14095,8 +14104,8 @@ Klicken, um es erneut zu versuchen.</translation>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="408"/>
-        <location filename="../mixer/tracks_panel.py" line="410"/>
+        <location filename="../mixer/tracks_panel.py" line="415"/>
+        <location filename="../mixer/tracks_panel.py" line="417"/>
         <source>off</source>
         <translation>aus</translation>
     </message>
@@ -14105,8 +14114,8 @@ Klicken, um es erneut zu versuchen.</translation>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="318"/>
-        <location filename="../mixer/tracks_panel.py" line="555"/>
+        <location filename="../mixer/tracks_panel.py" line="325"/>
+        <location filename="../mixer/tracks_panel.py" line="562"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>Diese Spur stummschalten</translation>
@@ -14114,7 +14123,7 @@ Klicken, um es erneut zu versuchen.</translation>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="320"/>
+        <location filename="../mixer/tracks_panel.py" line="327"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14125,15 +14134,15 @@ Klicken, um es erneut zu versuchen.</translation>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="321"/>
-        <location filename="../mixer/tracks_panel.py" line="557"/>
+        <location filename="../mixer/tracks_panel.py" line="328"/>
+        <location filename="../mixer/tracks_panel.py" line="564"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Solo: nur die Solo-Spuren hören</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="412"/>
+        <location filename="../mixer/tracks_panel.py" line="419"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
@@ -14143,198 +14152,198 @@ Klicken, um es erneut zu versuchen.</translation>
         <translation>Klang dieser Spur: {sound}. Zum Ändern klicken.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="207"/>
+        <location filename="../mixer/tracks_panel.py" line="214"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="191"/>
+        <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="192"/>
+        <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>Diese Spur als MIDI statt als Aufnahme abspielen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="212"/>
+        <location filename="../mixer/tracks_panel.py" line="219"/>
         <source>Rename</source>
         <translation>Umbenennen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="216"/>
+        <location filename="../mixer/tracks_panel.py" line="223"/>
         <source>Restore the original name</source>
         <translation>Ursprünglichen Namen wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="244"/>
+        <location filename="../mixer/tracks_panel.py" line="251"/>
         <source>Its own sound</source>
         <translation>Eigener Klang</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="333"/>
+        <location filename="../mixer/tracks_panel.py" line="340"/>
         <source>Change the sound of this track</source>
         <translation>Den Klang dieser Spur ändern</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="474"/>
+        <location filename="../mixer/tracks_panel.py" line="481"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>MIDI-Klang wird geladen: {done} von {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="478"/>
+        <location filename="../mixer/tracks_panel.py" line="485"/>
         <source>Loading the MIDI sound...</source>
         <translation>MIDI-Klang wird geladen ...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="648"/>
-        <location filename="../mixer/tracks_panel.py" line="658"/>
+        <location filename="../mixer/tracks_panel.py" line="655"/>
+        <location filename="../mixer/tracks_panel.py" line="665"/>
         <source>All</source>
         <translation>Alle</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="649"/>
+        <location filename="../mixer/tracks_panel.py" line="656"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Alles klingt: die Originalaufnahme, mit ausgeschaltetem „Mitspielen“</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="652"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Without my part</source>
         <translation>Ohne meine Stimme</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="654"/>
+        <location filename="../mixer/tracks_panel.py" line="661"/>
         <source>Only my part</source>
         <translation>Nur meine Stimme</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="678"/>
-        <location filename="../mixer/tracks_panel.py" line="1078"/>
+        <location filename="../mixer/tracks_panel.py" line="685"/>
+        <location filename="../mixer/tracks_panel.py" line="1085"/>
         <source>Optimize</source>
         <translation>Optimieren</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="738"/>
+        <location filename="../mixer/tracks_panel.py" line="745"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Schaltet „Mitspielen“ ein: Ihre Stimme wird leise, damit Sie sie spielen können</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="739"/>
+        <location filename="../mixer/tracks_panel.py" line="746"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Nur Ihre Stimme klingt, um sie zu lernen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="929"/>
-        <location filename="../mixer/tracks_panel.py" line="930"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="937"/>
         <source>Confirm: it is {name}</source>
         <translation>Bestätigen: Es ist {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Entfernen: im Hintergrund des Mixes belassen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>{name} entfernen: im Hintergrund des Mixes belassen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="941"/>
+        <location filename="../mixer/tracks_panel.py" line="948"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Entfernen: in {track} belassen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="942"/>
+        <location filename="../mixer/tracks_panel.py" line="949"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>{name} entfernen: in {track} belassen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="956"/>
         <source>Add {name} back to {track}</source>
         <translation>{name} wieder zu {track} hinzufügen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="959"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Join its instruments into one track</source>
         <translation>Seine Instrumente zu einer Spur zusammenführen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="967"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Die Instrumente von {name} zu einer Spur zusammenführen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="969"/>
         <source>Split into instruments</source>
         <translation>In Instrumente aufteilen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>Split {name} into instruments</source>
         <translation>{name} in Instrumente aufteilen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="965"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Join its lines into one track</source>
         <translation>Seine Linien zu einer Spur zusammenführen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="966"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Die Linien von {name} zu einer Spur zusammenführen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Split into lines</source>
         <translation>In Linien aufteilen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="969"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Split {name} into lines</source>
         <translation>{name} in Linien aufteilen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="983"/>
         <location filename="../mixer/tracks_panel.py" line="990"/>
+        <location filename="../mixer/tracks_panel.py" line="997"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: Es ist {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="986"/>
+        <location filename="../mixer/tracks_panel.py" line="993"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: ist nicht {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="993"/>
+        <location filename="../mixer/tracks_panel.py" line="1000"/>
         <source>Recover {name}</source>
         <translation>{name} wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1016"/>
+        <location filename="../mixer/tracks_panel.py" line="1023"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Rendert den aktuellen Mix, das Tempo und die Tonhöhe in eine Datei und spielt diese ab: Verwenden Sie es, wenn die Wiedergabe ruckelt</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1022"/>
+        <location filename="../mixer/tracks_panel.py" line="1029"/>
         <source>Low guide, {percent} %</source>
         <translation>Leise Orientierung, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1024"/>
+        <location filename="../mixer/tracks_panel.py" line="1031"/>
         <source>Muted: you play it</source>
         <translation>Stumm: Sie spielen sie</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1031"/>
+        <location filename="../mixer/tracks_panel.py" line="1038"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB aus dem Hintergrund des Mixes</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1047"/>
+        <location filename="../mixer/tracks_panel.py" line="1054"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n Teil</numerusform>
@@ -14342,27 +14351,27 @@ Klicken, um es erneut zu versuchen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1074"/>
+        <location filename="../mixer/tracks_panel.py" line="1081"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>M, S und Lautstärke jeder Spur befinden sich in ihrer Spur.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1045"/>
+        <location filename="../mixer/tracks_panel.py" line="1052"/>
         <source>Lead and backing</source>
         <translation>Haupt- und Backgroundgesang</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="82"/>
+        <location filename="../mixer/tracks_panel.py" line="89"/>
         <source>Its sound is inside {group}: play it as MIDI to change it alone</source>
         <translation>Ihr Klang steckt in {group}: Spielen Sie sie als MIDI ab, um sie allein zu ändern</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Return {name} to the background mix</source>
         <translation>{name} in den Hintergrund des Mixes zurückgeben</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1050"/>
+        <location filename="../mixer/tracks_panel.py" line="1057"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n Instrument</numerusform>
@@ -14370,18 +14379,18 @@ Klicken, um es erneut zu versuchen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1036"/>
+        <location filename="../mixer/tracks_panel.py" line="1043"/>
         <source>Notes ready</source>
         <translation>Noten bereit</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="88"/>
+        <location filename="../mixer/tracks_panel.py" line="95"/>
         <location filename="../viewers/row_headers.py" line="179"/>
         <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
         <translation>Solo: spielt diese Spur als MIDI, weil ihr Klang in dem ihrer Gruppe steckt</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1049"/>
+        <location filename="../mixer/tracks_panel.py" line="1056"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n Linie</numerusform>
@@ -14389,78 +14398,78 @@ Klicken, um es erneut zu versuchen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1057"/>
+        <location filename="../mixer/tracks_panel.py" line="1064"/>
         <source>Doubtful: see below</source>
         <translation>Unsicher: siehe unten</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1059"/>
+        <location filename="../mixer/tracks_panel.py" line="1066"/>
         <source>Name suggested: see below</source>
         <translation>Vorgeschlagener Name: siehe unten</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1061"/>
+        <location filename="../mixer/tracks_panel.py" line="1068"/>
         <source>Not confirmed</source>
         <translation>Nicht bestätigt</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1063"/>
+        <location filename="../mixer/tracks_panel.py" line="1070"/>
         <source>Recovered by you</source>
         <translation>Von Ihnen wiederhergestellt</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1065"/>
+        <location filename="../mixer/tracks_panel.py" line="1072"/>
         <source>Also in {tracks}</source>
         <translation>Auch in {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1072"/>
+        <location filename="../mixer/tracks_panel.py" line="1079"/>
         <source>Playing the original recording</source>
         <translation>Die Originalaufnahme wird abgespielt</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1079"/>
+        <location filename="../mixer/tracks_panel.py" line="1086"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Live-Mix. Wenn die Wiedergabe ruckelt, spielt „Optimieren“ eine gerenderte Datei ab.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1080"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>Optimizing...</source>
         <translation>Wird optimiert ...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1080"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>Rendering the mix to a file.</source>
         <translation>Der Mix wird in eine Datei gerendert.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1088"/>
         <source>Optimized</source>
         <translation>Optimiert</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1088"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Die gerenderte Datei wird abgespielt: Der Prozessor ruht.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1082"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Optimize again</source>
         <translation>Erneut optimieren</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1082"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Mixing live.</source>
         <translation>Live-Mix.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1094"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Der Mix, das Tempo oder die Tonhöhe haben sich geändert: Die optimierte Datei passt nicht mehr dazu und die Spuren werden wieder live gemischt.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="353"/>
+        <location filename="../mixer/tracks_panel.py" line="360"/>
         <source>Options of this track</source>
         <translation>Optionen dieser Spur</translation>
     </message>
@@ -15467,13 +15476,13 @@ Klicken, um es erneut zu versuchen.</translation>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="429"/>
-        <location filename="../work/work_sources.py" line="485"/>
+        <location filename="../work/work_sources.py" line="488"/>
         <source>Loading notes...</source>
         <translation>Noten werden geladen ...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="431"/>
-        <location filename="../work/work_sources.py" line="540"/>
+        <location filename="../work/work_sources.py" line="543"/>
         <source>Could not load the notes.</source>
         <translation>Die Noten konnten nicht geladen werden.</translation>
     </message>
@@ -15813,27 +15822,27 @@ Details: {detail}</translation>
         <translation>Das Spektrogramm von {track} ist noch nicht fertig. Bis dahin zeigt es den Mix.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="517"/>
+        <location filename="../work/work_sources.py" line="520"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>Noch keine Noten: Führen Sie die Schritte im Bereich „Aufgaben“ aus.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="533"/>
+        <location filename="../work/work_sources.py" line="536"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>Die Noten von {source} konnten nicht gelesen werden: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="760"/>
+        <location filename="../work/work_sources.py" line="763"/>
         <source>No notes yet</source>
         <translation>Noch keine Noten</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="773"/>
+        <location filename="../work/work_sources.py" line="776"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Oktavverschiebung {octaves:+d}: Einige Noten passen nicht auf dieses Instrument</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="840"/>
+        <location filename="../work/work_sources.py" line="843"/>
         <source>Notes: {source}</source>
         <translation>Noten: {source}</translation>
     </message>

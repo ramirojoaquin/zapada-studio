@@ -343,9 +343,9 @@ class WorkSourcesMixin(WorkViewHost):
         root = self.paths.root
         if self.queue.active_job(root, TRACKS_ANALYSIS_STAGE) is not None:
             return True
-        states = self.runner.states(root)
-        if states[TRACKS_ANALYSIS_STAGE].status not in (pipeline.StageStatus.MISSING, pipeline.StageStatus.OUTDATED):
+        if not pipeline.needs_follow_up(self.paths, TRACKS_ANALYSIS_STAGE):
             return False
+        states = self.runner.states(root)
         if pipeline.missing_requirements(TRACKS_ANALYSIS_STAGE, states, self.queue.active_stages(root)):
             return False
         self.runner.run_stage(root, TRACKS_ANALYSIS_STAGE)
@@ -376,6 +376,9 @@ class WorkSourcesMixin(WorkViewHost):
         if job.status == JobStatus.CANCELLED and self._spectrogram_track and not self._is_track_spectrogram_ready():
             self._spectrogram_track = ""
         self._reload_spectrogram()
+        if job.status == JobStatus.DONE:
+            # A curation that arrived while this batch ran asked for its tracks when no new batch could start.
+            self.request_track_spectrograms()
 
     def _is_track_spectrogram_ready(self) -> bool:
         return track_spectrogram_status(self.paths, self._spectrogram_track) == TrackSpectrogramStatus.READY

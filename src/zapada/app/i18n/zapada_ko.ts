@@ -8448,9 +8448,19 @@
         <translation>분리된 피아노 채보</translation>
     </message>
     <message>
+        <location filename="../tasks/step_labels.py" line="29"/>
+        <source>Spectrogram of the full mix</source>
+        <translation>전체 믹스의 스펙트로그램</translation>
+    </message>
+    <message>
         <location filename="../tasks/step_labels.py" line="30"/>
         <source>Spectrogram of a track</source>
         <translation>트랙의 스펙트로그램</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="31"/>
+        <source>Spectrogram of the separated tracks</source>
+        <translation>분리된 트랙의 스펙트로그램</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="36"/>
@@ -8481,16 +8491,6 @@
         <location filename="../tasks/step_labels.py" line="27"/>
         <source>Recognize the instruments</source>
         <translation>악기 인식</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
-        <source>Spectrogram of the mix</source>
-        <translation>믹스의 스펙트로그램</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
-        <source>Spectrograms of the tracks</source>
-        <translation>트랙의 스펙트로그램</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="32"/>
@@ -13711,8 +13711,16 @@ Details: {error}</source>
         <source>Waiting for you</source>
         <translation>답변 대기 중</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_session.py" line="441"/>
+        <source>{done} of %n tracks</source>
+        <translation>
+            <numerusform>{done} / %n 트랙</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../tasks/task_session.py" line="434"/>
+        <location filename="../tasks/task_session.py" line="442"/>
+        <location filename="../tasks/task_session.py" line="477"/>
         <source>Waiting for {separation}</source>
         <translation>대기 중: {separation}</translation>
     </message>
@@ -13720,81 +13728,81 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="510"/>
+        <location filename="../tasks/task_progress.py" line="513"/>
         <source>Run in background</source>
         <translation>백그라운드에서 실행</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="512"/>
+        <location filename="../tasks/task_progress.py" line="515"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="514"/>
+        <location filename="../tasks/task_progress.py" line="517"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="729"/>
-        <location filename="../tasks/task_progress.py" line="739"/>
+        <location filename="../tasks/task_progress.py" line="732"/>
+        <location filename="../tasks/task_progress.py" line="742"/>
         <source>Expand {name}</source>
         <translation>{name} 펼치기</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="730"/>
-        <location filename="../tasks/task_progress.py" line="740"/>
+        <location filename="../tasks/task_progress.py" line="733"/>
+        <location filename="../tasks/task_progress.py" line="743"/>
         <source>Collapse {name}</source>
         <translation>{name} 접기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="751"/>
+        <location filename="../tasks/task_progress.py" line="754"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>%n단계 완료</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="763"/>
-        <location filename="../tasks/task_progress.py" line="840"/>
+        <location filename="../tasks/task_progress.py" line="766"/>
+        <location filename="../tasks/task_progress.py" line="843"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>%n단계 중 {done}단계</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="861"/>
+        <location filename="../tasks/task_progress.py" line="864"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 이 창을 닫으세요.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="863"/>
+        <location filename="../tasks/task_progress.py" line="866"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>문제가 생겼습니다. 단계를 다시 시도하거나 작품을 현재 상태로 여세요.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="865"/>
+        <location filename="../tasks/task_progress.py" line="868"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>나머지는 모두 끝났습니다. 질문에 답하면 드럼을 분리합니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="867"/>
+        <location filename="../tasks/task_progress.py" line="870"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>아직 끝나지 않았습니다. %n단계가 남았습니다. 백그라운드에서 실행되는 동안에도 앱을 계속 사용할 수 있습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="870"/>
+        <location filename="../tasks/task_progress.py" line="873"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>작업 중입니다. 앱을 계속 사용할 수 있습니다: 작업은 백그라운드에서 실행됩니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="872"/>
+        <location filename="../tasks/task_progress.py" line="875"/>
         <source>The task was cancelled.</source>
         <translation>작업이 취소되었습니다.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="874"/>
+        <location filename="../tasks/task_progress.py" line="877"/>
         <source>Finished: every step is done.</source>
         <translation>완료: 모든 단계가 끝났습니다.</translation>
     </message>
@@ -13802,12 +13810,12 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="304"/>
+        <location filename="../tasks/task_progress.py" line="307"/>
         <source>Retry</source>
         <translation>다시 시도</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="418"/>
+        <location filename="../tasks/task_progress.py" line="421"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>%n개 트랙 중 {done}개 완료</numerusform>
@@ -13865,12 +13873,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="481"/>
+        <location filename="../mixer/tracks_panel.py" line="488"/>
         <source>Show or hide its pieces</source>
         <translation>부품 표시 또는 숨기기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="486"/>
+        <location filename="../mixer/tracks_panel.py" line="493"/>
         <source>I play</source>
         <translation>내가 연주</translation>
     </message>
@@ -13921,7 +13929,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="174"/>
+        <location filename="../mixer/tracks_panel.py" line="181"/>
         <source>Volume: {percent} %</source>
         <translation>볼륨: {percent}%</translation>
     </message>
@@ -14046,7 +14054,7 @@ Click to try again.</source>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="317"/>
+        <location filename="../mixer/tracks_panel.py" line="324"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14060,8 +14068,8 @@ Click to try again.</source>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="408"/>
-        <location filename="../mixer/tracks_panel.py" line="410"/>
+        <location filename="../mixer/tracks_panel.py" line="415"/>
+        <location filename="../mixer/tracks_panel.py" line="417"/>
         <source>off</source>
         <translation>꺼짐</translation>
     </message>
@@ -14070,8 +14078,8 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="318"/>
-        <location filename="../mixer/tracks_panel.py" line="555"/>
+        <location filename="../mixer/tracks_panel.py" line="325"/>
+        <location filename="../mixer/tracks_panel.py" line="562"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>이 트랙 음소거</translation>
@@ -14079,7 +14087,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="320"/>
+        <location filename="../mixer/tracks_panel.py" line="327"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14090,15 +14098,15 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="321"/>
-        <location filename="../mixer/tracks_panel.py" line="557"/>
+        <location filename="../mixer/tracks_panel.py" line="328"/>
+        <location filename="../mixer/tracks_panel.py" line="564"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>솔로: 솔로로 지정한 트랙만 듣습니다</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="412"/>
+        <location filename="../mixer/tracks_panel.py" line="419"/>
         <source>Original</source>
         <translation>원본</translation>
     </message>
@@ -14108,321 +14116,321 @@ Click to try again.</source>
         <translation>이 트랙의 소리: {sound}. 클릭하면 변경합니다.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="207"/>
+        <location filename="../mixer/tracks_panel.py" line="214"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>기본값</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="191"/>
+        <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="192"/>
+        <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>이 트랙을 녹음본 대신 MIDI로 재생</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="212"/>
+        <location filename="../mixer/tracks_panel.py" line="219"/>
         <source>Rename</source>
         <translation>이름 바꾸기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="216"/>
+        <location filename="../mixer/tracks_panel.py" line="223"/>
         <source>Restore the original name</source>
         <translation>원래 이름으로 되돌리기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="244"/>
+        <location filename="../mixer/tracks_panel.py" line="251"/>
         <source>Its own sound</source>
         <translation>사용자 지정 소리</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="333"/>
+        <location filename="../mixer/tracks_panel.py" line="340"/>
         <source>Change the sound of this track</source>
         <translation>이 트랙의 소리 변경</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="474"/>
+        <location filename="../mixer/tracks_panel.py" line="481"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>MIDI 소리 불러오는 중: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="478"/>
+        <location filename="../mixer/tracks_panel.py" line="485"/>
         <source>Loading the MIDI sound...</source>
         <translation>MIDI 소리 불러오는 중...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="648"/>
-        <location filename="../mixer/tracks_panel.py" line="658"/>
+        <location filename="../mixer/tracks_panel.py" line="655"/>
+        <location filename="../mixer/tracks_panel.py" line="665"/>
         <source>All</source>
         <translation>모두</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="649"/>
+        <location filename="../mixer/tracks_panel.py" line="656"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>모든 소리가 납니다: 함께 연주를 끈 원본 녹음</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="652"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Without my part</source>
         <translation>내 파트 제외</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="654"/>
+        <location filename="../mixer/tracks_panel.py" line="661"/>
         <source>Only my part</source>
         <translation>내 파트만</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="678"/>
-        <location filename="../mixer/tracks_panel.py" line="1078"/>
+        <location filename="../mixer/tracks_panel.py" line="685"/>
+        <location filename="../mixer/tracks_panel.py" line="1085"/>
         <source>Optimize</source>
         <translation>최적화</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="738"/>
+        <location filename="../mixer/tracks_panel.py" line="745"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>함께 연주를 켭니다: 내 파트가 조용해져서 직접 연주할 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="739"/>
+        <location filename="../mixer/tracks_panel.py" line="746"/>
         <source>Only your part sounds, to learn it</source>
         <translation>배울 수 있도록 내 파트만 소리 납니다</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="929"/>
-        <location filename="../mixer/tracks_panel.py" line="930"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="937"/>
         <source>Confirm: it is {name}</source>
         <translation>확인: {name}입니다</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>Remove: leave it in the background mix</source>
         <translation>빼기: 믹스의 배경에 남기기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>{name} 빼기: 믹스의 배경에 남기기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="941"/>
+        <location filename="../mixer/tracks_panel.py" line="948"/>
         <source>Remove: leave it inside {track}</source>
         <translation>제거: {track} 안에 그대로 둡니다</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="942"/>
+        <location filename="../mixer/tracks_panel.py" line="949"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>{name} 제거: {track} 안에 그대로 둡니다</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="956"/>
         <source>Add {name} back to {track}</source>
         <translation>{name}을(를) {track}에 다시 추가</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="959"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Join its instruments into one track</source>
         <translation>그 악기들을 하나의 트랙으로 합치기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="967"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>{name}의 악기들을 하나의 트랙으로 합치기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="969"/>
         <source>Split into instruments</source>
         <translation>악기로 나누기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>Split {name} into instruments</source>
         <translation>{name}을(를) 악기로 나누기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="965"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Join its lines into one track</source>
         <translation>그 라인들을 하나의 트랙으로 합치기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="966"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Join the lines of {name} into one track</source>
         <translation>{name}의 라인들을 하나의 트랙으로 합치기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Split into lines</source>
         <translation>라인으로 나누기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="969"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Split {name} into lines</source>
         <translation>{name}을(를) 라인으로 나누기</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="983"/>
         <location filename="../mixer/tracks_panel.py" line="990"/>
+        <location filename="../mixer/tracks_panel.py" line="997"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: {candidate}입니다</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="986"/>
+        <location filename="../mixer/tracks_panel.py" line="993"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: {candidate}이(가) 아닙니다</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="993"/>
+        <location filename="../mixer/tracks_panel.py" line="1000"/>
         <source>Recover {name}</source>
         <translation>{name} 복구</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1016"/>
+        <location filename="../mixer/tracks_panel.py" line="1023"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>현재 믹스, 속도, 음높이를 파일로 렌더링하여 그 파일을 재생합니다: 재생이 끊기면 사용하세요</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1022"/>
+        <location filename="../mixer/tracks_panel.py" line="1029"/>
         <source>Low guide, {percent} %</source>
         <translation>작은 가이드, {percent}%</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1024"/>
+        <location filename="../mixer/tracks_panel.py" line="1031"/>
         <source>Muted: you play it</source>
         <translation>음소거: 직접 연주</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1031"/>
+        <location filename="../mixer/tracks_panel.py" line="1038"/>
         <source>{gain} dB from the background mix</source>
         <translation>믹스의 배경에서 {gain}dB</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1047"/>
+        <location filename="../mixer/tracks_panel.py" line="1054"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>부품 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1074"/>
+        <location filename="../mixer/tracks_panel.py" line="1081"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>각 트랙의 M, S, 볼륨은 해당 레인에 있습니다.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1045"/>
+        <location filename="../mixer/tracks_panel.py" line="1052"/>
         <source>Lead and backing</source>
         <translation>리드와 백킹</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="82"/>
+        <location filename="../mixer/tracks_panel.py" line="89"/>
         <source>Its sound is inside {group}: play it as MIDI to change it alone</source>
         <translation>소리가 {group} 안에 있습니다: 따로 바꾸려면 MIDI로 재생하세요</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Return {name} to the background mix</source>
         <translation>{name}을(를) 믹스의 배경으로 되돌리기</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1050"/>
+        <location filename="../mixer/tracks_panel.py" line="1057"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>악기 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1036"/>
+        <location filename="../mixer/tracks_panel.py" line="1043"/>
         <source>Notes ready</source>
         <translation>음표 준비됨</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="88"/>
+        <location filename="../mixer/tracks_panel.py" line="95"/>
         <location filename="../viewers/row_headers.py" line="179"/>
         <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
         <translation>솔로: 이 트랙의 소리가 그룹의 소리 안에 있으므로 MIDI로 재생합니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1049"/>
+        <location filename="../mixer/tracks_panel.py" line="1056"/>
         <source>%n lines</source>
         <translation>
             <numerusform>라인 %n개</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1057"/>
+        <location filename="../mixer/tracks_panel.py" line="1064"/>
         <source>Doubtful: see below</source>
         <translation>불확실: 아래 참조</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1059"/>
+        <location filename="../mixer/tracks_panel.py" line="1066"/>
         <source>Name suggested: see below</source>
         <translation>제안된 이름: 아래 참조</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1061"/>
+        <location filename="../mixer/tracks_panel.py" line="1068"/>
         <source>Not confirmed</source>
         <translation>미확인</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1063"/>
+        <location filename="../mixer/tracks_panel.py" line="1070"/>
         <source>Recovered by you</source>
         <translation>직접 복구함</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1065"/>
+        <location filename="../mixer/tracks_panel.py" line="1072"/>
         <source>Also in {tracks}</source>
         <translation>{tracks}에도 있음</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1072"/>
+        <location filename="../mixer/tracks_panel.py" line="1079"/>
         <source>Playing the original recording</source>
         <translation>원본 녹음 재생 중</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1079"/>
+        <location filename="../mixer/tracks_panel.py" line="1086"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>실시간으로 믹싱 중입니다. 재생이 끊기면 최적화로 렌더링된 파일을 재생하세요.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1080"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>Optimizing...</source>
         <translation>최적화 중...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1080"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>Rendering the mix to a file.</source>
         <translation>믹스를 파일로 렌더링하는 중입니다.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1088"/>
         <source>Optimized</source>
         <translation>최적화됨</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1088"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>렌더링된 파일을 재생 중입니다: 프로세서가 쉽니다.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1082"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Optimize again</source>
         <translation>다시 최적화</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1082"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Mixing live.</source>
         <translation>실시간으로 믹싱 중입니다.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1094"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>믹스, 속도 또는 음높이가 바뀌어서 최적화된 파일이 더 이상 일치하지 않으며 트랙을 다시 실시간으로 믹싱합니다.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="353"/>
+        <location filename="../mixer/tracks_panel.py" line="360"/>
         <source>Options of this track</source>
         <translation>이 트랙의 옵션</translation>
     </message>
@@ -15428,13 +15436,13 @@ Click to try again.</source>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="429"/>
-        <location filename="../work/work_sources.py" line="485"/>
+        <location filename="../work/work_sources.py" line="488"/>
         <source>Loading notes...</source>
         <translation>음표 불러오는 중...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="431"/>
-        <location filename="../work/work_sources.py" line="540"/>
+        <location filename="../work/work_sources.py" line="543"/>
         <source>Could not load the notes.</source>
         <translation>음표를 불러올 수 없습니다.</translation>
     </message>
@@ -15771,27 +15779,27 @@ Details: {detail}</source>
         <translation>{track}의 스펙트로그램이 아직 준비되지 않았습니다. 그동안 믹스를 표시합니다.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="517"/>
+        <location filename="../work/work_sources.py" line="520"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>아직 음표가 없습니다: 작업 패널에서 단계를 실행하세요.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="533"/>
+        <location filename="../work/work_sources.py" line="536"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>{source}의 음표를 읽을 수 없습니다: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="760"/>
+        <location filename="../work/work_sources.py" line="763"/>
         <source>No notes yet</source>
         <translation>아직 음표 없음</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="773"/>
+        <location filename="../work/work_sources.py" line="776"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>옥타브 이동 {octaves:+d}: 일부 음이 이 악기에 맞지 않습니다</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="840"/>
+        <location filename="../work/work_sources.py" line="843"/>
         <source>Notes: {source}</source>
         <translation>음표: {source}</translation>
     </message>

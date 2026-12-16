@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import PureWindowsPath
 
 import pytest
-from mix_work import make_mix_work, write_tone
+from mix_work import finish_separation, make_mix_work, write_tone
 
 from zapada import formats
 from zapada.audio.analyze_tracks import analyze_tracks, prune_track_spectrograms
@@ -256,6 +256,7 @@ def test_chords_read_from_the_audio_alone_are_outdated_once_a_part_has_notes(tmp
 
 def test_the_spectrograms_of_the_tracks_are_a_step_after_the_separation(tmp_path):
     paths = make_mix_work(tmp_path / "work", seconds=1.0)
+    finish_separation(paths)
     assert pipeline.derive_stage_state(paths, "analyze-tracks").status == StageStatus.MISSING
     assert "analyze-tracks" in pipeline.SEPARATION_STEPS
     assert "analyze-tracks" in pipeline.steps_after_separation(paths, wants_lyrics=False)
@@ -273,6 +274,7 @@ def test_the_spectrograms_of_the_tracks_are_a_step_after_the_separation(tmp_path
 
 def test_a_recuration_that_adds_a_track_leaves_the_step_missing_until_it_runs(tmp_path):
     paths = make_mix_work(tmp_path / "work", seconds=1.0, tones={"vocals": 220.0, "bass": 110.0})
+    finish_separation(paths)
     analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
     write_tone(paths.stems_dir / "piano.wav", 440.0, 1.0)
     manifest = read_manifest(paths.stems_manifest_file)
@@ -328,6 +330,7 @@ def test_the_score_is_made_on_demand(tmp_path):
 
 def test_redoing_complete_track_spectrograms_forces_every_track(tmp_path):
     paths = make_mix_work(tmp_path / "work", seconds=1.0)
+    finish_separation(paths)
     document = pipeline.read_work_document(paths)
     assert pipeline.stage_arguments("analyze-tracks", paths, document, True) == ["analyze-tracks", str(paths.root)]
     analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
@@ -349,3 +352,38 @@ def test_the_sections_follow_the_lyrics_unless_corrected_by_hand(tmp_path):
     assert pipeline.needs_follow_up(paths, "structure")
     write_file(paths.structure_file, json.dumps({**structure, "is_edited": True}), 3000)
     assert not pipeline.needs_follow_up(paths, "structure")
+
+
+def test_the_track_spectrograms_wait_for_the_last_fine_separation_and_cover_every_final_track(tmp_path):
+    """The graph on a work with fine separations: the spectrograms are not done while a separation that adds tracks is
+    pending, each follow-up computes only the new tracks, and in the end every track the mixer shows has its own."""
+    from curated_work import write_curation, write_stem_curation
+    from test_mix_integration_e2e import TONES
+
+    from zapada.audio.analyze_tracks import pending_tracks
+    from zapada.audio.track_spectrogram import TrackSpectrogramStatus, spectrogram_tracks, track_spectrogram_status
+
+    paths = make_mix_work(tmp_path / "band", seconds=1.0, tones=TONES)
+    write_curation(paths, 1.0)
+    write_stem_curation(paths, dict.fromkeys(TONES, -12.0))
+    pending = pipeline.pending_separation_stages(paths)
+    assert {"separate-vocals", "separate-drums"} <= pending
+
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    # Every track that exists has its spectrogram, yet the step is not done: the fine separations will add more.
+    assert not pending_tracks(paths)
+    assert not pipeline.needs_follow_up(paths, "analyze-tracks")
+    assert pipeline.derive_stage_state(paths, "analyze-tracks").status == StageStatus.MISSING
+
+    manifest = read_manifest(paths.stems_manifest_file)
+    manifest.split_sources.extend(["vocals", "drums"])
+    write_manifest(paths.stems_manifest_file, manifest)
+    assert not pipeline.pending_separation_stages(paths) & {"separate-vocals", "separate-drums"}
+
+    analyze_tracks(paths, ProgressReporter(io.StringIO()), workers=1)
+    remaining = pipeline.pending_separation_stages(paths)
+    state = pipeline.derive_stage_state(paths, "analyze-tracks").status
+    assert (state == StageStatus.DONE) == (not remaining)
+    nodes = spectrogram_tracks(paths)
+    assert nodes
+    assert all(track_spectrogram_status(paths, node.id) == TrackSpectrogramStatus.READY for node in nodes)

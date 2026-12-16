@@ -304,7 +304,7 @@ def test_15_steps_under_4_phase_headers_with_descriptions_fit_a_1000_pixel_scree
     assert all(is_row_visible(dialog, header) for header in dialog.phase_headers)
     assert dialog.frameGeometry().height() <= TALL_SCREEN.height()
     order = [row.row.label for row in dialog.step_rows]
-    assert order.index("Fine separation: the rest") < order.index("Spectrogram of the mix")
+    assert order.index("Fine separation: the rest") < order.index("Spectrogram of the full mix")
     assert order.index("Find the beat") < order.index("Transcribe the lyrics")
 
 
@@ -405,7 +405,7 @@ def test_a_single_phase_shows_no_headers(qtbot, monkeypatch, job_queue, runner, 
 def test_each_row_says_what_its_step_gives_the_user(qtbot, monkeypatch, job_queue, runner, tmp_path):
     dialog = import_with_every_phase(qtbot, monkeypatch, job_queue, runner, tmp_path)
     by_label = {row.row.label: row for row in dialog.step_rows}
-    assert by_label["Spectrogram of the mix"].description.text() == "The frequencies of the whole song"
+    assert by_label["Spectrogram of the full mix"].description.text() == "The frequencies of the whole song"
     assert by_label["Fine separation: drums"].description.text() == (
         "Each piece of the kit, or each percussion instrument, in its own track")
 
@@ -421,4 +421,4 @@ def test_steps_not_queued_yet_sit_under_their_phase_with_their_description(qtbot
     assert unqueued and any(row.row.key.startswith("expected:") for row in unqueued)
     assert all(row.description.text() for row in unqueued)
     order = [row.row.label for row in dialog.step_rows]
-    assert order.index("Fine separation: vocals") < order.index("Spectrogram of the mix")
+    assert order.index("Fine separation: vocals") < order.index("Spectrogram of the full mix")

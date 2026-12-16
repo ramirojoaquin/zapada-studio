@@ -8448,9 +8448,19 @@
         <translation>轉寫分離出的鋼琴</translation>
     </message>
     <message>
+        <location filename="../tasks/step_labels.py" line="29"/>
+        <source>Spectrogram of the full mix</source>
+        <translation>完整混音的頻譜圖</translation>
+    </message>
+    <message>
         <location filename="../tasks/step_labels.py" line="30"/>
         <source>Spectrogram of a track</source>
         <translation>音軌的頻譜圖</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="31"/>
+        <source>Spectrogram of the separated tracks</source>
+        <translation>分離音軌的頻譜圖</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="36"/>
@@ -8481,16 +8491,6 @@
         <location filename="../tasks/step_labels.py" line="27"/>
         <source>Recognize the instruments</source>
         <translation>辨識樂器</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="29"/>
-        <source>Spectrogram of the mix</source>
-        <translation>混音的頻譜圖</translation>
-    </message>
-    <message>
-        <location filename="../tasks/step_labels.py" line="31"/>
-        <source>Spectrograms of the tracks</source>
-        <translation>各音軌的頻譜圖</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="32"/>
@@ -13711,8 +13711,16 @@ Details: {error}</source>
         <source>Waiting for you</source>
         <translation>等待你的回答</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../tasks/task_session.py" line="441"/>
+        <source>{done} of %n tracks</source>
+        <translation>
+            <numerusform>{done} / %n 條音軌</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../tasks/task_session.py" line="434"/>
+        <location filename="../tasks/task_session.py" line="442"/>
+        <location filename="../tasks/task_session.py" line="477"/>
         <source>Waiting for {separation}</source>
         <translation>等待：{separation}</translation>
     </message>
@@ -13720,81 +13728,81 @@ Details: {error}</source>
 <context>
     <name>TaskProgressDialog</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="510"/>
+        <location filename="../tasks/task_progress.py" line="513"/>
         <source>Run in background</source>
         <translation>在背景執行</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="512"/>
+        <location filename="../tasks/task_progress.py" line="515"/>
         <source>Close</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="514"/>
+        <location filename="../tasks/task_progress.py" line="517"/>
         <source>Retry</source>
         <translation>重試</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="729"/>
-        <location filename="../tasks/task_progress.py" line="739"/>
+        <location filename="../tasks/task_progress.py" line="732"/>
+        <location filename="../tasks/task_progress.py" line="742"/>
         <source>Expand {name}</source>
         <translation>展開{name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="730"/>
-        <location filename="../tasks/task_progress.py" line="740"/>
+        <location filename="../tasks/task_progress.py" line="733"/>
+        <location filename="../tasks/task_progress.py" line="743"/>
         <source>Collapse {name}</source>
         <translation>摺疊{name}</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="751"/>
+        <location filename="../tasks/task_progress.py" line="754"/>
         <source>%n steps done</source>
         <translation>
             <numerusform>已完成 %n 個步驟</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="763"/>
-        <location filename="../tasks/task_progress.py" line="840"/>
+        <location filename="../tasks/task_progress.py" line="766"/>
+        <location filename="../tasks/task_progress.py" line="843"/>
         <source>{done} of %n steps</source>
         <translation>
             <numerusform>{done} / %n 個步驟</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="861"/>
+        <location filename="../tasks/task_progress.py" line="864"/>
         <source>Something failed. Retry the step or close this window.</source>
         <translation>發生錯誤。請重試該步驟，或關閉此視窗。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="863"/>
+        <location filename="../tasks/task_progress.py" line="866"/>
         <source>Something failed. Retry the step or open the work as it is.</source>
         <translation>發生錯誤。請重試該步驟，或直接開啟目前狀態的作品。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="865"/>
+        <location filename="../tasks/task_progress.py" line="868"/>
         <source>Everything else is done. Answer the question to split the drums.</source>
         <translation>其餘全部完成。回答問題即可分離鼓。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="867"/>
+        <location filename="../tasks/task_progress.py" line="870"/>
         <source>Not finished yet: %n steps left. You can keep using the app while they run in the background.</source>
         <translation>
             <numerusform>尚未完成：還剩 %n 個步驟。背景執行時，你可以繼續使用應用程式。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="870"/>
+        <location filename="../tasks/task_progress.py" line="873"/>
         <source>Working. You can keep using the app: the jobs run in the background.</source>
         <translation>處理中。你可以繼續使用應用程式：任務會在背景執行。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="872"/>
+        <location filename="../tasks/task_progress.py" line="875"/>
         <source>The task was cancelled.</source>
         <translation>任務已取消。</translation>
     </message>
     <message>
-        <location filename="../tasks/task_progress.py" line="874"/>
+        <location filename="../tasks/task_progress.py" line="877"/>
         <source>Finished: every step is done.</source>
         <translation>完成：所有步驟都已完成。</translation>
     </message>
@@ -13802,12 +13810,12 @@ Details: {error}</source>
 <context>
     <name>TaskStepRow</name>
     <message>
-        <location filename="../tasks/task_progress.py" line="304"/>
+        <location filename="../tasks/task_progress.py" line="307"/>
         <source>Retry</source>
         <translation>重試</translation>
     </message>
     <message numerus="yes">
-        <location filename="../tasks/task_progress.py" line="418"/>
+        <location filename="../tasks/task_progress.py" line="421"/>
         <source>{done} of %n tracks done</source>
         <translation>
             <numerusform>已完成 {done} / %n 個音軌</numerusform>
@@ -13865,12 +13873,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="481"/>
+        <location filename="../mixer/tracks_panel.py" line="488"/>
         <source>Show or hide its pieces</source>
         <translation>顯示或隱藏其組成部分</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="486"/>
+        <location filename="../mixer/tracks_panel.py" line="493"/>
         <source>I play</source>
         <translation>我來彈</translation>
     </message>
@@ -13921,7 +13929,7 @@ Click to try again.</source>
 <context>
     <name>TrackVolume</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="174"/>
+        <location filename="../mixer/tracks_panel.py" line="181"/>
         <source>Volume: {percent} %</source>
         <translation>音量：{percent} %</translation>
     </message>
@@ -14046,7 +14054,7 @@ Click to try again.</source>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="317"/>
+        <location filename="../mixer/tracks_panel.py" line="324"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14060,8 +14068,8 @@ Click to try again.</source>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="408"/>
-        <location filename="../mixer/tracks_panel.py" line="410"/>
+        <location filename="../mixer/tracks_panel.py" line="415"/>
+        <location filename="../mixer/tracks_panel.py" line="417"/>
         <source>off</source>
         <translation>關</translation>
     </message>
@@ -14070,8 +14078,8 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="318"/>
-        <location filename="../mixer/tracks_panel.py" line="555"/>
+        <location filename="../mixer/tracks_panel.py" line="325"/>
+        <location filename="../mixer/tracks_panel.py" line="562"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>將此音軌靜音</translation>
@@ -14079,7 +14087,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="320"/>
+        <location filename="../mixer/tracks_panel.py" line="327"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14090,15 +14098,15 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="321"/>
-        <location filename="../mixer/tracks_panel.py" line="557"/>
+        <location filename="../mixer/tracks_panel.py" line="328"/>
+        <location filename="../mixer/tracks_panel.py" line="564"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>獨奏：只聽見被獨奏的音軌</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="412"/>
+        <location filename="../mixer/tracks_panel.py" line="419"/>
         <source>Original</source>
         <translation>原始</translation>
     </message>
@@ -14108,321 +14116,321 @@ Click to try again.</source>
         <translation>此音軌的聲音：{sound}。點擊可變更。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="207"/>
+        <location filename="../mixer/tracks_panel.py" line="214"/>
         <source>Default</source>
         <comment>sound a track has by default, on a small button</comment>
         <translation>預設</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="191"/>
+        <location filename="../mixer/tracks_panel.py" line="198"/>
         <source>MIDI</source>
         <comment>track source</comment>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="192"/>
+        <location filename="../mixer/tracks_panel.py" line="199"/>
         <source>Play this track as MIDI instead of its recording</source>
         <translation>以 MIDI 播放此音軌,而不是其錄音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="212"/>
+        <location filename="../mixer/tracks_panel.py" line="219"/>
         <source>Rename</source>
         <translation>重新命名</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="216"/>
+        <location filename="../mixer/tracks_panel.py" line="223"/>
         <source>Restore the original name</source>
         <translation>還原原始名稱</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="244"/>
+        <location filename="../mixer/tracks_panel.py" line="251"/>
         <source>Its own sound</source>
         <translation>自訂聲音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="333"/>
+        <location filename="../mixer/tracks_panel.py" line="340"/>
         <source>Change the sound of this track</source>
         <translation>變更此音軌的聲音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="474"/>
+        <location filename="../mixer/tracks_panel.py" line="481"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>正在載入 MIDI 聲音：{done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="478"/>
+        <location filename="../mixer/tracks_panel.py" line="485"/>
         <source>Loading the MIDI sound...</source>
         <translation>正在載入 MIDI 聲音...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="648"/>
-        <location filename="../mixer/tracks_panel.py" line="658"/>
+        <location filename="../mixer/tracks_panel.py" line="655"/>
+        <location filename="../mixer/tracks_panel.py" line="665"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="649"/>
+        <location filename="../mixer/tracks_panel.py" line="656"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>所有聲音都播放：原始錄音，「跟奏」為關閉</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="652"/>
+        <location filename="../mixer/tracks_panel.py" line="659"/>
         <source>Without my part</source>
         <translation>沒有我的聲部</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="654"/>
+        <location filename="../mixer/tracks_panel.py" line="661"/>
         <source>Only my part</source>
         <translation>只有我的聲部</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="678"/>
-        <location filename="../mixer/tracks_panel.py" line="1078"/>
+        <location filename="../mixer/tracks_panel.py" line="685"/>
+        <location filename="../mixer/tracks_panel.py" line="1085"/>
         <source>Optimize</source>
         <translation>最佳化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="738"/>
+        <location filename="../mixer/tracks_panel.py" line="745"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>開啟「跟奏」：你的聲部會靜音，讓你自己來彈</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="739"/>
+        <location filename="../mixer/tracks_panel.py" line="746"/>
         <source>Only your part sounds, to learn it</source>
         <translation>只播放你的聲部，方便學習</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="929"/>
-        <location filename="../mixer/tracks_panel.py" line="930"/>
+        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="937"/>
         <source>Confirm: it is {name}</source>
         <translation>確認：它是 {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="936"/>
+        <location filename="../mixer/tracks_panel.py" line="943"/>
         <source>Remove: leave it in the background mix</source>
         <translation>移除：留在混音的背景中</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="944"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>移除 {name}：留在混音的背景中</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="941"/>
+        <location filename="../mixer/tracks_panel.py" line="948"/>
         <source>Remove: leave it inside {track}</source>
         <translation>移除：保留在 {track} 裡</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="942"/>
+        <location filename="../mixer/tracks_panel.py" line="949"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>移除 {name}：保留在 {track} 裡</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="956"/>
         <source>Add {name} back to {track}</source>
         <translation>將 {name} 加回 {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="959"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Join its instruments into one track</source>
         <translation>將其樂器合併為一條音軌</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="960"/>
+        <location filename="../mixer/tracks_panel.py" line="967"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>將 {name} 的樂器合併為一條音軌</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="962"/>
+        <location filename="../mixer/tracks_panel.py" line="969"/>
         <source>Split into instruments</source>
         <translation>拆分為樂器</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="963"/>
+        <location filename="../mixer/tracks_panel.py" line="970"/>
         <source>Split {name} into instruments</source>
         <translation>將 {name} 拆分為樂器</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="965"/>
+        <location filename="../mixer/tracks_panel.py" line="972"/>
         <source>Join its lines into one track</source>
         <translation>將其線條合併為一條音軌</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="966"/>
+        <location filename="../mixer/tracks_panel.py" line="973"/>
         <source>Join the lines of {name} into one track</source>
         <translation>將 {name} 的線條合併為一條音軌</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="968"/>
+        <location filename="../mixer/tracks_panel.py" line="975"/>
         <source>Split into lines</source>
         <translation>拆分為線條</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="969"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Split {name} into lines</source>
         <translation>將 {name} 拆分為線條</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="983"/>
         <location filename="../mixer/tracks_panel.py" line="990"/>
+        <location filename="../mixer/tracks_panel.py" line="997"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}：它是 {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="986"/>
+        <location filename="../mixer/tracks_panel.py" line="993"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}：不是 {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="993"/>
+        <location filename="../mixer/tracks_panel.py" line="1000"/>
         <source>Recover {name}</source>
         <translation>找回 {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1016"/>
+        <location filename="../mixer/tracks_panel.py" line="1023"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>將目前的混音、速度和音高算繪成檔案並播放該檔案：播放出現卡頓時請使用</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1022"/>
+        <location filename="../mixer/tracks_panel.py" line="1029"/>
         <source>Low guide, {percent} %</source>
         <translation>低音導引，{percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1024"/>
+        <location filename="../mixer/tracks_panel.py" line="1031"/>
         <source>Muted: you play it</source>
         <translation>已靜音：由你來彈</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1031"/>
+        <location filename="../mixer/tracks_panel.py" line="1038"/>
         <source>{gain} dB from the background mix</source>
         <translation>比混音的背景多 {gain} dB</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1047"/>
+        <location filename="../mixer/tracks_panel.py" line="1054"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n 個部分</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1074"/>
+        <location filename="../mixer/tracks_panel.py" line="1081"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>每個音軌的 M、S 和音量在它的音道中。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1045"/>
+        <location filename="../mixer/tracks_panel.py" line="1052"/>
         <source>Lead and backing</source>
         <translation>主唱與和聲</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="82"/>
+        <location filename="../mixer/tracks_panel.py" line="89"/>
         <source>Its sound is inside {group}: play it as MIDI to change it alone</source>
         <translation>它的聲音在 {group} 中：以 MIDI 播放才能單獨修改</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Return {name} to the background mix</source>
         <translation>將 {name} 放回混音的背景</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1050"/>
+        <location filename="../mixer/tracks_panel.py" line="1057"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n 種樂器</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1036"/>
+        <location filename="../mixer/tracks_panel.py" line="1043"/>
         <source>Notes ready</source>
         <translation>音符已就緒</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="88"/>
+        <location filename="../mixer/tracks_panel.py" line="95"/>
         <location filename="../viewers/row_headers.py" line="179"/>
         <source>Solo: plays this track as MIDI, because its sound is inside its group&apos;s</source>
         <translation>獨奏：以 MIDI 播放此音軌，因為它的聲音包含在所屬群組的聲音裡</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1049"/>
+        <location filename="../mixer/tracks_panel.py" line="1056"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n 條線條</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1057"/>
+        <location filename="../mixer/tracks_panel.py" line="1064"/>
         <source>Doubtful: see below</source>
         <translation>有疑問：請見下方</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1059"/>
+        <location filename="../mixer/tracks_panel.py" line="1066"/>
         <source>Name suggested: see below</source>
         <translation>建議名稱：見下方</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1061"/>
+        <location filename="../mixer/tracks_panel.py" line="1068"/>
         <source>Not confirmed</source>
         <translation>未確認</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1063"/>
+        <location filename="../mixer/tracks_panel.py" line="1070"/>
         <source>Recovered by you</source>
         <translation>由你找回</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1065"/>
+        <location filename="../mixer/tracks_panel.py" line="1072"/>
         <source>Also in {tracks}</source>
         <translation>同時也在 {tracks} 中</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1072"/>
+        <location filename="../mixer/tracks_panel.py" line="1079"/>
         <source>Playing the original recording</source>
         <translation>正在播放原始錄音</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1079"/>
+        <location filename="../mixer/tracks_panel.py" line="1086"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>即時混音中。如果播放卡頓，「最佳化」會改播放已算繪的檔案。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1080"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>Optimizing...</source>
         <translation>最佳化中...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1080"/>
+        <location filename="../mixer/tracks_panel.py" line="1087"/>
         <source>Rendering the mix to a file.</source>
         <translation>正在將混音算繪成檔案。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1088"/>
         <source>Optimized</source>
         <translation>已最佳化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1088"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>正在播放已算繪的檔案：處理器得以休息。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1082"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Optimize again</source>
         <translation>重新最佳化</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1082"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Mixing live.</source>
         <translation>即時混音中。</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1094"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>混音、速度或音高已變更：最佳化的檔案不再相符，各音軌會改回即時混音。</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="353"/>
+        <location filename="../mixer/tracks_panel.py" line="360"/>
         <source>Options of this track</source>
         <translation>此音軌的選項</translation>
     </message>
@@ -15428,13 +15436,13 @@ Click to try again.</source>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="429"/>
-        <location filename="../work/work_sources.py" line="485"/>
+        <location filename="../work/work_sources.py" line="488"/>
         <source>Loading notes...</source>
         <translation>正在載入音符...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="431"/>
-        <location filename="../work/work_sources.py" line="540"/>
+        <location filename="../work/work_sources.py" line="543"/>
         <source>Could not load the notes.</source>
         <translation>無法載入音符。</translation>
     </message>
@@ -15771,27 +15779,27 @@ Details: {detail}</source>
         <translation>{track} 的頻譜圖尚未就緒。在此期間顯示混音。</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="517"/>
+        <location filename="../work/work_sources.py" line="520"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>還沒有音符：請從「任務」面板執行各步驟。</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="533"/>
+        <location filename="../work/work_sources.py" line="536"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>無法讀取 {source} 的音符：{error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="760"/>
+        <location filename="../work/work_sources.py" line="763"/>
         <source>No notes yet</source>
         <translation>還沒有音符</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="773"/>
+        <location filename="../work/work_sources.py" line="776"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>八度移位 {octaves:+d}：部分音符不適合此樂器</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="840"/>
+        <location filename="../work/work_sources.py" line="843"/>
         <source>Notes: {source}</source>
         <translation>音符：{source}</translation>
     </message>

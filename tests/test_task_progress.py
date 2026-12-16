@@ -32,14 +32,15 @@ PLAN = ["metadata", "download-video", "merge"]
 # what the curation decides is announced as pending until it ends.
 # The spectrogram of the full mix runs early (it only reads audio.wav); the spectrograms of the separated tracks come
 # after the separation steps; the score is made on demand, so it is not listed.
-IMPORT_ROWS = ["General separation", "Recognize the instruments", "Spectrogram of the mix", "Find the beat",
+IMPORT_ROWS = ["General separation", "Recognize the instruments", "Spectrogram of the full mix", "Find the beat",
                "Fine separation: vocals", "Transcribe the lyrics", "Fine separation: drums",
-               "Fine separation: the rest", "Spectrograms of the tracks", "Transcribe the notes", "Work out the chords",
+               "Fine separation: the rest", "Spectrogram of the separated tracks", "Transcribe the notes",
+               "Work out the chords",
                "Find verses and choruses"]
 # The dialog lists them under their phases: Separate, Listen, Transcribe.
 IMPORT_ROWS_BY_PHASE = ["General separation", "Recognize the instruments", "Fine separation: vocals",
-                        "Fine separation: drums", "Fine separation: the rest", "Spectrogram of the mix",
-                        "Find the beat", "Spectrograms of the tracks", "Work out the chords",
+                        "Fine separation: drums", "Fine separation: the rest", "Spectrogram of the full mix",
+                        "Find the beat", "Spectrogram of the separated tracks", "Work out the chords",
                         "Find verses and choruses", "Transcribe the lyrics", "Transcribe the notes"]
 IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze", "beats"]
 

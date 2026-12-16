@@ -182,9 +182,12 @@ def running_detail(row: TaskRow, now: float) -> str:
     total) and how the work goes (bytes, blocks, device, time left): "Pass 1 of 2 · 36 % · Block 20 of 72 · on GPU"."""
     if row.group is None:
         return ""
+    if row.note and row.group.status != StepStatus.RUNNING:
+        # The run ended and the step waits for another: its percentage would read as finished.
+        return row.note
     fraction = row.group.fraction
     parts = [format_pass(row.group.subject), format_percent(fraction) if fraction is not None else "",
-             group_progress_detail(row.group, now)]
+             group_progress_detail(row.group, now), row.note]
     return "  ·  ".join(part for part in parts if part)
 
 

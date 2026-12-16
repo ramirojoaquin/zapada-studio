@@ -38,6 +38,8 @@ from zapada.app.tasks.step_labels import (
 )
 from zapada.app.ui.live_text import Text, resolve_text, translate
 from zapada.app.ui.workers import LatestTask
+from zapada.audio.analyze_tracks import pending_tracks
+from zapada.audio.track_spectrogram import track_audio_files
 from zapada.errors import NO_ERROR, CodedError, ErrorInfo
 from zapada.separation.stem_curation import read_confirmed_drums_kind
 from zapada.transcription.tracks_transcription import (
@@ -175,6 +177,8 @@ class TaskSession(QObject):
         self.throughput = ThroughputWindow()
         self._expected: list[TrackJob] = []
         self._expected_signature: tuple | None = None
+        self._spectrogram: tuple[int, int, list[str]] | None = None
+        self._spectrogram_signature: tuple | None = None
         queue.job_changed.connect(self._on_job_event)
         queue.job_finished.connect(self._on_job_event)
 
@@ -416,7 +420,46 @@ class TaskSession(QObject):
         groups = [group for group in job_groups(job) if group.visible_steps]
         rows = [TaskRow(f"{key}:{group.id}", group.label, group.status, job=job, group=group, error=group.error,
                         drums_kind=kind) for group in groups]
+        self._mark_waiting_spectrograms(job, rows)
         return rows + self._waiting_track_rows(key, job, {group.id for group in groups})
+
+    def _mark_waiting_spectrograms(self, job: Job, rows: list[TaskRow]) -> None:
+        """The spectrograms of the separated tracks are not finished while a separation will still add tracks: the one
+        row of the step keeps running, says how many tracks have theirs and which separation it waits for."""
+        if job.stage != pipeline.TRACKS_ANALYSIS_STAGE or job.status not in (JobStatus.RUNNING, JobStatus.DONE):
+            return
+        if not self.is_active or not rows:
+            return
+        progress = self._spectrogram_progress(job)
+        if progress is None:
+            return
+        done, total, waiting = progress
+        for row in rows:
+            if row.status in (StepStatus.DONE, StepStatus.SKIPPED):
+                row.status = StepStatus.RUNNING
+            names = ", ".join(stage_label(stage) for stage in waiting)
+            row.note = (translate("TaskProgress", "{done} of %n tracks", None, total).format(done=done)
+                        + "  ·  " + translate("TaskProgress", "Waiting for {separation}").format(separation=names))
+
+    def _spectrogram_progress(self, job: Job) -> tuple[int, int, list[str]] | None:
+        """(tracks with their spectrogram, tracks the work will have, separations still to run), or None when no
+        separation is pending; read from the disk once per state of the jobs and of the batch."""
+        signature = (id(job), tuple((other.id, other.status) for other in self.jobs),
+                     sum(step.done or 0 for step in job.steps), tuple(self.pending_stages))
+        if self._spectrogram_signature != signature:
+            paths = WorkPaths(self.root)
+            pending = pending_separation_stages(paths)
+            if not pending:
+                self._spectrogram = None
+            else:
+                files = track_audio_files(paths)
+                ready = len(files) - len(pending_tracks(paths))
+                expected = [track_job for track_job in select_jobs_or_none(paths)
+                            if part_separation_stage(track_job.part) in pending]
+                self._spectrogram = (max(ready, 0), len(files) + len(expected),
+                                     [stage for stage in pipeline.PART_SEPARATION_STAGES if stage in pending])
+            self._spectrogram_signature = signature
+        return self._spectrogram
 
     def _waiting_track_rows(self, key: str, job: Job, planned: set[str]) -> list[TaskRow]:
         """The tracks the notes of this action will still bring, which wait for their separation: listed from the

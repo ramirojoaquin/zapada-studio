@@ -26,7 +26,7 @@ needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs 
 NOTES = [{"start": index * 0.25, "end": index * 0.25 + 0.2, "pitch": 50 + index, "velocity": 64, "hand": None}
          for index in range(6)]
 # The score is not among them: it is made on demand.
-MISSING_TOOLTIP = ("Runs in order: Spectrogram of the mix, Find the beat, Work out the chords, Find verses and "
+MISSING_TOOLTIP = ("Runs in order: Spectrogram of the full mix, Find the beat, Work out the chords, Find verses and "
                    "choruses")
 
 

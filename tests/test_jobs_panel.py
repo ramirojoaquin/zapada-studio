@@ -69,7 +69,7 @@ def test_shows_the_state_of_each_step(panel, work_paths):
     assert rows["analyze"].action.text() == "Run"
     assert rows["score"].action.isEnabled()
     assert panel.pipeline_view.remaining_button.isVisible()
-    assert "spectrogram of the mix" in panel.pipeline_view.remaining_button.toolTip().lower()
+    assert "spectrogram of the full mix" in panel.pipeline_view.remaining_button.toolTip().lower()
 
 
 def test_redo_asks_for_confirmation_and_backs_up_first(panel, work_paths):

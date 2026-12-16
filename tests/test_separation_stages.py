@@ -125,14 +125,16 @@ def test_a_silent_piano_stem_is_not_transcribed(tmp_path):
     state = pipeline.derive_stage_state(paths, "transcribe-piano-stem")
     assert state.status == StageStatus.NOT_APPLICABLE and state.reason == pipeline.REASON_PIANO_DISCARDED
     assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums",
-                                                      "separate-others", "transcribe-tracks", "chords", "structure"]
+                                                      "separate-others", "analyze-tracks", "transcribe-tracks",
+                                                      "chords", "structure"]
 
 
 def test_several_tracks_read_their_notes_from_the_tracks_as_they_are_separated(tmp_path):
     paths = make_work(tmp_path)
     write_stems(paths, -28.0)
     assert pipeline.steps_after_separation(paths) == ["separate-vocals", "lyrics", "separate-drums",
-                                                      "separate-others", "transcribe-tracks", "chords", "structure"]
+                                                      "separate-others", "analyze-tracks", "transcribe-tracks",
+                                                      "chords", "structure"]
     # Every separation takes the GPU before the lyrics and the notes; the spectrograms run beside it on the CPU; the
     # chords and the sections come last; the score is made on demand.
     assert pipeline.SEPARATION_STEPS == ("separate-stems", "curate-stems", "separate-vocals", "lyrics",

@@ -185,6 +185,8 @@ STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # Steps that add or rewrite tracks of the mixer (the separation, and the section lines transcribe-tracks splits): when
 # one of them ends, the spectrograms of the new tracks are computed (analyze-tracks again, which only computes what is
 # missing or outdated; see TaskSession).
+# Steps that work track by track and are not finished while a separation that adds tracks is pending.
+PER_SEPARATION_STAGES = (TRACKS_TRANSCRIPTION_STAGE, TRACKS_ANALYSIS_STAGE)
 TRACK_SPECTROGRAM_TRIGGERS = (*SEPARATION_STAGES, TRACKS_TRANSCRIPTION_STAGE)
 # Steps whose inputs arrive in pieces, with the steps that bring a new piece: when a trigger of an action ends well,
 # the step of that action runs again once it is not active, if something of it is still missing or outdated
@@ -611,7 +613,7 @@ def _separation_reason(paths: WorkPaths, stage: str, snapshot: WorkSnapshot) -> 
     if curation is None:
         return (REASON_NO_AUDIBLE_TRACKS if stage in TRACK_STAGES and paths.stems_manifest_file.is_file()
                 and not stage_files(paths, stage)[0] else "")
-    if stage == TRACKS_TRANSCRIPTION_STAGE and pending_separation_stages(paths, snapshot):
+    if stage in PER_SEPARATION_STAGES and pending_separation_stages(paths, snapshot):
         # The parts of a separation still running may be the only ones with sound.
         return ""
     if stage in SPLIT_STAGES:
@@ -690,8 +692,9 @@ def derive_stage_state(paths: WorkPaths, stage: str, kind: MediaKind = MediaKind
         has_output = is_split_done(snapshot, SPLIT_STAGES[stage])
     if has_output and stage == SEPARATE_OTHERS_STAGE:
         has_output = snapshot.has_others_curation
-    if has_output and stage == TRACKS_TRANSCRIPTION_STAGE:
-        # The notes of the parts already final are not all the notes while a separation will still give others.
+    if has_output and stage in PER_SEPARATION_STAGES:
+        # The notes and spectrograms of the parts already final are not all of them while a separation will still give
+        # others.
         has_output = not pending_separation_stages(paths, snapshot)
     if not has_output:
         reason = not_applicable_reason(paths, stage, kind, snapshot)

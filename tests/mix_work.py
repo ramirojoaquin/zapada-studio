@@ -60,3 +60,21 @@ def mark_separation_done(paths) -> None:
             if not output.exists():
                 output.parent.mkdir(parents=True, exist_ok=True)
                 output.write_text('{"heads": []}' if output == paths.curation_file else "{}", encoding="utf-8")
+
+
+def finish_separation(paths) -> None:
+    """A work whose every separation ran and whose curation is readable: no separation is pending, so the tracks it has
+    are the final ones."""
+    from curated_work import write_stem_curation
+
+    from zapada.formats import CURATION_VERSION
+    from zapada.separation.stems import read_manifest
+
+    mark_separation_done(paths)
+    paths.curation_file.write_text(json.dumps({"version": CURATION_VERSION, "heads": [], "units": [], "questions": [],
+                                               "discarded": [], "folds": [], "user_decisions": []}), encoding="utf-8")
+    write_stem_curation(paths, {entry.name: -12.0
+                                for entry in read_manifest(paths.stems_manifest_file).stems})
+    manifest = read_manifest(paths.stems_manifest_file)
+    manifest.split_sources.extend(["vocals", "drums"])
+    write_manifest(paths.stems_manifest_file, manifest)
