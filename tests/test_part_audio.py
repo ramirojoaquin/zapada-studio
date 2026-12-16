@@ -3,6 +3,9 @@ touching nothing but the table, the MIDI with its General MIDI program, the rend
 invalidated when
 the notes (Sensitivity and Engine) or the sound change."""
 import shutil
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
@@ -233,7 +236,7 @@ SPLIT_TRACKS = ("vocals", "lead_vocals", "backing_vocals", "drums", "kick", "sna
                 "crash", "bass", "piano", "other")
 STRINGS = CuratedMix(parents={"other/bowed_strings": "other", "other/violin": "other/bowed_strings",
                               "other/woodwind": "other"})
-PARTS = ("lead_vocals", "drums", "bass", "piano", "other/violin", "other/woodwind")
+PARTS = ("lead_vocals", "drums", "kick", "snare", "bass", "piano", "other/violin", "other/woodwind")
 
 
 def sounding(state: MixState) -> set[str]:
@@ -246,10 +249,11 @@ def test_part_gains_follow_mute_solo_volume_and_your_part_of_each_lane():
     state.tracks["bass"] = TrackSettings(is_soloed=True)
     assert sounding(state) == {"bass"}
     state.tracks["bass"] = TrackSettings()
+    # A drum piece plays its own notes once it changes; the whole drums' MIDI is silent then.
     state.tracks["kick"] = TrackSettings(is_soloed=True)
-    assert sounding(state) == {"drums"}
+    assert sounding(state) == {"kick"}
     state.tracks["kick"] = TrackSettings(is_muted=True)
-    assert part_gains(state, SPLIT_TRACKS, PARTS, STRINGS)["drums"] == 1.0
+    assert sounding(state) == set(PARTS) - {"drums", "kick"}
     state.tracks["kick"] = TrackSettings()
     state.tracks["vocals"] = TrackSettings(volume_percent=50)
     state.tracks["lead_vocals"] = TrackSettings(volume_percent=50)
@@ -314,6 +318,40 @@ def test_a_karoryfer_sfz_is_staged_with_its_sample_directory(tmp_path):
     assert (staged.parent / "voice.sfz").is_symlink() and (staged.parent.parent / "Samples").is_symlink()
     assert instrument_sounds.stage_sfz(resolved, tmp_path / "scratch",
                                        {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}) == staged
+
+
+def test_the_same_sfz_staged_by_several_threads_at_once_is_built_once_and_whole(tmp_path, monkeypatch):
+    """The live voices load 2 at a time and every percussion track has the drum kit's sound: two loaders stage the
+    same SFZ together, and neither may fail or see it half built."""
+    library = tmp_path / "sounds/drums/kit"
+    (library / "Stereo").mkdir(parents=True)
+    (library / "Samples").mkdir()
+    (library / "Stereo/kit.sfz").write_text("<region> sample=../Samples/a.wav\n")
+    (library / "Stereo/cymbals.sfz").write_text("<region> sample=../Samples/b.wav\n")
+    (library / "Samples/a.wav").write_bytes(b"a")
+    environ = {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}
+    kit = instrument_sounds.InstrumentSound(0, sampled="drums/kit/Stereo/kit.sfz")
+    resolved = instrument_sounds.resolve_sound_for(kit, environ=environ)
+    together = threading.Barrier(4)
+    link_path = instrument_sounds.link_path
+
+    def slow_link(target: Path, link: Path) -> None:
+        time.sleep(0.02)
+        link_path(target, link)
+
+    monkeypatch.setattr(instrument_sounds, "link_path", slow_link)
+
+    def stage() -> Path:
+        together.wait()
+        return instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", environ, is_ram_based=False)
+
+    with ThreadPoolExecutor(4) as pool:
+        staged = set(pool.map(lambda _index: stage(), range(4)))
+    assert len(staged) == 1
+    root = staged.pop()
+    assert root.read_text() == "<region> sample=../Samples/a.wav\n"
+    assert (root.parent / "cymbals.sfz").is_symlink() and (root.parent.parent / "Samples").is_symlink()
+    assert [path.name for path in (tmp_path / "scratch/sfz").iterdir()] == [root.parent.parent.name]
 
 
 def test_staging_an_sfz_without_symbolic_links_mirrors_it_with_hard_links(tmp_path, monkeypatch):

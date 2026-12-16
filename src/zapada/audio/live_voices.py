@@ -79,6 +79,7 @@ class PlanTrack:
     track: str
     sampled: str
     is_plain: bool = True
+    is_derived: bool = False  # its notes are inside another track's (a drum piece): planned after the others
 
 
 def voice_cost_percent(sampled: str) -> float:
@@ -91,18 +92,24 @@ def is_always_rendered(sampled: str) -> bool:
 
 
 def plan_midi_playback(tracks: Sequence[PlanTrack], is_live_available: bool,
-                       current_live: Collection[str] = (), limit_percent: float = LIVE_LIMIT_PERCENT
-                       ) -> dict[str, PlaybackPath]:
+                       current_live: Collection[str] = (), limit_percent: float = LIVE_LIMIT_PERCENT,
+                       wanted: Collection[str] | None = None) -> dict[str, PlaybackPath]:
     """How each track plays its MIDI. Live while the host can play it (`is_live_available`), the sound is sampled and
-    allowed, the lane needs no equalizer, and the sum of costs stays within `limit_percent`: the ones that already sound
-    live keep their place (a change never takes the sound from a track that is playing), then the cheapest first. The
-    rest are rendered."""
+    allowed, the lane needs no equalizer, and the sum of costs stays within `limit_percent`. `wanted` are the tracks
+    that play their MIDI now (None: all of them); the others are planned to load their voice ahead. In order: the
+    wanted ones that already sound live keep their place (a change never takes the sound from a track that is
+    playing), then the other wanted ones, then the rest; within each, the tracks derived from the drums last (their
+    whole MIDI plays while they keep their default), the ones already live first and then the cheapest. The rest are
+    rendered."""
     plan = {track.track: PlaybackPath.RENDER for track in tracks}
     if not is_live_available:
         return plan
     candidates = [track for track in tracks if track.sampled and track.is_plain
                   and not is_always_rendered(track.sampled)]
-    candidates.sort(key=lambda track: (track.track not in current_live, voice_cost_percent(track.sampled), track.track))
+    wanted = {track.track for track in tracks} if wanted is None else set(wanted)
+    candidates.sort(key=lambda track: (not (track.track in wanted and track.track in current_live),
+                                       track.track not in wanted, track.is_derived, track.track not in current_live,
+                                       voice_cost_percent(track.sampled), track.track))
     used = 0.0
     for track in candidates:
         cost = voice_cost_percent(track.sampled)
@@ -121,6 +128,12 @@ class VoiceNotes:
     pitches: np.ndarray
     velocities: np.ndarray
     pedal: tuple[dict, ...] = ()
+
+    def is_same(self, other: VoiceNotes) -> bool:
+        """The same notes and pedal (read again from the same file)."""
+        return (self.pedal == other.pedal and np.array_equal(self.starts, other.starts)
+                and np.array_equal(self.ends, other.ends) and np.array_equal(self.pitches, other.pitches)
+                and np.array_equal(self.velocities, other.velocities))
 
 
 def read_voice_notes(notes: list[dict], pedal: list[dict]) -> VoiceNotes:
@@ -188,11 +201,15 @@ class LiveVoice:
         self.synth = synth
         self.buffer = np.zeros((max_block_frames, 2), dtype=np.float32)
         self.left, self.right = 1.0, 1.0
+        # Not rendered while its gain is 0 (a loaded voice whose track plays its recording, is muted or out of the
+        # solo): it costs no CPU until it is heard again.
+        self.is_resting = False
 
 
 class LiveVoicesEngine:
-    """Renders every voice at the playback clock's position and adds them up. The interface-side orders are left in a
-    queue and applied at the start of the next block, like the piano's."""
+    """Renders every voice at the playback clock's position and adds them up; a voice whose gain is 0 is not rendered,
+    so loaded voices of tracks that play their recording cost no CPU. The interface-side orders are left in a queue and
+    applied at the start of the next block, like the piano's."""
 
     def __init__(self, clock, sample_rate: int = SAMPLE_RATE, max_block_frames: int = BLOCK_FRAMES) -> None:
         self.clock = clock
@@ -238,6 +255,12 @@ class LiveVoicesEngine:
         self._apply_commands()
         output.fill(0.0)
         for voice in self._voices.values():
+            if voice.engine.is_silent():
+                voice.is_resting = True
+                continue
+            if voice.is_resting:
+                voice.engine.resume()
+                voice.is_resting = False
             block = voice.buffer[:len(output)]
             voice.engine.render(block, heard_at)
             output[:, 0] += block[:, 0] * voice.left

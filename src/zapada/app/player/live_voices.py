@@ -1,7 +1,7 @@
 """The live voices inside the app: it starts the voices process (zapada.audio.live_voices_host) the first time a track
-asks to sound live, and passes it each voice (its sound, its events and its gain and pan), the clock, the loop and
-when to open or close the audio output. A voice that fails (or a process that dies) is reported, so the track is
-rendered instead."""
+asks to sound live, and passes it each voice (its sound, its events and its gain and pan), the voices to load first,
+the clock, the loop and when to open or close the audio output. A voice that fails (or a process that dies) is
+reported, so the track is rendered instead."""
 from __future__ import annotations
 
 import logging
@@ -62,6 +62,7 @@ class LiveVoices(QObject):
         self._tracks: dict[str, LiveTrack] = {}
         self._states: dict[str, VoiceState] = {}
         self._levels: dict[str, tuple[float, float]] = {}
+        self._wanted: frozenset[str] = frozenset()
         self._transpose = 0
         self._fine_semitones = 0.0
         self._loop: tuple[float, float] | None = None
@@ -107,7 +108,7 @@ class LiveVoices(QObject):
             self._start_host()
         for track, live in tracks.items():
             if track in self._tracks:
-                if live.notes is not self._tracks[track].notes:
+                if not live.notes.is_same(self._tracks[track].notes):
                     self._tracks[track] = live
                     self._send(("events", track, self._events(live)))
                     is_changed = True
@@ -138,6 +139,7 @@ class LiveVoices(QObject):
         self._send_clock(self.clock.state(), self.clock.duration)
         self._send(("loop", self._loop))
         self._send(("tuning", self._fine_semitones))
+        self._send(("wanted", tuple(sorted(self._wanted))))
         if self._is_active:
             self._is_output_open = True
             self._send(("open",))
@@ -155,6 +157,13 @@ class LiveVoices(QObject):
             if track in self._tracks and self._levels.get(track) != level:
                 self._levels[track] = level
                 self._send_levels(track)
+
+    def set_wanted(self, tracks) -> None:
+        """The tracks that should sound as MIDI now: their voices load before the preloaded ones."""
+        wanted = frozenset(tracks)
+        if wanted != self._wanted:
+            self._wanted = wanted
+            self._send(("wanted", tuple(sorted(wanted))))
 
     def _send_levels(self, track: str) -> None:
         if track in self._levels:

@@ -2,10 +2,10 @@
 output run in their own process, apart from the interface and from the live piano, like the piano does
 (zapada.audio.live_piano_host). Without Qt.
 
-The app sends orders through a Pipe (tuples: clock, loop, tuning, voice, events, levels, remove, open, close) and
-receives replies (voice_ready, voice_failed, opened, closed). A voice loads in a thread of this process, so the ones
-that already sound do not wait for it; what the app sends for a voice that is still loading is kept and applied when it
-is ready."""
+The app sends orders through a Pipe (tuples: clock, loop, tuning, voice, events, levels, wanted, remove, open,
+close) and receives replies (voice_ready, voice_failed, opened, closed). The voices load in threads of this process, so
+the ones that already sound do not wait for them: at most LOADING_WORKERS at once, the ones the app wants heard first
+(`wanted`); what the app sends for a voice that is still loading is kept and applied when it is ready."""
 from __future__ import annotations
 
 import logging
@@ -42,6 +42,10 @@ logger = logging.getLogger(__name__)
 
 # How long each turn of the loop waits for an order: also how soon a voice that finished loading is reported.
 POLL_SECONDS = 0.05
+# Voices loading at once. Each load measures the voice's level by rendering its whole part as fast as it can: one core
+# and, for a moment, up to 1 GB (the bass of a 4-minute part, measured); the app preloads every voice of the work, so
+# they go a few at a time, the ones the app wants heard first.
+LOADING_WORKERS = 2
 
 
 def load_voice_synth(spec: VoiceSpec, scratch: Path, block_frames: int = BLOCK_FRAMES) -> SfizzSynth:
@@ -159,6 +163,12 @@ class VoicesHost:
         self._retired: list[LiveVoice] = []
         self._loop: tuple[float, float] | None = None
         self._loaded: queue.Queue = queue.Queue()
+        # The voices waiting for a loader (id, its settings, spec and events to measure its level with), the ones the
+        # app wants heard now, and how many loaders run; shared with the loader threads.
+        self._pending: list[tuple[str, VoiceSettings, VoiceSpec, PianoEvents | None]] = []
+        self._wanted: frozenset[str] = frozenset()
+        self._loaders = 0
+        self._pending_lock = threading.Lock()
         self.output: SoundDeviceOutput | None = None
 
     def handle(self, command: tuple) -> tuple | None:
@@ -177,6 +187,9 @@ class VoicesHost:
             self._set_events(*arguments)
         elif name == "levels":
             self._set_levels(*arguments)
+        elif name == "wanted":
+            with self._pending_lock:
+                self._wanted = frozenset(arguments[0])
         elif name == "remove":
             self._remove_voice(*arguments)
         elif name == "open":
@@ -191,11 +204,11 @@ class VoicesHost:
         """The reply of a voice that finished loading, if any (called on every turn of the loop)."""
         self._close_retired()
         try:
-            voice_id, outcome, seconds, resident_bytes, level = self._loaded.get_nowait()
+            voice_id, loaded_for, outcome, seconds, resident_bytes, level = self._loaded.get_nowait()
         except queue.Empty:
             return None
         settings = self._settings.get(voice_id)
-        if settings is None or settings.is_removed:
+        if settings is not loaded_for or settings.is_removed:
             self._close_synth(outcome)
             return None
         if isinstance(outcome, ErrorInfo):
@@ -220,9 +233,30 @@ class VoicesHost:
 
     def _start_voice(self, voice_id: str, spec: VoiceSpec, level_events: PianoEvents | None) -> None:
         self._remove_voice(voice_id)
-        self._settings[voice_id] = VoiceSettings(spec.sound.sound.is_percussion)
-        threading.Thread(target=self._load_voice, args=(voice_id, spec, level_events), name=f"voice-{voice_id}",
-                         daemon=True).start()
+        settings = VoiceSettings(spec.sound.sound.is_percussion)
+        self._settings[voice_id] = settings
+        with self._pending_lock:
+            self._pending.append((voice_id, settings, spec, level_events))
+            if self._loaders >= LOADING_WORKERS:
+                return
+            self._loaders += 1
+        threading.Thread(target=self._load_pending, name="voice-loader", daemon=True).start()
+
+    def _next_pending(self) -> tuple[str, VoiceSettings, VoiceSpec, PianoEvents | None] | None:
+        """The next voice to load, a wanted one first; None (and one loader less) when there is none."""
+        with self._pending_lock:
+            if not self._pending:
+                self._loaders -= 1
+                return None
+            index = next((index for index, (voice_id, *_) in enumerate(self._pending) if voice_id in self._wanted), 0)
+            return self._pending.pop(index)
+
+    def _load_pending(self) -> None:
+        """A loader thread: loads the waiting voices one after another until none is left."""
+        while (pending := self._next_pending()) is not None:
+            voice_id, settings, spec, level_events = pending
+            if not settings.is_removed:
+                self._load_voice(voice_id, settings, spec, level_events)
 
     def _measure_level(self, voice_id: str, spec: VoiceSpec, level_events: PianoEvents | None) -> float:
         """The gain that levels the voice like its render; the fixed one if it cannot be measured."""
@@ -234,7 +268,8 @@ class VoicesHost:
             logger.warning("The level of the live voice of %s could not be measured: %s", voice_id, error)
             return UNMEASURED_VOICE_GAIN
 
-    def _load_voice(self, voice_id: str, spec: VoiceSpec, level_events: PianoEvents | None) -> None:
+    def _load_voice(self, voice_id: str, settings: VoiceSettings, spec: VoiceSpec,
+                    level_events: PianoEvents | None) -> None:
         began, before = time.perf_counter(), read_peak_resident_mb()
         level = UNMEASURED_VOICE_GAIN
         try:
@@ -245,7 +280,7 @@ class VoicesHost:
         except Exception as error:
             logger.exception("The live voice of %s could not start", voice_id)
             outcome = ErrorInfo("live-piano-start-failed", detail=str(error) or type(error).__name__)
-        self._loaded.put((voice_id, outcome, time.perf_counter() - began,
+        self._loaded.put((voice_id, settings, outcome, time.perf_counter() - began,
                           (read_peak_resident_mb() - before) * float(1 << 20), level))
 
     def _set_events(self, voice_id: str, events: PianoEvents | None) -> None:

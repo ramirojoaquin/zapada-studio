@@ -12,6 +12,7 @@ from mix_player_double import FakeMixPlayer
 from mix_work import make_mix_work
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QStyle
 from test_mix_ui_e2e import click, drag_slider
 from test_multitrack_view import make_lane
 
@@ -283,6 +284,21 @@ def test_a_top_level_row_puts_its_controls_under_the_name_only_when_the_panel_is
     assert woodwind.name_label.text() == "Woodwinds"
     for button in (woodwind.mute_button, woodwind.solo_button):
         assert button.isVisible() and button.mapTo(setup.panel, QPoint(0, 0)).x() + button.width() <= 340
+
+
+def test_a_row_at_the_edge_of_its_width_does_not_flip_when_the_vertical_bar_comes_and_goes(qtbot, setup):
+    """Stacking a row changes its height and can show or hide the panel's vertical bar, which changes the row's width
+    by the bar: a width between the two must leave the row as it is, not flip it on every layout."""
+    woodwind = setup.row("other/woodwind")
+    setup.panel.resize(700, 900)
+    qtbot.waitUntil(lambda: not woodwind.is_stacked)
+    edge = woodwind.inline_minimum_width()
+    bar = woodwind.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent, None, woodwind)
+    states = []
+    for width in (edge - 2, edge + bar - 2, edge - 2, edge + bar - 2, edge + bar):
+        woodwind.resize(width, woodwind.height())
+        states.append(woodwind.is_stacked)
+    assert states == [True, True, True, True, False]
 
 
 def test_a_locked_strip_of_the_docked_mixer_is_off_and_gives_its_controls_back(qtbot):

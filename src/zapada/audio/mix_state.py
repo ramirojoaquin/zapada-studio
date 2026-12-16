@@ -17,6 +17,7 @@ from functools import cached_property
 from zapada.audio.equalizer import FLAT_EQ, EqChain, EqSettings, eq_payload, non_flat, read_eq_payload
 from zapada.errors import CodedError
 from zapada.separation.stems import OTHERS_STEM, present_children
+from zapada.transcription.track_notes import is_derived_track
 from zapada.works.work import WorkPaths, read_work_document, update_work_document
 
 MIX_VERSION = 1
@@ -85,6 +86,9 @@ class TrackSettings:
     eq: EqSettings = FLAT_EQ
     source: TrackSource = TrackSource.ORIGINAL
     sound: str = ""  # the catalog instrument whose MIDI sound the track uses; "" = the sound of its own instrument
+    # Its S switched it to MIDI (a percussion instrument inside its group's recording): taking the S off gives it its
+    # recording back.
+    is_solo_midi: bool = False
 
     def is_default(self) -> bool:
         return self == TrackSettings()
@@ -92,7 +96,7 @@ class TrackSettings:
     def is_sound_default(self) -> bool:
         """M, S, volume, pan and equalizer are the default; the source and the MIDI sound do not change how a recording
         sounds."""
-        return replace(self, source=TrackSource.ORIGINAL, sound="").is_default()
+        return replace(self, source=TrackSource.ORIGINAL, sound="", is_solo_midi=False).is_default()
 
 
 @dataclass
@@ -129,6 +133,8 @@ class MixState:
             payload["source"] = settings.source.value
         if settings.sound:
             payload["sound"] = settings.sound
+        if settings.is_solo_midi:
+            payload["solo_midi"] = True
         return payload
 
     def to_payload(self) -> dict:
@@ -180,7 +186,8 @@ def _read_track_settings(name: str, value: object) -> TrackSettings:
         pan_percent=_checked_percent(value.get("pan", 0), -MAX_PAN_PERCENT, MAX_PAN_PERCENT, f"tracks.{name}.pan"),
         eq=read_eq_payload(value["eq"], f"tracks.{name}.eq") if "eq" in value else FLAT_EQ,
         source=_read_track_source(name, value),
-        sound=_checked_type(value.get("sound", ""), str, f"tracks.{name}.sound"))
+        sound=_checked_type(value.get("sound", ""), str, f"tracks.{name}.sound"),
+        is_solo_midi=_checked_type(value.get("solo_midi", False), bool, f"tracks.{name}.solo_midi"))
 
 
 def _read_your_part(part: dict) -> YourPart:
@@ -214,7 +221,7 @@ def sound_of(state: MixState) -> tuple:
     """What undo restores: M, S, volume, pan, equalizer and source of each track and Play along (switch, part, mode
     and guide level). The open families belong to the view and do not count."""
     tracks = {name: (settings.volume_percent, settings.is_muted, settings.is_soloed, settings.pan_percent, settings.eq,
-              settings.source, settings.sound)
+              settings.source, settings.sound, settings.is_solo_midi)
               for name, settings in state.tracks.items() if not settings.is_default()}
     part = state.your_part
     return (tracks, state.is_your_part_enabled, part.track, part.mode, part.guide_percent, part.instrument)
@@ -590,9 +597,46 @@ class _MixRules:
                 eqs[base_term(name)] = term.base_eq
         return {name: chain for name, chain in eqs.items() if chain}
 
+    def derived_parent(self, name: str) -> str | None:
+        """The track whose notes hold this one's (the drums for a drum piece, a DrumSep track of percussion or a
+        percussion instrument; the percussion beside a kit for its instruments), or None."""
+        if name in self.shared:
+            return self.curated.shared[name]
+        if is_derived_track(name) and name in self.parent_of:
+            return self.parent_of[name]
+        return None
+
+    @cached_property
+    def derived_children(self) -> dict[str, tuple[str, ...]]:
+        children: dict[str, list[str]] = {}
+        for name in (*self.stem_names, *self.shared):
+            parent = self.derived_parent(name)
+            if parent is not None:
+                children.setdefault(parent, []).append(name)
+        return {parent: tuple(names) for parent, names in children.items()}
+
+    def is_midi(self, name: str) -> bool:
+        """It or a track containing it plays its MIDI."""
+        return any(self.settings(member).source == TrackSource.MIDI for member in self.chain(name))
+
+    def is_split_midi(self, name: str) -> bool:
+        """Its MIDI plays track by track, like its recording does once a child changes: a track derived from it has
+        its own M, S, volume, pan or equalizer, or is the Play along part."""
+        return any(not self.settings(child).is_sound_default() or _part_factor(self.state, child, self.curated) != 1.0
+                   or self.is_split_midi(child) for child in self.derived_children.get(name, ()))
+
+    def is_inside_whole_midi(self, name: str) -> bool:
+        """A track that holds this one's notes plays its MIDI whole, these notes included."""
+        parent = self.derived_parent(name)
+        while parent is not None:
+            if self.is_midi(parent) and not self.is_split_midi(parent):
+                return True
+            parent = self.derived_parent(parent)
+        return False
+
     def part_gain(self, track: str, split_sections: set[str]) -> float:
         """Gain of the MIDI audio of one part (see `part_gains`)."""
-        if track in split_sections:
+        if track in split_sections or self.is_split_midi(track) or self.is_inside_whole_midi(track):
             return 0.0
         if track in self.curated.lines:
             return self.heard_gain(track) if track in self.lines else 0.0
@@ -668,18 +712,44 @@ def is_inside_recording(state: MixState, track: str, curated: CuratedMix = NO_CU
     return track in curated.shared and state.settings(node).source != TrackSource.MIDI
 
 
+def _with_settings(state: MixState, track: str, settings: TrackSettings) -> None:
+    """Stores `settings` for `track` in `state`, dropping the entry when it is the default."""
+    if settings.is_default():
+        state.tracks.pop(track, None)
+    else:
+        state.tracks[track] = settings
+
+
 def with_track_solo(state: MixState, track: str, is_solo: bool, curated: CuratedMix = NO_CURATION) -> MixState:
     """`state` with the S of a track changed. A shared track (a percussion instrument) cannot sound alone while its
-    sound is inside its group's recording, so soloing it makes it play as MIDI, where it does; taking its S off leaves
-    it as it is."""
+    sound is inside its group's recording, so soloing it makes it play as MIDI, where it does (`is_solo_midi`); taking
+    its S off gives it its recording back, as it was before the solo."""
     result = state.copy()
     settings = replace(result.settings(track), is_soloed=is_solo)
     if is_solo and is_inside_recording(state, track, curated):
-        settings = replace(settings, source=TrackSource.MIDI)
-    if settings.is_default():
-        result.tracks.pop(track, None)
-    else:
-        result.tracks[track] = settings
+        settings = replace(settings, source=TrackSource.MIDI, is_solo_midi=True)
+    elif not is_solo and settings.is_solo_midi:
+        settings = replace(settings, source=TrackSource.ORIGINAL, is_solo_midi=False)
+    _with_settings(result, track, settings)
+    return result
+
+
+def with_track_source(state: MixState, track: str, source: TrackSource) -> MixState:
+    """`state` with what a track plays chosen by the person: the source is theirs now, not the solo's."""
+    result = state.copy()
+    _with_settings(result, track, replace(result.settings(track), source=source, is_solo_midi=False))
+    return result
+
+
+def with_all_sources(state: MixState, tracks, source: TrackSource, curated: CuratedMix = NO_CURATION) -> MixState:
+    """`state` with every track of `tracks` playing its recording or its MIDI (the listening mode). A soloed shared
+    track whose sound would go back inside its group's recording keeps playing as MIDI, so its solo is not silent."""
+    result = state.copy()
+    for track in tracks:
+        _with_settings(result, track, replace(result.settings(track), source=source, is_solo_midi=False))
+    for track in tracks:
+        if result.settings(track).is_soloed and is_inside_recording(result, track, curated):
+            result = with_track_solo(result, track, True, curated)
     return result
 
 
@@ -732,7 +802,9 @@ def part_gains(state: MixState, stem_names: list[str] | tuple[str, ...], tracks,
     lane. A render sounds alone, not by difference with its parent: a curated unit takes the gain it is heard with; a
     child (lead vocals, backing vocals), its volume times its parent's; a parent whose children have no notes of their
     own (the whole drum kit), its volume, and it sounds if it or any of its pieces has S. A section with the MIDI of its
-    lines mutes its own: the same notes sound line by line, each with its M, S and volume."""
+    lines mutes its own: the same notes sound line by line, each with its M, S and volume. The drums do the same with
+    the tracks whose notes are theirs (drum pieces, DrumSep tracks of percussion, percussion instruments): their whole
+    MIDI plays while those keep their default, and once one changes each plays its own and the whole one is silent."""
     rules = _MixRules(state, stem_names, curated)
     split_sections = {curated.lines[track] for track in tracks if track in rules.lines}
     return {track: rules.part_gain(track, split_sections) for track in tracks}

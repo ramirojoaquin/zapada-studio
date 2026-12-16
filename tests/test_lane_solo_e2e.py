@@ -56,9 +56,6 @@ def test_s_on_each_percussion_instrument_in_its_lane_plays_only_that_one(qtbot, 
         click(lane.solo_button)
         assert_only_midi_of(window, track)
         click(lane.solo_button)
-        assert controller(window).mix_state().settings(track).source == TrackSource.MIDI
-        controller(window).undo_mix()
-        controller(window).undo_mix()
         assert controller(window).mix_state().tracks == {}
 
 

@@ -206,7 +206,8 @@ class FakeMixPlayer(QObject):
         self._changed("set_track_solo", track_id, is_solo)
 
     def set_track_source(self, track_id: str, source: str) -> None:
-        self._track(track_id).source = TrackSource(source)
+        track = self._track(track_id)
+        track.source, track.is_solo_midi = TrackSource(source), False
         self._changed("set_track_source", track_id, source)
 
     def set_track_sound(self, track_id: str, sound: str) -> None:

@@ -83,8 +83,8 @@ def live_window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(work_listening, "resolve_part_sound",
                         lambda part: sound_of(BASS_SFZ if part.track == "bass" else GUITAR_SFZ))
     monkeypatch.setattr(work_listening, "plan_midi_playback",
-                        lambda tracks, is_live_available, current_live: plan_midi_playback(
-                            tracks, is_live_available, current_live, limit_percent=2.5))
+                        lambda tracks, is_live_available, current_live, wanted: plan_midi_playback(
+                            tracks, is_live_available, current_live, limit_percent=2.5, wanted=wanted))
     from zapada.app.work import work_view
     monkeypatch.setattr(work_view, "LiveVoices",
                         lambda clock, parent: LiveVoices(clock, parent, FakeVoicesHost(load), lambda: True))
@@ -110,7 +110,8 @@ def test_a_cheap_track_switched_to_midi_sounds_live_at_once_without_rendering(qt
     click(bass_row.source_button)
     qtbot.waitUntil(lambda: controller.live_voices.is_voice_ready("bass"), timeout=10000)
     qtbot.waitUntil(lambda: not bass_row.loading_bar.isVisibleTo(bass_row), timeout=5000)
-    assert controller.live_tracks() == ("bass",) and live_window.loaded_sounds == [BASS_SFZ]
+    # The cheapest voice (the guitar) was loaded ahead when the work opened; the bass, now wanted, takes its place.
+    assert controller.live_tracks() == ("bass",) and live_window.loaded_sounds == [GUITAR_SFZ, BASS_SFZ]
     assert not live_window.work_view.part_renderer.is_busy()
     assert part_audio.current_renders(band_with_two_parts) == {}
     # The recording of the track is silenced and the voice plays in its place, with the lane's own gain.
@@ -119,8 +120,10 @@ def test_a_cheap_track_switched_to_midi_sounds_live_at_once_without_rendering(qt
     assert controller.is_part_midi_wanted() and controller.is_mix_sounding
     assert bass_row.sound_button.isVisibleTo(bass_row)
 
+    # Back to its recording, the voice stays loaded and silent, ready for the next switch.
     click(bass_row.source_button)
-    assert controller.live_tracks() == () and "bass" not in controller._midi_tracks(controller._mix_state)
+    assert controller.live_tracks() == ("bass",) and "bass" not in controller._midi_tracks(controller._mix_state)
+    assert controller.live_voices._levels["bass"][0] == 0.0 and not bass_row.loading_bar.isVisibleTo(bass_row)
 
 
 def test_a_track_over_the_cpu_limit_is_rendered_and_shows_the_render_progress(qtbot, live_window, band_with_two_parts):

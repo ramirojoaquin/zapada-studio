@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QSizePolicy,
     QSlider,
+    QStyle,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -465,7 +466,13 @@ class TrackRow(QFrame):
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
-        self.set_stacked(event.size().width() < self.inline_minimum_width())
+        needed = self.inline_minimum_width()
+        if self.is_stacked:
+            # Stacking changes the row's height, which can show or hide the panel's vertical bar and so change the
+            # row's width by that bar: a stacked row goes back to one line only with room for the bar as well, or a
+            # width right at the edge flips it on every layout without end.
+            needed += self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent, None, self)
+        self.set_stacked(event.size().width() < needed)
 
     def set_locked(self, reason: str) -> None:
         """M and volume of a track whose sound is inside its group's are off while that group plays its recording:

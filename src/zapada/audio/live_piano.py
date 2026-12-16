@@ -177,6 +177,17 @@ class LivePianoEngine:
 
     # Audio thread.
 
+    def is_silent(self) -> bool:
+        """With the pending orders applied, its gain is 0 and the ramp down has ended: nothing of it is heard, so its
+        owner may skip rendering it (`resume` before rendering it again)."""
+        self._apply_commands()
+        return self._target_gain == 0.0 and self._gain == 0.0
+
+    def resume(self) -> None:
+        """It was not rendered while silent: what still rang is cut and it starts again where the clock is."""
+        self._cut_sound(0)
+        self._cursor = None
+
     def render(self, output: np.ndarray, heard_at: float) -> None:
         """Fills `output` (frames x 2, float32) with what is heard starting at the monotonic instant `heard_at`."""
         frames = len(output)

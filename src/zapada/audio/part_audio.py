@@ -42,6 +42,7 @@ from zapada.audio.soundfont import (
     run_renderer,
 )
 from zapada.audio.soundfont import SAMPLE_RATE as FLUIDSYNTH_SAMPLE_RATE
+from zapada.audio.track_tree import GroupKind
 from zapada.errors import CodedError
 from zapada.instruments.percussion_sounds import playback_note
 from zapada.progress import ProgressReporter
@@ -55,8 +56,9 @@ from zapada.transcription.notes_io import (
     read_notes_file,
 )
 from zapada.transcription.section_split import line_audio_file
+from zapada.transcription.track_notes import DRUM_TRACK, derived_notes, track_source
 from zapada.works.multitrack import build_lanes
-from zapada.works.parts import available_parts
+from zapada.works.parts import REASON_DERIVED, Part, available_parts
 from zapada.works.view_state import VIEW_FILE_NAME, ViewStateError, read_view_file
 from zapada.works.work import WorkPaths
 
@@ -76,6 +78,8 @@ DEFAULT_WORKERS = 4
 MAX_WORKERS = 6
 WORKERS_ENV = "ZAPADA_RENDER_PARTS"
 RENDER_RAM_MB = 1600
+# The catalog family the sound of a track derived from the drums is chosen in.
+PERCUSSION_FAMILY = "percussion"
 # The render is matched in RMS to its track's audio; if the track is almost mute this level is used (-20 dBFS).
 FALLBACK_RMS = 0.1
 SILENCE_RMS = 1e-5
@@ -94,6 +98,20 @@ class NotePart:
     family: str
     reference_audio: Path | None
     sound_id: str = ""  # the catalog instrument whose sound the person chose for the track; "" = its own
+    # A track whose notes are the drums' of its lanes (a drum piece, a DrumSep track of percussion, a percussion
+    # instrument): `notes_file` is the drums' and `read_part_notes` keeps its own (track_notes.derived_notes).
+    is_derived: bool = False
+    lanes: tuple[str, ...] = ()
+    is_beside_kit: bool = False
+
+
+def read_part_notes(part: NotePart) -> tuple[list[dict], list[dict]]:
+    """The notes and sustain pedal spans of a part; a derived track keeps only its lanes' notes, without pedal. Raises
+    CodedError if the notes file is broken."""
+    notes, pedal = read_notes_file(part.notes_file)
+    if part.is_derived:
+        return derived_notes(notes, part.track, part.is_beside_kit, part.lanes), []
+    return notes, pedal
 
 
 def read_as_instruments(paths: WorkPaths) -> dict[str, str]:
@@ -121,7 +139,7 @@ def list_note_parts(work_root: Path) -> list[NotePart]:
     synthesized notes follows "View as"; the separated audio stays). Raises CodedError if stems.json, tracks.json or
     curation.json are broken."""
     paths = WorkPaths(Path(work_root))
-    parts = available_parts(paths.root)
+    parts = available_parts(paths.root, with_groups=True)
     read_as = read_as_instruments(paths)
     chosen_sounds = read_chosen_sounds(paths)
     families = {part.track: part.family for part in parts}
@@ -135,7 +153,32 @@ def list_note_parts(work_root: Path) -> list[NotePart]:
                       read_as.get(part.track, part.instrument), part.family,
                       line_audio_file(paths, part.section, part.line), chosen_sounds.get(part.track, ""))
              for part in parts if part.line and part.has_notes]
-    return lanes + lines
+    return lanes + lines + derived_note_parts(paths, parts, read_as, chosen_sounds)
+
+
+def derived_note_parts(paths: WorkPaths, parts: list[Part], read_as: dict[str, str],
+                       chosen_sounds: dict[str, str]) -> list[NotePart]:
+    """The tracks whose notes are the drums' (drum pieces, DrumSep tracks of percussion, percussion instruments) as
+    parts of their own, so each one can sound as MIDI alone with the drum sound: from the drums' notes, kept by its
+    lanes. Its level is matched to its own audio, or to the fallback level when its sound is inside the drums'."""
+    drums = next((part for part in parts if part.track == DRUM_TRACK), None)
+    if drums is None or not drums.has_notes or not paths.notes_file(drums.notes_source).is_file():
+        return []
+    manifest = stems.read_manifest_or_none(paths.stems_manifest_file)
+    is_beside_kit = drums.node is not None and drums.node.group_kind == GroupKind.DRUM_KIT
+    derived = []
+    for part in parts:
+        node = part.node
+        if part.reason != REASON_DERIVED or node is None or not node.has_notes:
+            continue
+        entry = manifest.entry(part.track) if manifest is not None and not node.is_shared else None
+        audio = paths.stems_dir / entry.file if entry is not None else None
+        derived.append(NotePart(part.track, track_source(part.track), paths.notes_file(drums.notes_source),
+                                read_as.get(part.track, part.instrument or ""), PERCUSSION_FAMILY,
+                                audio if audio is not None and audio.is_file() else None,
+                                chosen_sounds.get(part.track, ""), is_derived=True, lanes=node.lanes,
+                                is_beside_kit=is_beside_kit))
+    return derived
 
 
 def missing_sound_packs(parts: list[NotePart]) -> list[str]:
@@ -173,6 +216,9 @@ def render_key(part: NotePart, sound: ResolvedSound, sample_rate: int) -> str:
     for piece in (str(RENDER_VERSION), sound.describe(), _file_stamp(sound.sfz), _file_stamp(find_soundfont_file()),
                   str(sample_rate), _file_stamp(part.reference_audio)):
         digest.update(piece.encode())
+        digest.update(b"\0")
+    if part.is_derived:
+        digest.update(f"{part.track}:{','.join(part.lanes)}:{part.is_beside_kit}".encode())
         digest.update(b"\0")
     digest.update(part.notes_file.read_bytes())
     return digest.hexdigest()[:KEY_LENGTH]
@@ -296,7 +342,7 @@ def render_part(paths: WorkPaths, part: NotePart, sample_rate: int) -> Path:
     if final.is_file():
         return final
     final.parent.mkdir(parents=True, exist_ok=True)
-    notes, pedal = read_notes_file(part.notes_file)
+    notes, pedal = read_part_notes(part)
     with tempfile.TemporaryDirectory(prefix=f"{part.source}.", dir=final.parent) as scratch:
         midi_path, wav_path = Path(scratch) / "part.mid", Path(scratch) / "part.wav"
         build_part_midi(notes, pedal, sound).save(str(midi_path))

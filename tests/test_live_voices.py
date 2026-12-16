@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from zapada.audio.instrument_sounds import NAKED_DRUMS, PIANO_SAMPLED_SOUND, InstrumentSound, ResolvedSound
+from zapada.audio.live_piano import LivePianoEngine
 from zapada.audio.live_voices import (
     LIVE_LIMIT_PERCENT,
     UNMEASURED_VOICE_GAIN,
@@ -23,7 +24,7 @@ from zapada.audio.live_voices import (
     plan_midi_playback,
     voice_cost_percent,
 )
-from zapada.audio.live_voices_host import VoicesHost
+from zapada.audio.live_voices_host import LOADING_WORKERS, VoicesHost
 from zapada.audio.playback_clock import ClockState, PlaybackClock
 from zapada.errors import CodedError
 
@@ -112,10 +113,42 @@ class ConstantVoice:
         self.level = level
         self.buffer = np.zeros((frames, 2), dtype=np.float32)
         self.left = self.right = 1.0
-        self.engine = SimpleNamespace(render=self.render)
+        self.is_resting = False
+        self.renders = 0
+        self.resumed = 0
+        self.engine = SimpleNamespace(render=self.render, is_silent=lambda: self.level == 0.0, resume=self.resume)
 
     def render(self, output: np.ndarray, _heard_at: float) -> None:
+        self.renders += 1
         output[:] = self.level
+
+    def resume(self) -> None:
+        self.resumed += 1
+
+
+def test_a_silent_voice_is_not_rendered_and_resumes_at_the_clock_when_heard_again():
+    engine = LiveVoicesEngine(PlaybackClock())
+    heard, silent = ConstantVoice(0.25), ConstantVoice(0.0)
+    engine.post_add("heard", heard)
+    engine.post_add("silent", silent)
+    output = np.zeros((256, 2), dtype=np.float32)
+    engine.render(output, 0.0)
+    assert np.allclose(output, 0.25) and heard.renders == 1 and silent.renders == 0 and silent.is_resting
+    silent.level = 0.5
+    engine.render(output, 0.0)
+    assert np.allclose(output, 0.75) and silent.renders == 1 and silent.resumed == 1 and not silent.is_resting
+
+
+def test_the_engine_of_a_voice_is_silent_only_once_its_gain_ramp_reached_zero():
+    engine = LivePianoEngine(StubSynth(), PlaybackClock())
+    assert engine.is_silent()
+    engine.post_gain(0.5)
+    assert not engine.is_silent()
+    engine.render(np.zeros((256, 2), dtype=np.float32), 0.0)
+    engine.post_gain(0.0)
+    assert not engine.is_silent()
+    engine.render(np.zeros((256, 2), dtype=np.float32), 0.0)
+    assert engine.is_silent()
 
 
 def test_the_engine_sums_the_voices_with_their_pan_and_removes_them():
@@ -236,6 +269,31 @@ def test_a_voice_removed_while_it_loads_is_closed_and_never_reported():
         assert host.report(0.0) is None
         time.sleep(0.01)
     assert synth.is_closed
+    host.close()
+
+
+def test_the_host_loads_a_few_voices_at_once_and_the_wanted_ones_first():
+    started: list[str] = []
+    release: list[bool] = []
+
+    def load(voice_spec: VoiceSpec, _scratch: Path) -> StubSynth:
+        started.append(voice_spec.sound.sound.sampled)
+        while not release:
+            time.sleep(0.01)
+        return StubSynth()
+
+    host = VoicesHost(load, QuietOutput)
+    for track in ("a", "b", "c", "d"):
+        host.handle(("voice", track, VoiceSpec(ResolvedSound(InstrumentSound(0, sampled=track), Path(track))), None))
+    host.handle(("wanted", ("d",)))
+    deadline = time.monotonic() + 5
+    while len(started) < LOADING_WORKERS and time.monotonic() < deadline:
+        time.sleep(0.01)
+    time.sleep(0.05)
+    assert sorted(started) == ["a", "b"][:LOADING_WORKERS]
+    release.append(True)
+    ready = {wait_for_reply(host)[1] for _ in range(4)}
+    assert ready == {"a", "b", "c", "d"} and started[LOADING_WORKERS] == "d"
     host.close()
 
 

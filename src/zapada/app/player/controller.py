@@ -574,7 +574,7 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         def apply() -> None:
             original, transcription = self._audio_track_ids()
             mode = self.listening_mode
-            if transcription is None or original is None:
+            if transcription is None or original is None or self.mix_track_ids():
                 mode = ListeningMode.ORIGINAL
             self.player.lavfi_complex = ""
             if transcription is not None and original is not None:
@@ -600,9 +600,10 @@ class PlayerController(ClickControlMixin, MixControlMixin, ProxyOptimizationMixi
         self.listening_changed.emit()
 
     def listening_gains(self) -> tuple[float, float]:
-        """Current gain of the mpv audio (or of the mix) and of the live piano (0 if it is not ready). With the MIDI
-        audio of the parts in the mixer, the mix carries everything and the live piano is silent."""
-        if not self.is_live_piano_ready() or self.is_part_midi_wanted():
+        """Current gain of the mpv audio (or of the mix) and of the live piano (0 if it is not ready). With separated
+        tracks the mix carries everything (each track its MIDI audio, or its recording until that is ready) and the
+        live piano, which plays the notes of the whole work, is silent."""
+        if not self.is_live_piano_ready() or self.mix_track_ids():
             return 1.0, 0.0
         return listening_gains(self.listening_mode, self.has_recording)
 

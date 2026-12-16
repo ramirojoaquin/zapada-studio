@@ -13,9 +13,9 @@ from zapada.app.ui.data_names import note_source_name
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.track_visuals import track_label_of
 from zapada.audio.live_voices import PlanTrack, PlaybackPath, plan_midi_playback, read_voice_notes
-from zapada.audio.part_audio import list_note_parts, resolve_part_sound
+from zapada.audio.part_audio import list_note_parts, read_part_notes, resolve_part_sound
 from zapada.errors import CodedError, ErrorInfo
-from zapada.transcription.notes_io import read_notes_file
+from zapada.runtime.resource_budget import RAM_MARGIN_MB, read_available_ram_mb
 
 if TYPE_CHECKING:
     from zapada.app.work.work_view_host import WorkViewHost
@@ -23,6 +23,10 @@ else:
     WorkViewHost = object
 
 logger = logging.getLogger(__name__)
+
+# The memory a voice loaded ahead is counted with: the most a voice took, measured with libsfizz on the sounds of the
+# catalog (the steel guitar, 165 MB resident; the drums 89 MB, the piano 53 MB, a VSCO flute 8 MB).
+PRELOAD_VOICE_RAM_MB = 200
 
 
 class WorkListeningMixin(WorkViewHost):
@@ -37,6 +41,8 @@ class WorkListeningMixin(WorkViewHost):
         self._midi_signature: frozenset[tuple[str, str, bool]] = frozenset()
         # (track, sound) whose live voice failed: it is rendered instead.
         self._failed_live: set[tuple[str, str]] = set()
+        # The live voices of the open work were asked to load ahead (`_preload_live_voices`).
+        self._is_preloaded = False
 
     def _connect_listening_signals(self) -> None:
         self.transport.listening_requested.connect(self.request_listening_mode)
@@ -58,6 +64,7 @@ class WorkListeningMixin(WorkViewHost):
         self._rendered_source = None
         self._pending_mode = None
         self._midi_signature = frozenset()
+        self._is_preloaded = False
         self.controller.reset_listening_mode()
         self.transport.set_listening(ListeningMode.ORIGINAL)
         self.audio_panel.set_sources(ListeningMode.ORIGINAL, 0, 0)
@@ -103,14 +110,14 @@ class WorkListeningMixin(WorkViewHost):
             self._prepare_midi_audio()
             return
         self._midi_signature = frozenset()
-        self.controller.attach_live_tracks({})
+        self._preload_live_voices()
         if not self.part_renderer.is_busy():
             self.audio_panel.set_status(lambda: translate("WorkView", "Playing the original audio."))
 
     def _prepare_midi_audio(self) -> None:
-        """Renders what the tracks that play as MIDI need: the whole transcription (or the live piano) and the audio of
-        the parts, only of the tracks that changed to MIDI or to another sound (each one keeps playing what it played
-        until its own audio is ready)."""
+        """Prepares what the tracks that play as MIDI need: the audio of their parts, only of the tracks that changed
+        to MIDI or to another sound (each one keeps playing what it played until its own audio is ready). The notes of
+        the whole work are not rendered: a work with tracks never plays them."""
         tracks = self.controller.midi_source_tracks()
         equalized = self.controller.eq_tracks(tracks)
         signature = frozenset((track, self.controller.track_sound(track), track in equalized) for track in tracks)
@@ -118,7 +125,6 @@ class WorkListeningMixin(WorkViewHost):
         if signature != self._midi_signature or missing:
             self._midi_signature = signature
             self._start_part_render(tracks)
-        self._start_render()
 
     def cycle_listening_mode(self) -> None:
         is_midi = self.controller.listening_mode == ListeningMode.TRANSCRIPTION
@@ -142,9 +148,13 @@ class WorkListeningMixin(WorkViewHost):
             self._start_render()
 
     def refresh_part_renders(self) -> None:
-        """New notes in the work: while MIDI sounds (or is about to), the parts are rendered again."""
+        """New notes in the work: while MIDI sounds (or is about to), the parts are rendered again; otherwise their
+        live voices load ahead with the new notes."""
         if self.controller.listening_mode != ListeningMode.ORIGINAL or self._pending_mode is not None:
             self._start_part_render()
+            return
+        self._is_preloaded = False
+        self._preload_live_voices()
 
     def _start_render(self) -> None:
         source = self.chosen_source()
@@ -195,32 +205,53 @@ class WorkListeningMixin(WorkViewHost):
                 lambda: translate("WorkView", "Rendering the MIDI of each part with the sound of its instrument..."))
         self.part_renderer.render(self.paths.root, tracks)
 
+    def _preload_live_voices(self) -> None:
+        """Once per work (and again when its notes change): the live voices of its parts load in the background while
+        the tracks play their recording, so that switching to MIDI, or a solo that plays a percussion instrument as
+        MIDI, sounds at once."""
+        if self.paths is None or not self.controller.track_names() or self._is_preloaded:
+            return
+        self._is_preloaded = True
+        self._plan_live_voices(())
+
     def _plan_live_voices(self, tracks: tuple[str, ...] | None) -> tuple[str, ...] | None:
-        """Chooses which tracks with the MIDI source sound live (plan_midi_playback) and hands them to the live voices;
-        returns the tracks of `tracks` (None: all the parts) that still have to be rendered."""
+        """Chooses which parts sound live (plan_midi_playback, as if every track played its MIDI) and hands them to the
+        live voices, which load them ahead: the tracks with the MIDI source first, the others while the free memory
+        allows. Returns the tracks of `tracks` (None: all the parts) that still have to be rendered."""
         try:
             parts = list_note_parts(self.paths.root)
         except CodedError as error:
             logger.error("Could not read the parts of %s: %s", self.paths.root, error)
             return tracks
-        wanted = set(self.controller.midi_source_tracks())
-        equalized = self.controller.eq_tracks(wanted)
-        resolved = {part.track: resolve_part_sound(part) for part in parts if part.track in wanted}
+        midi = set(self.controller.midi_source_tracks())
+        present = set(self.controller.mix_track_ids())
+        parts = [part for part in parts if part.track in present]
+        equalized = self.controller.eq_tracks([part.track for part in parts])
+        resolved = {part.track: resolve_part_sound(part) for part in parts}
         plan = plan_midi_playback(
-            [PlanTrack(track, str(sound.sfz or ""),
-                       track not in equalized and (track, self.controller.track_sound(track)) not in self._failed_live)
-             for track, sound in resolved.items()],
-            self.controller.is_live_available(), self.controller.live_tracks())
+            [PlanTrack(part.track, str(resolved[part.track].sfz or ""),
+                       part.track not in equalized
+                       and (part.track, self.controller.track_sound(part.track)) not in self._failed_live,
+                       part.is_derived)
+             for part in parts],
+            self.controller.is_live_available(), self.controller.live_tracks(), wanted=midi)
+        loaded = set(self.controller.live_tracks())
+        spare_mb = read_available_ram_mb() - RAM_MARGIN_MB
         live = {}
         for part in parts:
-            if plan.get(part.track) == PlaybackPath.LIVE:
-                try:
-                    notes, pedal = read_notes_file(part.notes_file)
-                except CodedError as error:
-                    logger.error("Could not read the notes of %s for its live voice: %s", part.track, error)
+            if plan.get(part.track) != PlaybackPath.LIVE:
+                continue
+            if part.track not in midi and part.track not in loaded:
+                if spare_mb < PRELOAD_VOICE_RAM_MB:
                     continue
-                live[part.track] = LiveTrack(resolved[part.track], read_voice_notes(notes, pedal),
-                                            str(part.reference_audio or ""))
+                spare_mb -= PRELOAD_VOICE_RAM_MB
+            try:
+                notes, pedal = read_part_notes(part)
+            except CodedError as error:
+                logger.error("Could not read the notes of %s for its live voice: %s", part.track, error)
+                continue
+            live[part.track] = LiveTrack(resolved[part.track], read_voice_notes(notes, pedal),
+                                        str(part.reference_audio or ""))
         self.controller.attach_live_tracks(live)
         return tuple(part.track for part in parts
                      if part.track not in live and (tracks is None or part.track in tracks))

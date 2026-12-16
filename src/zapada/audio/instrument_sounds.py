@@ -12,6 +12,7 @@ import hashlib
 import logging
 import os
 import shutil
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -260,16 +261,35 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
       `samples_dir`.
 
     The live synthesizer asks for `is_ram_based=False`: it plays in real time, so it keeps sfizz's streaming (only the
-    start of each sample in memory) instead of paying the whole library's RAM and loading time up front."""
+    start of each sample in memory) instead of paying the whole library's RAM and loading time up front.
+
+    Several callers can stage the same SFZ at once (the live voices load 2 at a time, and the drum kit is the sound of
+    every percussion track): each builds it in a folder of its own and moves it into place whole; the one that comes
+    second drops its copy and uses the first."""
     if sound.sfz is None:
         raise ValueError("the sound has no SFZ to prepare")
     key = f"{sound.sfz}:{is_ram_based}"
     staged_root = scratch / "sfz" / hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
-    staged = staged_root / sound.sfz.parent.name
-    root = staged / sound.sfz.name
+    root = staged_root / sound.sfz.parent.name / sound.sfz.name
     if root.is_file():
         return root
-    staged.mkdir(parents=True, exist_ok=True)
+    staged_root.parent.mkdir(parents=True, exist_ok=True)
+    building = Path(tempfile.mkdtemp(prefix=f"{staged_root.name}.", dir=staged_root.parent))
+    try:
+        _build_staged_sfz(sound, building, is_ram_based, environ)
+        building.rename(staged_root)
+    except OSError:
+        shutil.rmtree(building)
+        if not root.is_file():
+            raise
+    return root
+
+
+def _build_staged_sfz(sound: ResolvedSound, staged_root: Path, is_ram_based: bool,
+                      environ: dict[str, str] | None) -> None:
+    staged = staged_root / sound.sfz.parent.name
+    root = staged / sound.sfz.name
+    staged.mkdir()
     for neighbor in sound.sfz.parent.parent.iterdir():
         if neighbor != sound.sfz.parent:
             link_path(neighbor, staged_root / neighbor.name)
@@ -283,7 +303,6 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
             link_path(samples, staged_root / samples.name)
         preamble = f"#define $sample_dir {samples}\n" + preamble
     root.write_text(preamble + sound.sfz.read_text(encoding="utf-8"), encoding="utf-8")
-    return root
 
 
 def sounds_dir(environ: dict[str, str] | None = None) -> Path:

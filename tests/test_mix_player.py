@@ -115,7 +115,8 @@ def test_all_tracks_as_recorded_plays_the_original_through_the_mixer(open_stretc
 
 
 
-def test_the_rendered_transcription_plays_through_the_mixer_and_is_dropped_with_its_work(mix_player, qtbot, tmp_path):
+def test_a_work_with_tracks_never_plays_the_rendered_transcription_and_drops_it_with_the_work(
+        mix_player, qtbot, tmp_path):
     controller = mix_player.controller
     transcription = tmp_path / "transcription.wav"
     write_tone(transcription, 440.0, 8.0)
@@ -124,11 +125,12 @@ def test_the_rendered_transcription_plays_through_the_mixer_and_is_dropped_with_
                     timeout=10000)
     assert controller._mixer_gains()[TRANSCRIPTION_SOURCE] == 0.0
     controller.set_track_volume_percent("bass", 40)
+    # The notes of the whole work would sound with another instrument: each track keeps its recording until its own
+    # MIDI is ready.
     controller.set_listening_mode(ListeningMode.TRANSCRIPTION)
     gains = controller._mixer_gains()
-    assert controller.is_transcription_wanted() and gains[TRANSCRIPTION_SOURCE] == 1.0
-    assert gains[ORIGINAL_SOURCE] == 0.0 and controller.is_mix_sounding
-    assert controller.player.mute is True and not controller.start_optimize()
+    assert not controller.is_transcription_wanted() and gains[TRANSCRIPTION_SOURCE] == 0.0
+    assert gains["bass"] == 0.4 and gains["vocals"] == 1.0 and controller.listening_gains() == (1.0, 0.0)
     controller.set_listening_mode(ListeningMode.ORIGINAL)
     assert controller._mixer_gains()[TRANSCRIPTION_SOURCE] == 0.0 and controller.start_optimize()
     other = make_mix_work(tmp_path / "other", seconds=4.0, work_id="other-work")
