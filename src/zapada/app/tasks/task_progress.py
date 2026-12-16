@@ -410,6 +410,26 @@ class TaskStepRow(ToggleFrame):
         self.track.setVisible(is_running and not is_summarized)
 
 
+class RowsHost(QWidget):
+    """The widget the step list scrolls: its hints are the height its rows really take at its current width. A wrapped
+    label's own hint is taller (it is measured for a squarer shape), and a scroll area that trusts it keeps a band of
+    empty space under the last row, scrolled to when the stages fold."""
+
+    def sizeHint(self) -> QSize:
+        layout = self.layout()
+        if layout is None:
+            return super().sizeHint()
+        width = max(self.width(), layout.minimumSize().width())
+        return QSize(width, layout.totalHeightForWidth(width))
+
+    def minimumSizeHint(self) -> QSize:
+        layout = self.layout()
+        if layout is None:
+            return super().minimumSizeHint()
+        return QSize(layout.minimumSize().width(), layout.totalHeightForWidth(max(self.width(),
+                                                                                  layout.minimumSize().width())))
+
+
 class FittingScrollArea(QScrollArea):
     """Asks for the whole height of its rows (a plain QScrollArea caps its hint at 24 lines), so the dialog grows to
     show every step; its scroll bar only appears when the screen is too short for them."""
@@ -450,7 +470,7 @@ class TaskProgressDialog(QDialog):
         self.remaining_label = make_label("TaskCounter",
                                           theme.tabular_font(theme.FONT_SIZE_SMALL, QFont.Weight.Normal))
         self.remaining_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.rows_host = QWidget()
+        self.rows_host = RowsHost()
         self.rows_host.setObjectName("TaskRows")
         self.rows_layout = QVBoxLayout(self.rows_host)
         self.rows_layout.setContentsMargins(0, 0, 0, 0)
