@@ -76,6 +76,8 @@ def load_model() -> onnxruntime.InferenceSession:
     limit = read_thread_limit()
     if limit is not None:
         options.intra_op_num_threads = limit
+    # On the CPU by design: the inference is a minor part of a part's time and the GPU ways cost more than they save
+    # (docs/app.md, "Basic Pitch stays on the CPU").
     return onnxruntime.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
 
 
