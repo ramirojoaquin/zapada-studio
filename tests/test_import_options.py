@@ -45,6 +45,16 @@ def test_steps_after_separation_skip_the_lyrics_when_declined(tmp_path):
     assert "lyrics" not in declined and "separate-vocals" in declined
 
 
+@pytest.mark.parametrize(("document", "wants_lyrics"), [({}, True), ({"is_lyrics_wanted": False}, False),
+                                                    ({"is_others_separation_wanted": False}, True)],
+                         ids=["everything", "without-lyrics", "other-on-demand"])
+def test_the_import_always_ends_with_the_chords_and_the_sections(tmp_path, document, wants_lyrics):
+    paths = make_paths(tmp_path / "work", document)
+    assert pipeline.steps_after_separation(paths, wants_lyrics)[-2:] == ["chords", "structure"]
+    announced = pipeline.separation_steps(wants_lyrics, pipeline.is_others_separation_wanted(document))
+    assert announced[-2:] == ["chords", "structure"]
+
+
 def test_run_what_is_missing_skips_a_declined_lyrics_but_keeps_it_available(tmp_path):
     declined = make_paths(tmp_path / "declined", {"is_lyrics_wanted": False})
     assert pipeline.derive_stage_state(declined, "lyrics", MediaKind.AUDIO).is_declined

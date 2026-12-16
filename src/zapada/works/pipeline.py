@@ -82,7 +82,9 @@ class Stage:
     """A step of the pipeline; its id is the CLI command (zapada-studio). `needs_only_audio`: of `fetch` it only needs
     audio.wav (the AUDIO_MILESTONE), not the whole work, so it can start while fetch goes on with the video.
     `is_on_demand`: it never runs by itself (not at import, not in "run what is missing"); the user asks for it where
-    its result is used, so while it is missing it is not pending work."""
+    its result is used, so while it is missing it is not pending work. `runs_after`: steps that bring it a later piece
+    of its input (they are among its FOLLOW_UP_TRIGGERS) without being required: when one of them is ahead of it in
+    the queue for the same work, it waits for it, so it reads its whole input once instead of running twice."""
 
     id: str
     requires: tuple[str, ...] = ()
@@ -91,6 +93,7 @@ class Stage:
     weight: float = 1.0
     resource: Resource = Resource.CPU
     needs_only_audio: bool = False
+    runs_after: tuple[str, ...] = ()
 
 
 # The whole separation of a work: the 6 tracks and their curation, the vocals, the drums and "other" with its
@@ -103,6 +106,11 @@ SEPARATION_STAGES = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_S
 # separate-vocals, the drum kit from separate-drums and the units of "other" from separate-others. A part is
 # transcribed as soon as its own separation is done (zapada.transcription.tracks_transcription).
 PART_SEPARATION_STAGES = (SEPARATE_VOCALS_STAGE, SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE)
+# The steps that transcribe what the separation gives: the lyrics and the notes. On the queue's AI resource they never
+# start while a separation of their own work is running or can start (separation first, docs/app.md, "Order";
+# JobQueue._is_held_for_separation).
+TRANSCRIPTION_STAGES = (LYRICS_STAGE, TRACKS_TRANSCRIPTION_STAGE, PIANO_STEM_TRANSCRIPTION_STAGE,
+                        TRACK_TRANSCRIPTION_STAGE)
 
 STAGES: tuple[Stage, ...] = (
     Stage(FETCH_STAGE, is_in_remaining=False, weight=4),
@@ -117,11 +125,12 @@ STAGES: tuple[Stage, ...] = (
     Stage(CURATE_STEMS_STAGE, requires=(SEPARATE_STEMS_STAGE,), weight=1, needs_only_audio=True),
     Stage(SEPARATE_VOCALS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=10, resource=Resource.GPU,
           needs_only_audio=True),
-    # The lyrics only need the lead vocals: they run as soon as those exist, while the separation goes on.
+    # The lyrics only need the lead vocals, but as a transcription on the GPU they wait for the rest of the
+    # separation of the work (TRANSCRIPTION_STAGES).
     Stage(LYRICS_STAGE, requires=(SEPARATE_VOCALS_STAGE,), weight=2, resource=Resource.GPU),
     Stage(SEPARATE_DRUMS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=5, resource=Resource.GPU,
           needs_only_audio=True),
-    # The longest part of the separation goes last, so the lyrics arrive earlier.
+    # The longest part of the separation goes last.
     Stage(SEPARATE_OTHERS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=20, resource=Resource.GPU,
           needs_only_audio=True),
     # The spectrogram of every separated track (docs/formats.md, "analysis/tracks/<track>/cqt.json"): CPU only,
@@ -144,10 +153,11 @@ STAGES: tuple[Stage, ...] = (
     # cheap and do not use the GPU, so they belong to "run what is missing" (the multitrack ruler also asks for them).
     # The chords are read from the harmonic mix of the separated tracks, so they wait for the curation that says
     # which tracks stayed (the zapada-studio chords command alone still reads the whole mix if the separation is
-    # missing). When separate-others later saves the voice and percussion heads of "other", the harmonic mix takes them
-    # out and the chords run again (FOLLOW_UP_TRIGGERS).
-    Stage(CHORDS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=1),
-    Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True),
+    # missing). separate-others saves the voice and percussion heads of "other", which the harmonic mix takes out:
+    # queued with it, the chords wait for it (`runs_after`), and when it runs later the chords run again
+    # (FOLLOW_UP_TRIGGERS). The sections read the chords and the lyrics, and wait for the lyrics the same way.
+    Stage(CHORDS_STAGE, requires=(CURATE_STEMS_STAGE,), weight=1, runs_after=(SEPARATE_OTHERS_STAGE,)),
+    Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True, runs_after=(LYRICS_STAGE,)),
 )
 STAGES_BY_ID = {stage.id: stage for stage in STAGES}
 # Steps that add or rewrite tracks of the mixer (the separation, and the section lines transcribe-tracks splits): when
@@ -234,20 +244,21 @@ def import_steps(kind: MediaKind) -> list[str]:
     """Steps queued when importing a work, besides fetch: a MIDI or score work already brings its notes, so nothing is
     transcribed and only the spectrogram of its mix is made (the score is made on demand). A recording is separated
     first; the spectrogram of the full mix and the beat only read audio.wav, so they run alongside, and the metronome
-    follows the song from the start. What follows the curation of the separation (the other separations and the
-    spectrograms of the separated tracks) is queued by the import according to its result (`steps_after_separation`,
-    ImportSession), not by this list."""
+    follows the song from the start. What follows the curation of the separation (the other separations, the
+    spectrograms of the separated tracks, the lyrics, the notes, the chords and the sections) is queued by the import
+    according to its result (`steps_after_separation`, ImportSession), not by this list."""
     if kind in (MediaKind.SCORE, MediaKind.MIDI):
         return [ANALYZE_STAGE]
     return [*MIX_SEPARATION_STEPS, ANALYZE_STAGE, BEATS_STAGE]
 
 
-# What the "Separate instruments" action runs on a work without separated tracks, in the order of an import. The queue
-# starts jobs in this order, so the longest separation ("other", the end of the import's critical path) takes its GPU
-# turn before the notes and the spectrograms; those take the room left beside it with the first tracks already final,
-# and run again as each separation ends (FOLLOW_UP_TRIGGERS).
+# What the "Separate instruments" action runs on a work without separated tracks, in the order of an import. Every
+# separation takes the GPU before the lyrics and the notes of its work (TRANSCRIPTION_STAGES); the spectrograms of the
+# tracks run on the CPU beside it with the tracks already there and again as each separation ends
+# (FOLLOW_UP_TRIGGERS); the chords wait for "other" and the sections for the lyrics and the chords (`runs_after`).
 SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE, SEPARATE_VOCALS_STAGE, LYRICS_STAGE,
-                    SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE)
+                    SEPARATE_DRUMS_STAGE, SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE,
+                    CHORDS_STAGE, STRUCTURE_STAGE)
 # What separates the mix; what follows depends on the curation (`steps_after_separation`).
 MIX_SEPARATION_STEPS = (SEPARATE_STEMS_STAGE, CURATE_STEMS_STAGE)
 
@@ -284,15 +295,17 @@ def is_declined_stage(stage: str, document: dict) -> bool:
 
 
 def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[str]:
-    """What follows curate-stems: splitting the vocals (and right after, their lyrics) and the drums, each only if its
-    track stayed (a drum kit, for DrumSep); "other" with its curation, the longest separation, queued before the notes
-    so it gets the GPU first (SEPARATION_STEPS); and the spectrograms of the separated tracks and the notes of every
-    part (or of the solo instrument, from the mix), which start with the tracks already final in the room left and
-    run again as each separation ends. The score is made on demand. With the lyrics declined at import
-    (`wants_lyrics` false) they are not queued, and neither is "other" if the work left it on demand."""
+    """What follows curate-stems: splitting the vocals (with their lyrics) and the drums, each only if its track
+    stayed (a drum kit, for DrumSep); "other" with its curation, the longest separation; the spectrograms of the
+    separated tracks and the notes of every part (or of the solo instrument, from the mix), which run again as each
+    separation ends; and the chords, after "other", and the sections, after the lyrics and the chords. The lyrics and
+    the notes on the GPU wait for every separation (SEPARATION_STEPS). The score is made on demand. With the lyrics
+    declined at import (`wants_lyrics` false) they are not queued, and neither is "other" if the work left it on
+    demand."""
     snapshot = read_work_snapshot(paths)
     candidates = [SEPARATE_VOCALS_STAGE, *([LYRICS_STAGE] if wants_lyrics else []), SEPARATE_DRUMS_STAGE,
-                  SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE]
+                  SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE, CHORDS_STAGE,
+                  STRUCTURE_STAGE]
     states = {stage: derive_stage_state(paths, stage, snapshot=snapshot) for stage in candidates}
     return [stage for stage in candidates
             if states[stage].status != StageStatus.NOT_APPLICABLE and not states[stage].is_declined]

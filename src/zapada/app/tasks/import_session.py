@@ -7,9 +7,10 @@ A recording is separated first (pipeline.import_steps). When the curation of the
 follows depends on which tracks stayed (pipeline.steps_after_separation): the vocals and their lyrics only with vocals,
 DrumSep only with a drum kit, the spectrograms of the separated tracks and the notes of every track or, when a single
 instrument plays, of that one from the original mix (zapada.works.parts.solo_part), both computed again as each
-separation ends (TaskSession.refresh_follow_ups), and "other" last, only if it stayed. The score is made on demand. From
-the start the list shows those steps as pending (`expected_stages`); the curation replaces the announcement with the
-real ones.
+separation ends (TaskSession.refresh_follow_ups), "other" last, only if it stayed, then the chords and the sections.
+The queue gives every separation the GPU before the lyrics and the notes (separation first, jobs.py). The score is made
+on demand. From the start the list shows those steps as pending (`expected_stages`); the curation replaces the
+announcement with the real ones.
 """
 from __future__ import annotations
 

@@ -51,8 +51,10 @@ from zapada.transcription.track_notes import build_arguments as track_arguments
 from zapada.works import step_versions
 from zapada.works.pipeline import (
     AUDIO_MILESTONE,
+    SEPARATION_STAGES,
     STAGES_BY_ID,
     TRACKS_TRANSCRIPTION_STAGE,
+    TRANSCRIPTION_STAGES,
     Resource,
     dependent_stages,
     find_stage,
@@ -455,12 +457,16 @@ class JobRequest:
 
 
 def jobs_conflict(earlier: Job, later: Job) -> bool:
-    """Whether `later` must wait for `earlier` (same work, `earlier` active and ahead in the queue): same step, or one
-    needs the other. Exception: what only needs the audio does not wait for the fetch once it announced that the audio
-    is ready ("audio" milestone), because it runs on audio.wav and needs nothing else from the import."""
+    """Whether `later` must wait for `earlier` (same work, `earlier` active and ahead in the queue): same step, one
+    needs the other, or `earlier` brings a later piece of what `later` reads (`Stage.runs_after`: the chords wait for
+    "other", the sections for the lyrics). Exception: what only needs the audio does not wait for the fetch once it
+    announced that the audio is ready ("audio" milestone), because it runs on audio.wav and needs nothing else from
+    the import."""
     if earlier.stage == later.stage:
         return True
     later_stage = find_stage(later.stage)
+    if later_stage is not None and earlier.stage in later_stage.runs_after:
+        return True
     if later_stage is not None and earlier.stage in prerequisite_stages(later.stage):
         is_audio_only = later_stage.needs_only_audio and earlier.stage == FETCH_STAGE
         return not (is_audio_only and AUDIO_MILESTONE in earlier.milestones)
@@ -536,7 +542,8 @@ class JobQueue(QObject):
 
     Rules (docs/app.md): it starts the steps that fit in the resource budget (zapada.runtime.resource_budget; in manual
     mode, fixed AI and CPU slots); a step waits for the active ones of its own work that are the same step or its
-    prerequisites (see `jobs_conflict`). Jobs without a work run one at a time. `job_changed` is emitted at most once
+    prerequisites (see `jobs_conflict`), and a transcription on the AI resource waits for the separation of its work
+    (see `_is_held_for_separation`). Jobs without a work run one at a time. `job_changed` is emitted at most once
     per read of the process even if several events arrive together; `job_milestone` announces a protocol milestone
     (the audio of a fetch is ready). A cancelled running job keeps its place until its process ends (see `cancel`).
     """
@@ -827,6 +834,19 @@ class JobQueue(QObject):
                 return True
         return False
 
+    def _is_held_for_separation(self, job: Job) -> bool:
+        """Separation first (docs/app.md, "Order"): a transcription on the AI resource (the lyrics, the notes) does not
+        start while a separation step of its own work is running or could start (queued and not waiting for another
+        job), so the separation takes the GPU first. A separation that waits for other jobs does not hold it (one that
+        waits for this very transcription, a redo of its input, would otherwise never start); the first separation of
+        that chain, running or ready, holds it instead. CPU steps and other works are not held."""
+        if job.work_root is None or job.stage not in TRANSCRIPTION_STAGES or not self._is_gpu_job(job):
+            return False
+        return any(other.work_root == job.work_root and other.stage in SEPARATION_STAGES
+                   and (other.status == JobStatus.RUNNING
+                        or (other.status == JobStatus.QUEUED and not self._is_blocked(other)))
+                   for other in self.jobs)
+
     def _queue_order(self) -> list[Job]:
         """Arrival order, with the jobs of the open work first (the order among the others does not change)."""
         if self.priority_root is None:
@@ -877,7 +897,7 @@ class JobQueue(QObject):
         next decision needs the machine reading that has not arrived yet."""
         steps = self._running_steps(running, reading)
         for job in self._queue_order():
-            if job.status != JobStatus.QUEUED or self._is_blocked(job):
+            if job.status != JobStatus.QUEUED or self._is_blocked(job) or self._is_held_for_separation(job):
                 continue
             if self._has_free_slot(job, running, steps, reading):
                 sizes = self._launch_sizes(job, steps, reading)

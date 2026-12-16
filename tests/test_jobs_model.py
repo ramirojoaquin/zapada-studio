@@ -213,15 +213,15 @@ def test_the_gpu_runs_one_job_at_a_time_and_the_cpu_in_parallel(queue_without_pr
 
 
 def test_the_cpu_steps_of_a_work_run_beside_its_gpu_step_at_a_lower_priority(queue_without_processes, tmp_path):
-    """While separate-others holds the GPU, the spectrograms of the tracks and the chords of the same work (they need
-    only the curation) start on the CPU, and only they are asked to lower their priority."""
+    """While separate-others holds the GPU, the spectrograms of the tracks and of the mix of the same work (they do
+    not need "other") start on the CPU, and only they are asked to lower their priority."""
     queue = queue_without_processes
     mega = enqueue_stage(queue, tmp_path, "separate-others")
     tracks_analysis = enqueue_stage(queue, tmp_path, "analyze-tracks")
-    chords = enqueue_stage(queue, tmp_path, "chords")
-    assert statuses(mega, tracks_analysis, chords) == [JobStatus.RUNNING] * 3
+    mix_analysis = enqueue_stage(queue, tmp_path, "analyze")
+    assert statuses(mega, tracks_analysis, mix_analysis) == [JobStatus.RUNNING] * 3
     priority = [job_process(queue, job).processEnvironment().value(device.LOW_PRIORITY_ENV)
-                for job in (mega, tracks_analysis, chords)]
+                for job in (mega, tracks_analysis, mix_analysis)]
     assert priority == ["", "1", "1"]
 
 
@@ -230,9 +230,9 @@ def test_the_disk_heavy_steps_never_all_run_at_once(queue_without_processes, tmp
     mega = enqueue_stage(queue, tmp_path / "a", "separate-others")
     tracks_analysis = enqueue_stage(queue, tmp_path / "a", "analyze-tracks")
     fetch = enqueue_stage(queue, tmp_path / "b", "fetch")
-    chords = enqueue_stage(queue, tmp_path / "a", "chords")
+    mix_analysis = enqueue_stage(queue, tmp_path / "a", "analyze")
     assert resource_budget.MAX_DISK_HEAVY_JOBS == 2
-    assert statuses(mega, tracks_analysis, fetch, chords) == [
+    assert statuses(mega, tracks_analysis, fetch, mix_analysis) == [
         JobStatus.RUNNING, JobStatus.RUNNING, JobStatus.QUEUED, JobStatus.RUNNING]
     end_job(queue, tracks_analysis)
     assert fetch.status == JobStatus.RUNNING

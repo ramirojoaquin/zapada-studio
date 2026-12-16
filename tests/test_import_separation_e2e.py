@@ -147,11 +147,10 @@ def test_several_tracks_queue_the_notes_with_the_separations_after_the_curation(
     session = import_work(window, monkeypatch, True)
     finish_fetch(window, session)
     separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="drum-kit")
-    assert queued_stages(window, session)[-6:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
-                                                   "analyze-tracks", "transcribe-tracks"]
+    assert queued_stages(window, session)[-8:] == ["separate-vocals", "lyrics", "separate-drums", "separate-others",
+                                                   "analyze-tracks", "transcribe-tracks", "chords", "structure"]
     stages = queued_stages(window, session)
-    # The longest separation takes its GPU turn first; the notes start beside it with the tracks the curation already
-    # made final.
+    # The notes are queued after the curation; the queue starts them once the separation of the work is done.
     assert stages.index("transcribe-tracks") > stages.index("curate-stems")
     assert stages.index("separate-others") < stages.index("transcribe-tracks")
     # The spectrograms of the separated tracks are queued once the curation gave the tracks, never before.
@@ -167,11 +166,31 @@ def test_a_solo_piano_queues_only_its_notes(qtbot, window, monkeypatch):
     silent = tuple(name for name in STEMS_FROM_MIX if name != "piano")
     separate(window, session, {name: 0.0 if name == "piano" else -60.0 for name in STEMS_FROM_MIX}, discarded=silent)
     assert queued_stages(window, session) == ["separate-stems", "curate-stems", "analyze", "beats",
-                                              "transcribe-tracks"]
+                                              "transcribe-tracks", "chords", "structure"]
     assert session.expected_stages == [] and session.pending_stages == []
     paths = WorkPaths(session.root)
     # The piano of a solo is transcribed from the mix (Transkun over audio.wav), not from its separated track.
     assert pipeline.stage_files(paths, "transcribe-tracks")[0] == [paths.notes_file("piano-stem")]
+
+
+def test_the_chords_and_the_sections_are_listed_pending_under_listen_from_the_start(qtbot, window, monkeypatch):
+    session = import_work(window, monkeypatch, True)
+    finish_fetch(window, session)
+    dialog = TaskProgressDialog(session)
+    qtbot.addWidget(dialog)
+    dialog.show()
+    listen = next(header for header in dialog.phase_headers if header.text().startswith("Listen"))
+    if not any(entry.widget.isVisible() for entry in dialog._entries if entry.phase == "listen"):
+        QTest.mouseClick(listen, Qt.MouseButton.LeftButton)
+    rows = {entry.widget.row.key: (entry.phase, entry.widget.row.status, entry.widget.isVisible())
+            for entry in dialog._entries}
+    assert rows["expected:chords"] == ("listen", StepStatus.PENDING, True)
+    assert rows["expected:structure"] == ("listen", StepStatus.PENDING, True)
+    separate(window, session, {name: -6.0 for name in STEMS_FROM_MIX}, has_audio=True, drums_kind="drum-kit")
+    dialog.refresh()
+    queued = {entry.widget.row.job.stage: entry.phase for entry in dialog._entries if entry.widget.row.job}
+    assert queued["chords"] == queued["structure"] == "listen"
+    assert not any(entry.widget.row.key.startswith("expected:") for entry in dialog._entries)
 
 
 def finish_every_job(window, session) -> None:

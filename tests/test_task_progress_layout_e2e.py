@@ -21,7 +21,7 @@ from zapada.works import pipeline
 from zapada.works.work import WorkPaths
 
 SHARED_ADDRESS = "https://www.youtube.com/watch?v=a1B2c3D4e5F&list=RDa1B2c3D4e5F&start_radio=1&pp=8AUB"
-# Two fetch rows plus the 10 of the separation and what follows it: 12 steps.
+# Two fetch rows plus the 12 of the separation and what follows it: 14 steps.
 FETCH_PLAN = ["metadata", "merge"]
 TALL_SCREEN = QRect(0, 0, 1600, 1000)
 SHORT_SCREEN = QRect(0, 0, 1600, 280)
@@ -100,11 +100,11 @@ def test_the_header_prefers_the_title_then_the_address_then_the_file_name():
     assert work_heading("Nocturne") == ("Nocturne", False)
 
 
-def test_with_12_steps_on_a_1000_pixel_screen_every_row_shows_without_a_scroll_bar(qtbot, monkeypatch, job_queue,
+def test_with_14_steps_on_a_1000_pixel_screen_every_row_shows_without_a_scroll_bar(qtbot, monkeypatch, job_queue,
                                                                                     runner, tmp_path):
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     run_fetch_until(job_queue, dialog, "merge")
-    assert len(dialog.step_rows) == 12
+    assert len(dialog.step_rows) == 14
     qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows))
     assert not dialog.scroll.verticalScrollBar().isVisible()
     assert dialog.scroll.verticalScrollBar().maximum() == 0
@@ -152,7 +152,7 @@ def test_the_counter_is_never_cut_even_in_the_narrowest_dialog(qtbot, monkeypatc
     dialog.resize(dialog.minimumSizeHint().width(), dialog.height())
     QTest.qWait(0)
     counter = dialog.counter_label
-    assert counter.text().startswith("1 of 12 steps")
+    assert counter.text().startswith("1 of 14 steps")
     assert counter.width() >= counter.fontMetrics().horizontalAdvance(counter.text())
 
 
@@ -160,7 +160,7 @@ def test_the_footer_says_how_many_steps_are_left_and_when_it_is_finished(qtbot, 
                                                                          tmp_path):
     dialog = open_dialog(qtbot, monkeypatch, job_queue, runner, work_root(tmp_path, "Nocturne"))
     run_fetch_until(job_queue, dialog, "merge")
-    assert "11 steps left" in dialog.status_label.text()
+    assert "13 steps left" in dialog.status_label.text()
     session = dialog.session
     job_queue._finish(session.fetch_job, JobStatus.DONE, exit_code=0)
     session.start_pipeline(session.root)
@@ -202,7 +202,7 @@ def test_a_failed_row_expands_with_its_error_and_both_retry_buttons_requeue(qtbo
     assert not failed.retry_button.isHidden()
     assert failed.error.text() == error_message(separation.error) and "CUDA" not in failed.error.text()
     assert failed.error.toolTip() == "CUDA out of memory"
-    qtbot.waitUntil(lambda: all(is_row_visible(dialog, row) for row in dialog.step_rows if not row.isHidden()))
+    qtbot.waitUntil(lambda: is_row_visible(dialog, failed))
     QTest.mouseClick(failed.retry_button, Qt.MouseButton.LeftButton)
     assert session.jobs[1] is not separation and session.jobs[1].status == JobStatus.QUEUED
     assert session.failed_row() is None

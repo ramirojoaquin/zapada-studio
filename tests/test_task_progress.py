@@ -32,11 +32,13 @@ PLAN = ["metadata", "download-video", "merge"]
 # after the separation steps; the score is made on demand, so it is not listed.
 IMPORT_ROWS = ["General separation", "Recognize the instruments", "Spectrogram of the mix", "Find the beat",
                "Fine separation: vocals", "Transcribe the lyrics", "Fine separation: drums",
-               "Fine separation: the rest", "Spectrograms of the tracks", "Transcribe the notes"]
+               "Fine separation: the rest", "Spectrograms of the tracks", "Transcribe the notes", "Work out the chords",
+               "Find verses and choruses"]
 # The dialog lists them under their phases: Separate, Listen, Transcribe.
 IMPORT_ROWS_BY_PHASE = ["General separation", "Recognize the instruments", "Fine separation: vocals",
                         "Fine separation: drums", "Fine separation: the rest", "Spectrogram of the mix",
-                        "Find the beat", "Spectrograms of the tracks", "Transcribe the lyrics", "Transcribe the notes"]
+                        "Find the beat", "Spectrograms of the tracks", "Work out the chords",
+                        "Find verses and choruses", "Transcribe the lyrics", "Transcribe the notes"]
 IMPORT_JOBS = ["separate-stems", "curate-stems", "analyze", "beats"]
 
 
@@ -232,7 +234,7 @@ def test_the_dialog_can_be_reopened_and_shows_the_progress_made(import_dialog, j
     import_dialog.show()
     assert metas(import_dialog)[0] == "0:00"
     assert import_dialog.work_label.text() == "Nocturne"
-    assert import_dialog.counter_label.text().startswith("1 of 13 steps")
+    assert import_dialog.counter_label.text().startswith("1 of 15 steps")
 
 
 @pytest.fixture
@@ -327,11 +329,19 @@ def test_the_unnamed_project_is_created_when_no_import_job_is_left(window, monke
     def unfinished():
         return [job for job in session.jobs if job.status != JobStatus.DONE]
 
+    def finish_with_output(job):
+        """The simulated chords and sections leave their file, so their follow-ups have nothing left to do."""
+        for stage, path in (("chords", work_paths.chords_file), ("structure", work_paths.structure_file)):
+            if job.stage == stage:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("{}", encoding="utf-8")
+        finish_job(window.queue, job)
+
     # The end of the curation queues the rest of the separation: the project waits for all of it.
     while len(unfinished()) > 1:
-        finish_job(window.queue, unfinished()[0])
+        finish_with_output(unfinished()[0])
         assert moved == []
-    finish_job(window.queue, unfinished()[0])
+    finish_with_output(unfinished()[0])
     assert moved == [work_paths.root] and session.root == target
     assert not session.is_promotion_pending and session.can_finish
 
