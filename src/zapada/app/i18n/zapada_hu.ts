@@ -9122,7 +9122,7 @@
     </message>
     <message>
         <location filename="../player/controller.py" line="410"/>
-        <location filename="../player/mix_control.py" line="1110"/>
+        <location filename="../player/mix_control.py" line="1117"/>
         <source>Could not seek: {error}</source>
         <translation>Nem sikerült tekerni: {error}</translation>
     </message>

@@ -7,15 +7,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-16
+
 ### Added
 
 - Rename any track from the Tracks panel or the multitrack (double click on its name, or Rename in its menu), with suggestions of every catalog instrument in the interface language as you type. Choosing an instrument sets the track's icon, sound and viewer; a new kind of instrument offers to redo its notes. "Restore the original name" gives it back.
+- The percussion is split into its instruments (kick, snare, congas, shakers and more), each one a track of its own with its own notes. Latin, hand and orchestral percussion play with the sound of the right instrument and a different stroke for each note, and the transcription tells apart the strokes of a conga and which instrument each hit of a mixed family is.
+- The drums and the percussion have a Score drawing, with each staff named after its instrument, and the Score also shows in the exported video. The rows of the drums and the percussion have their icon, can be dragged to reorder and have M and S buttons.
+- The chords are now read at 2 levels, general and expanded, from the audio and from the notes of the separated parts. A control in the chord sheet, the Notes view and the multitrack chooses which one you see, and chords with several added tones are written like Am(add9,11).
+- The bars follow the real meter of the song: the beats are decoded as a whole instead of one peak at a time, and the score draft, the chord sheet, the ruler and the metronome share the same bars.
+- Export a score of the parts you choose, or the part of any viewer for any instrument. It is engraved again from the notes in one meter and the key of the work, in the usual orchestral order and with percussion staves, every staff is named as in the track list, and it plays in time with the recording, cleaner and in voices.
+- The lead vocals can be sung back from the lyrics: a synthetic voice (CHiAKi, installed when you ask for it) sings the lyrics over the notes of the lead vocals, and "Sung lyrics" is a source you can listen to for that track.
+- Instrument sounds can be chosen in the first start window and in Settings; the chosen packs download after the engines and count in the disk check, and "Choose later" is now "Install without sounds".
+- The audio driver, the output and the buffer are chosen in Settings and applied live, and every sound of the app plays on the chosen output.
+- The viewer bars have 6 zones with what plays shown in the header, minimal layouts and a two-row bar, and the multitrack bar has the same zones. An upcoming notes toggle and anticipation cues show what is coming before it sounds.
+- The source menu has a caret that marks it, and the sung track counts in what plays.
+- The import window names the Mega's pass and shows only the instruments it found, and the engine download window names the file it is downloading.
+
+### Changed
+
+- The video panel starts hidden; the video button at the top right shows it.
+- Notes are shown as one step that fills in track by track, and the import window's list of steps is sized to the height its rows really take, so it no longer scrolls without need.
+- The Tracks panel says what each track plays, with the same words as the viewer header, and the MIDI sounds are named in the interface language.
+- The names of mixed and unidentified percussion tracks are translated, and the second name of a percussion pair is written in sentence case in languages other than English and German.
+- Notices look like the rest of the app, and a notice offered again replaces the one already shown.
+- Switching a track to MIDI is instant because the voices of the work are loaded ahead, and the tracks are decoded ahead of the sound so playback stutters less.
+- The vocals separation and the Mega one run one after the other, and a running Mega widens when another AI step ends, which makes the import of a big work faster.
+- Dividing the lyrics into lines and checking where a part is present are faster, and the notes are transcribed without a memory setting that slowed some computers.
+- When two separated heads overlap, the choice between them uses the evidence of the instrument classifier.
+- The chords still come out from the audio alone when the notes of the parts fail.
 
 ### Fixed
 
 - The fine separation of the drums is named after what the drums are ("Fine separation: percussion" or "Fine separation: drum kit") in the import window, the Jobs panel, the Steps section and the Reprocess dialog, and its row lists what it found once it ends instead of the pieces of the kit it could have found.
 - Bars keep the same number of beats through a song: the beat is decoded with a bar pointer model instead of taking every peak of the tracker, so syncopated accents and off-beats no longer count as beats and the bars of a 4/4 song no longer alternate between 1 and 7 beats. Works made before show the beat as outdated; Reprocess detects it again and redoes the chords.
 - The chord sheet writes its bars on the same bars as the ruler and the metronome (it used fixed 2 s bars without a score), and a chord change a few milliseconds off a bar line goes into the bar that starts there.
+- A percussion track plays its own drum kit MIDI, solo works on every kind of track in Original and in MIDI, and un-soloing restores the mix.
+- A recording keeps playing until the MIDI that replaces it is ready, and a live track plays its MIDI only once when a render of it is on disk.
+- Percussion hits land on their attacks, and the onsets of quiet noise are no longer taken for hits.
+- Works with older files show a single Reprocess notice instead of several.
+- A score draft written before the one-meter bars is marked as outdated, and a part left out when choosing parts no longer leaves its group behind.
+- Kit and Pieces are disabled in the drums Score, with the reason shown.
+- The rings that mark the notes in the viewers are born inside their room and close onto the note's dot.
+- A row of the Tracks panel at the edge of its width no longer flips back and forth.
+- The viewer bars no longer refit all the time.
+- A sound pack that several parts need at once is prepared whole, without errors.
+- The chords are trusted by how much of each part the mix sounds, and each chord frame is timed at its centre.
 
 ## [0.3.6] - 2026-12-15
 
