@@ -35,7 +35,7 @@ from zapada.separation.curated_tracks import CuratedTracks, read_current_curated
 from zapada.separation.grouping import read_grouping_settings
 from zapada.separation.stems import OTHERS_STEM, StemsManifest, read_manifest
 from zapada.transcription.section_split import line_files, section_of
-from zapada.transcription.track_notes import read_tracks_manifest
+from zapada.transcription.track_notes import read_current_tracks_manifest
 from zapada.works.pipeline import MIX_PROXY_STAGE
 from zapada.works.work import WorkPaths, resolve_work_path
 
@@ -177,7 +177,7 @@ def render_proxy(work_root: Path, output: Path, speed: float, pitch_semitones: f
     paths = WorkPaths(work_root)
     manifest = read_manifest(paths.stems_manifest_file)
     curated = read_current_curated_tracks(paths.curation_file, read_grouping_settings())
-    tracks_manifest = read_tracks_manifest(paths)
+    tracks_manifest = read_current_tracks_manifest(paths)
     files = mix_source_paths(paths, manifest, curated, line_files(tracks_manifest,
                                                                   shown_sections(curated, tracks_manifest)))
     sources = open_sources(add_part_sources(files, paths, gains), manifest.sample_rate)

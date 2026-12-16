@@ -105,7 +105,8 @@ QLabel#StatisticsMessage {{ color: {muted}; font-size: {caption}px; }}
 QLabel#StatisticsMessage[tone="danger"] {{ color: {danger}; }}
 #Popover {{ background: {raised}; border: 1px solid {border_strong}; border-radius: 10px; }}
 #Palette {{ background: {raised}; border: 1px solid {border_strong}; border-radius: 12px; }}
-#Toast {{ background: {hover}; border: 1px solid {border_strong}; border-radius: 10px; }}
+#Toast {{ background: {raised}; border: 1px solid {border_strong}; border-radius: {radius}px; }}
+#Toast QLabel {{ background: transparent; font-size: {size}px; }}
 #EmptyState {{ background: transparent; }}
 
 /* Text */

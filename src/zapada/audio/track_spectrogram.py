@@ -19,7 +19,7 @@ from zapada.separation.curated_tracks import read_current_curated_tracks
 from zapada.separation.grouping import read_grouping_settings
 from zapada.separation.stems import read_manifest_or_none
 from zapada.transcription.section_split import line_files
-from zapada.transcription.track_notes import UNIT_SEPARATOR, read_tracks_manifest
+from zapada.transcription.track_notes import UNIT_SEPARATOR, read_current_tracks_manifest
 from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ def track_audio_files(paths: WorkPaths) -> dict[str, Path]:
         return {}
     curated = read_current_curated_tracks(paths.curation_file, read_grouping_settings())
     sources = mix_source_paths(paths, manifest, curated,
-                               line_files(tracks_manifest := read_tracks_manifest(paths),
+                               line_files(tracks_manifest := read_current_tracks_manifest(paths),
                                           shown_sections(curated, tracks_manifest)))
     return {track: Path(file) for track, file in sources.items()}
 

@@ -73,7 +73,7 @@ from zapada.separation.recuration import recurate_work
 from zapada.separation.stem_curation import SENSITIVITIES
 from zapada.separation.stems import present_children, read_manifest_or_none
 from zapada.transcription.section_split import line_files, section_lines_of
-from zapada.transcription.track_notes import read_tracks_manifest
+from zapada.transcription.track_notes import read_current_tracks_manifest
 from zapada.works.work import WorkPaths, resolve_work_path
 
 logger = logging.getLogger(__name__)
@@ -472,7 +472,7 @@ class MixControlMixin:
         present = {*self._stem_names, *self._curated_mix.parents}
         if self._mix_paths is not None and self._stem_names:
             try:
-                manifest = read_tracks_manifest(self._mix_paths)
+                manifest = read_current_tracks_manifest(self._mix_paths)
             except CodedError as error:
                 logger.error("Could not read the lines of %s: %s", self._mix_paths.root, error.info)
                 self._report_error(error.info)

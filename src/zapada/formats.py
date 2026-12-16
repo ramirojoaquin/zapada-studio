@@ -16,7 +16,7 @@ import json
 import logging
 from pathlib import Path
 
-from zapada.errors import CodedError
+from zapada.errors import CodedError, ErrorInfo
 
 LOGGER = logging.getLogger(__name__)
 
@@ -45,8 +45,10 @@ def outdated_format_error(path: Path, found: object) -> CodedError:
     return CodedError(OUTDATED_FORMAT, path=str(path), version=str(found))
 
 
-def is_outdated_format(error: CodedError) -> bool:
-    return error.info.code == OUTDATED_FORMAT
+def is_outdated_format(error: CodedError | ErrorInfo) -> bool:
+    """Whether the error says a file is of another format (as raised, or as it travels to the interface)."""
+    info = error.info if isinstance(error, CodedError) else error
+    return info.code == OUTDATED_FORMAT
 
 
 def declares_other_version(payload: object, version: int) -> bool:

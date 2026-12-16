@@ -41,7 +41,7 @@ from zapada.transcription.note_choices import (
 from zapada.transcription.track_notes import (
     available_engines,
     candidates_file,
-    read_tracks_manifest,
+    read_current_tracks_manifest,
     transcription_engine,
 )
 from zapada.works.parts import Part
@@ -84,7 +84,7 @@ def read_note_choice_state(paths: WorkPaths, part: Part | None, is_transcribing:
     engines = available_engines(instrument) if instrument is not None else []
     if not engines:
         return None
-    entry = read_tracks_manifest(paths)["tracks"].get(part.track)
+    entry = read_current_tracks_manifest(paths)["tracks"].get(part.track)
     if not isinstance(entry, dict):
         return None
     is_same_instrument = entry.get("instrument") == part.instrument

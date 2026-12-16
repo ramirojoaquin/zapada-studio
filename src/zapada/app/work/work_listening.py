@@ -15,6 +15,7 @@ from zapada.app.ui.track_visuals import track_label_of
 from zapada.audio.live_voices import PlanTrack, PlaybackPath, plan_midi_playback, read_voice_notes
 from zapada.audio.part_audio import list_note_parts, read_part_notes, resolve_part_sound
 from zapada.errors import CodedError, ErrorInfo
+from zapada.formats import is_outdated_format
 from zapada.runtime.resource_budget import RAM_MARGIN_MB, read_available_ram_mb
 
 if TYPE_CHECKING:
@@ -292,8 +293,16 @@ class WorkListeningMixin(WorkViewHost):
 
     def _on_parts_render_failed(self, error: ErrorInfo) -> None:
         self.audio_panel.set_status(lambda: error_text(error))
+        self._post_render_error(error)
+        self._keep_sources_after_failed_render(error)
+
+    def _post_render_error(self, error: ErrorInfo) -> None:
+        """Tells the person why the audio of the parts failed, except when a file is of an older format: its step shows
+        as outdated and the Reprocess notice already offers to redo it."""
+        if is_outdated_format(error):
+            logger.info("Audio of the parts of %s needs a step made again: %s", self.paths.root, error)
+            return
         self.message_posted.emit(error_text(error))
-        self._keep_sources_after_failed_render()
 
     def _explain_no_note_source(self) -> None:
         self.audio_panel.set_status(
@@ -314,15 +323,16 @@ class WorkListeningMixin(WorkViewHost):
 
     def _on_live_piano_failed(self, error: ErrorInfo) -> None:
         """Warned once and the WAV takes over; a work without a WAV explains why it is silent."""
-        self.message_posted.emit(error_text(error))
+        self._post_render_error(error)
         if self.controller.is_silent_source():
             self._explain_missing_audio()
         self._rerender_current_mode()
 
-    def _keep_sources_after_failed_render(self) -> None:
+    def _keep_sources_after_failed_render(self, error: ErrorInfo) -> None:
         """A work with tracks keeps the source the person chose for each one: the tracks whose MIDI could not be
         rendered play their recording for now (the engine only plays a MIDI that exists) and a notice names them. A
-        work without tracks has a single audio, so it goes back to the original."""
+        work without tracks has a single audio, so it goes back to the original. A render that failed on a file of an
+        older format names nobody: the Reprocess notice already says what to do."""
         if not self.controller.mix_track_ids():
             if not self.chosen_source() and not self.controller.part_render_tracks():
                 self._fall_back_to_original()
@@ -330,7 +340,7 @@ class WorkListeningMixin(WorkViewHost):
         self._pending_mode = None
         missing = [track for track in self.controller.midi_source_tracks()
                    if track not in self.controller.part_render_tracks()]
-        if missing:
+        if missing and not is_outdated_format(error):
             names = ", ".join(track_label_of(self.mix.tree, track) for track in missing)
             self.message_posted.emit(translate(
                 "WorkView", "The MIDI of these tracks could not be rendered and they play their recording for now: "
@@ -338,8 +348,8 @@ class WorkListeningMixin(WorkViewHost):
 
     def _on_render_failed(self, error: ErrorInfo) -> None:
         if self.controller.mix_track_ids():
-            self._keep_sources_after_failed_render()
+            self._keep_sources_after_failed_render(error)
         else:
             self._fall_back_to_original()
         self.audio_panel.set_status(error_text(error))
-        self.message_posted.emit(error_text(error))
+        self._post_render_error(error)

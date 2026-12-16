@@ -63,7 +63,7 @@ from zapada.transcription.track_notes import (
     UNIT_SEPARATOR,
     UNKNOWN_INSTRUMENT_PROFILE,
     is_derived_track,
-    read_tracks_manifest,
+    read_current_tracks_manifest,
     track_notes_file,
     track_source,
 )
@@ -247,7 +247,7 @@ def available_parts(work_root: Path, grouping: GroupingSettings | None = None,
     if manifest is None:
         return [mix_part(paths)]
     grouping = grouping or read_grouping_settings()
-    tracks_manifest = read_tracks_manifest(paths)
+    tracks_manifest = read_current_tracks_manifest(paths)
     transcribed = tracks_manifest["tracks"]
     curation = read_current_stem_curation(paths.curation_file)
     curated = read_current_curated_tracks(paths.curation_file, grouping)

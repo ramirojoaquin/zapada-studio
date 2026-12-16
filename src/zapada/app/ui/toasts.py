@@ -1,6 +1,8 @@
 """Non-blocking notices (toasts) stacked at the bottom right of an area without controls (the one the window
 provides: the stage when a work is open, so they do not cover the transport, the sidebar or the jobs panel); they
-go away on their own with a fade, except those with a button, which wait for the person to act or close them."""
+go away on their own with a fade, except those with a button, which wait for the person to act or close them.
+They look like the rest of the app: the raised surface with its border and radius, the first button as the primary
+button of the dialogs and the others as secondary ones, the close button as the icon buttons."""
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
@@ -14,7 +16,7 @@ from zapada.app.ui.icons import solid_icon
 from zapada.app.ui.live_text import Text, bind_text
 
 TOAST_KINDS = {
-    "info": ("ph.info", theme.TEXT_MUTED),
+    "info": ("ph.info", theme.ACCENT_TEXT),
     "success": ("ph.check-circle", theme.SUCCESS),
     "error": ("ph.warning-circle", theme.DANGER),
 }
@@ -58,12 +60,12 @@ class Toast(QFrame):
             row = QHBoxLayout()
             row.setContentsMargins(0, 0, 0, 0)
             row.setSpacing(theme.SPACE_2)
-            for label, callback in buttons:
+            for position, (label, callback) in enumerate(buttons):
                 action = QPushButton(label)
                 action.setProperty("size", "small")
-                action.setProperty("variant", "ghost")
+                if position == 0:
+                    action.setProperty("variant", "primary")
                 action.setCursor(Qt.CursorShape.PointingHandCursor)
-                action.setFocusPolicy(Qt.FocusPolicy.NoFocus)
                 action.clicked.connect(callback)
                 action.clicked.connect(self.dismiss)
                 row.addWidget(action)

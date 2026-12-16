@@ -6,6 +6,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
 from zapada.app.ui import toasts
+from zapada.app.ui.controls import IconButton
 from zapada.app.ui.toasts import MAX_TOASTS, ToastHost
 
 
@@ -63,3 +64,21 @@ def test_a_toast_with_a_button_waits_for_the_person_and_an_info_one_goes_away(qt
     QTest.mouseClick(actionable.action_buttons[0], Qt.MouseButton.LeftButton)
     assert clicked == [1]
     qtbot.waitUntil(lambda: actionable not in host.toasts(), timeout=3000)
+
+
+def test_clicking_the_action_runs_it_and_closes_the_toast_and_the_close_button_closes_another(qtbot) -> None:
+    window = make_window(qtbot)
+    host = window.host
+    clicked = []
+    actionable = host.show_message("2 steps made by an older version",
+                                   actions=[("Reprocess", lambda: clicked.append(1))])
+    plain = host.show_message("Saved")
+    qtbot.wait(50)
+    button = actionable.action_buttons[0]
+    assert button.property("variant") == "primary"
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert clicked == [1]
+    qtbot.waitUntil(lambda: actionable not in host.toasts(), timeout=3000)
+    close = plain.findChild(IconButton)
+    QTest.mouseClick(close, Qt.MouseButton.LeftButton)
+    qtbot.waitUntil(lambda: plain not in host.toasts(), timeout=3000)

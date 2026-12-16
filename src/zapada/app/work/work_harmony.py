@@ -23,6 +23,7 @@ from zapada.app.ui.live_text import translate
 from zapada.app.viewers.note_sources import load_measure_times
 from zapada.chords.document import ChordsDocument, chord_symbols_by_duration, document_key, read_chords_file
 from zapada.errors import CodedError
+from zapada.formats import is_outdated_format
 from zapada.lyrics.timeline import read_lyric_lines
 from zapada.score.harmony import find_key
 from zapada.structure.document import StructureDocument, read_structure_file, write_structure_file
@@ -89,8 +90,12 @@ class WorkHarmonyMixin(WorkViewHost):
         try:
             return read(path)
         except CodedError as error:
-            logger.warning("Could not read the %s of %s: %s", name, path, error)
-            self.message_posted.emit(exception_text(error))
+            if is_outdated_format(error):
+                # Its step shows as outdated and the Reprocess notice offers to make it again.
+                logger.info("The %s of %s needs its step made again: %s", name, path, error)
+            else:
+                logger.warning("Could not read the %s of %s: %s", name, path, error)
+                self.message_posted.emit(exception_text(error))
             return None
 
     def apply_chord_view_settings(self) -> None:

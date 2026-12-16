@@ -32,7 +32,7 @@ from zapada.transcription.track_notes import (
     SWIFT_F0,
     TRANSKUN,
     YOURMT3,
-    read_tracks_manifest,
+    read_current_tracks_manifest,
 )
 from zapada.works.parts import MIX_PART, available_parts, sounding_parts
 from zapada.works.work import PIANO_STEM_SOURCE, WorkPaths
@@ -87,7 +87,7 @@ def harmony_parts(paths: WorkPaths) -> list[HarmonyPart]:
     separated tracks. A broken tracks.json or curation.json is logged and gives none: the chords use the audio."""
     try:
         parts = sounding_parts(available_parts(paths.root))
-        manifest = read_tracks_manifest(paths)["tracks"]
+        manifest = read_current_tracks_manifest(paths)["tracks"]
     except CodedError as error:
         LOGGER.warning("The parts of %s cannot be read, the chords use the audio alone: %s", paths.root, error)
         return []

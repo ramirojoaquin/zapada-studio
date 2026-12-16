@@ -41,6 +41,12 @@ def test_only_a_declared_other_version_is_an_older_format(tmp_path):
         assert formats.is_outdated_format(caught.value)
 
 
+def test_the_error_is_recognized_as_raised_and_as_it_travels_to_the_interface(tmp_path):
+    outdated = formats.outdated_format_error(tmp_path / "a.json", OLD)
+    assert formats.is_outdated_format(outdated) and formats.is_outdated_format(outdated.info)
+    assert not formats.is_outdated_format(CodedError("curation-unreadable", path=str(tmp_path / "a.json")).info)
+
+
 def test_a_file_is_outdated_only_when_it_declares_another_version(tmp_path):
     path = tmp_path / "a.json"
     assert not formats.is_format_outdated(path, 1)

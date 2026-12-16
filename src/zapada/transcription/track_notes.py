@@ -297,14 +297,15 @@ def empty_tracks_manifest() -> dict:
 
 
 def read_current_tracks_manifest(paths: WorkPaths) -> dict:
-    """tracks.json for a step that writes it: one of an older format has no decisions to keep and counts as empty
-    (the step writes it again in the current format)."""
+    """tracks.json as the work shows it and as the step that writes it reads it: one of an older format has no
+    decisions to keep and counts as empty (the step writes it again in the current format; until then the work shows
+    its tracks as the separation left them and the Reprocess notice offers the step)."""
     try:
         return read_tracks_manifest(paths)
     except CodedError as error:
         if not is_outdated_format(error):
             raise
-        LOGGER.info("Writing %s again from scratch: %s", paths.tracks_manifest_file, error)
+        LOGGER.info("Taking %s as empty until its step is made again: %s", paths.tracks_manifest_file, error)
         return empty_tracks_manifest()
 
 
