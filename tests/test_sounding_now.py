@@ -217,12 +217,9 @@ def test_the_fingering_panel_and_its_roll_show_the_step_that_sounds(name, viewer
         assert len(expected) <= 1
         position = line.sounding_index(seconds)
         assert ([position] if position >= 0 else []) == expected.tolist(), seconds
-        step, is_coming = panel_state(viewer, line, seconds)
-        if len(expected):
-            assert step is line.steps[expected[0]] and not is_coming, seconds
-        elif step is not None:
-            upcoming = line.next_index(seconds)
-            assert is_coming and step is line.steps[upcoming] and line.starts[upcoming] > seconds, seconds
+        # The panel shows the sounding step and nothing while nothing sounds: what comes is only cued.
+        step = panel_state(viewer, line, seconds)
+        assert step is (line.steps[expected[0]] if len(expected) else None), seconds
         lit = lane.sounding_positions(seconds)
         assert lane.notes.starts[lit].tolist() == line.starts[expected].tolist(), seconds
 
@@ -237,7 +234,7 @@ def test_the_bandoneon_lights_every_button_that_sounds(name):
                for step, note in line.sounding_notes(seconds)]
         assert sorted(lit) == expected.tolist(), seconds
         if len(expected):
-            assert panel_state(BANDONEON_VIEWER, line, seconds)[1] is False
+            assert panel_state(BANDONEON_VIEWER, line, seconds) is not None
 
 
 # Percussion: claves, cowbell and hand drums together, a shaker roll after them and the snare a beat later.

@@ -27,7 +27,7 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.ui.live_text import translate
-from zapada.app.viewers.approach_cues import UPCOMING, CueSpot, RingTargets, paint_cues
+from zapada.app.viewers.approach_cues import RING_STROKE, UPCOMING, CueSpot, RingTargets, paint_cues
 from zapada.app.viewers.note_index import pitch_class_name, pitch_name
 from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes
@@ -67,8 +67,6 @@ from zapada.app.viewers.strings.string_layout import (
     MIN_LANE_HEIGHT,
     MIN_PANEL_WIDTH,
     MIN_VIBRATION_STRENGTH,
-    NEXT_DOT_RADIUS,
-    NEXT_RING_WIDTH,
     NOTE_LANE,
     NOTE_PANEL_HEIGHT,
     NOTES,
@@ -77,8 +75,6 @@ from zapada.app.viewers.strings.string_layout import (
     OPEN_DOT_RADIUS,
     PANEL_GAP,
     PANEL_WIDTH,
-    RING_COS,
-    RING_SIN,
     STRING_COLOR,
     STRUM_LANE,
     TABLATURE_LANE,
@@ -121,12 +117,12 @@ class StringSceneError(ValueError):
 
 @dataclass(frozen=True)
 class LitState:
-    """What a string viewer lights at an instant: the board it shows, the notes that sound, the next attack and the
-    alternative places of the sounding notes."""
+    """What a string viewer lights at an instant: the board it shows, the notes that sound, the coming notes whose cue
+    shows (they attack within the Upcoming window) and the alternative places of the sounding notes."""
 
     board: Board
     sounding: np.ndarray
-    upcoming: list[int]
+    cued: list[int]
     alternatives: tuple[AlternativePlace, ...]
 
 
@@ -467,22 +463,18 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self._check_scene()
         ratio = self.devicePixelRatioF()
         now = self.clock.now()
-        notes = self.scene.notes
         state = self.lit_state(now)
-        board, sounding, upcoming = state.board, state.sounding, state.upcoming
+        board, sounding = state.board, state.sounding
         chord = self._context_chord(now, sounding)
         self._paint_board(batch, board, ratio, now, sounding, chord)
         self._paint_alternatives(batch, board, state.alternatives)
-        taken = {(int(notes.strings[index]), int(notes.frets[index])) for index in sounding}
-        for index in upcoming:
-            if (int(notes.strings[index]), int(notes.frets[index])) not in taken:
-                self._paint_next_dot(batch, board, int(index), chord, ratio)
         for index in sounding:
             self._paint_dot(batch, board, int(index), chord, ratio)
+        # A coming note has no mark of its own on the neck: only its closing ring, within the Upcoming window.
         paint_cues(batch, self._cue_targets, lambda place: self._cue_place(board, place), now)
         self._paint_legend(batch, board, now, chord, ratio)
         if self.panel_width():
-            self._paint_panel(batch, board, now, sounding, upcoming, chord, ratio)
+            self._paint_panel(batch, board, now, sounding, chord, ratio)
         lane = self.lane_rect()
         if lane is not None and self.notes_mode:
             self._paint_roll_lane(batch, renderer, lane, now, ratio)
@@ -492,26 +484,26 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
             atlas.register(renderer)
 
     def lit_state(self, now: float) -> LitState:
-        """What is lit at `now`: the board window, the notes that sound, the next attack and the alternative places.
-        The alternatives come from the sounding notes of this very state, never from another query, so they appear and
-        disappear with their main note."""
+        """What is lit at `now`: the board window, the notes that sound, the coming notes with a cue and the
+        alternative places. The alternatives come from the sounding notes of this very state, never from another
+        query, so they appear and disappear with their main note."""
         notes = self.scene.notes
         sounding = notes.sounding(now) if len(notes) else np.zeros(0, dtype=np.int64)
-        upcoming = self._upcoming(now, sounding)
-        board = self.board(*self._lit_window(sounding, upcoming))
-        upcoming = [index for index in upcoming if self.is_main_visible(board.first_fret, board.count, index)]
-        return LitState(board, sounding, upcoming, self.alternative_places(board, sounding))
+        cued = self._cued(now)
+        board = self.board(*self._lit_window(sounding, cued))
+        cued = [index for index in cued if self.is_main_visible(board.first_fret, board.count, index)]
+        return LitState(board, sounding, cued, self.alternative_places(board, sounding))
 
-    def _lit_window(self, sounding: np.ndarray, upcoming: list[int]) -> tuple[int, int]:
-        """The fret window of what is lit: it shows the next attack too, unless that would push a sounding note out of
-        the neck: what sounds always has priority over what comes next."""
+    def _lit_window(self, sounding: np.ndarray, cued: list[int]) -> tuple[int, int]:
+        """The fret window of what is lit: it also shows the notes whose cue is closing, unless that would push a
+        sounding note out of the neck: what sounds always has priority over what comes next."""
         notes = self.scene.notes
 
         def window(indexes, keeps_all: bool) -> tuple[int, int]:
             return self.fret_window([int(notes.frets[index]) for index in indexes],
                                     any(int(notes.fingers[index]) == 0 for index in indexes), keeps_all)
 
-        first, count = window([*sounding, *upcoming], False)
+        first, count = window([*sounding, *cued], False)
         if all(self.is_main_visible(first, count, int(index)) for index in sounding):
             return first, count
         return window(sounding, True)
@@ -543,19 +535,23 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
                 places.append(AlternativePlace(int(index), string, fret))
         return tuple(places)
 
-    def _upcoming(self, now: float, sounding: np.ndarray) -> list[int]:
-        """What comes next: the next attack (guitar and ukulele) or the next 3 notes (bass and bowed); nothing while the
-        upcoming notes are hidden."""
+    def _cued(self, now: float) -> list[int]:
+        """The coming notes whose cue shows at `now`: those attacking within the Upcoming window (none with No cue)."""
         notes = self.scene.notes
         if not len(notes) or not UPCOMING.is_shown:
             return []
-        if self.kind in (GUITAR_KIND, UKULELE_KIND):
-            events = notes.upcoming_events(now, 1)
-            return [index for event in events for index in notes.event_notes(event)]
-        events = notes.upcoming_events(now, UPCOMING_NOTES)
-        # From the bass, the lowest note of each attack; from the bowed ones, the note of the line (it goes first,
-        # before its double stop).
-        return [notes.event_notes(event)[0] for event in events]
+        first = int(np.searchsorted(notes.starts, now, side="right"))
+        last = int(np.searchsorted(notes.starts, now + UPCOMING.seconds, side="right"))
+        return list(range(first, last))
+
+    def next_note_names(self, now: float) -> list[str]:
+        """The names of the next 3 attacks (from the bass, its lowest note; from the bowed ones, the note of the line,
+        which goes before its double stop), for the legend and the panel; none with No cue."""
+        notes = self.scene.notes
+        if not len(notes) or not UPCOMING.is_shown:
+            return []
+        return [self._next_note_name(notes.event_notes(event)[0])
+                for event in notes.upcoming_events(now, UPCOMING_NOTES)]
 
     def _context_chord(self, now: float, sounding: np.ndarray) -> ChordReading | None:
         """The chord the degrees are read with: that of the part (guitar, ukulele) or, on the bass, that of the
@@ -758,30 +754,11 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         if label:
             self._centered(self._dot, batch, label, x, y + 4.5, DOT_INK, ratio)
 
-    def _paint_next_dot(self, batch: QuadBatch, board: Board, index: int, chord: ChordReading | None,
-                        ratio: float) -> None:
-        """What comes next: a faint filled dot with a thin solid outline (the legend shows the same swatch). Never a
-        dashed ring, which is how the alternatives of a sounding note look."""
-        x, y = self._note_point(board, index)
-        radius = OPEN_CHIP_RADIUS + 4 if self._is_on_chip(index) else NEXT_DOT_RADIUS
-        self._add_next_swatch(batch, x, y, radius)
-        label = self._label(index, chord)
-        if label and not self._is_on_chip(index):
-            outline = QColor(self.color)
-            outline.setAlpha(170)
-            self._centered(self._title, batch, label, x, y + 4, outline, ratio)
-
-    def _add_next_swatch(self, batch: QuadBatch, x: float, y: float, radius: float) -> None:
-        """The faint fill and the thin solid ring of what comes next (over whatever is below, like an open chip)."""
-        fill = QColor(self.color)
-        fill.setAlpha(40)
-        batch.add_rect(x - radius, y - radius, 2 * radius, 2 * radius, fill, radius)
-        outline = QColor(self.color)
-        outline.setAlpha(150)
-        half = NEXT_RING_WIDTH / 2
-        beads = np.column_stack([x + radius * RING_COS - half, y + radius * RING_SIN - half,
-                                 np.full(len(RING_COS), NEXT_RING_WIDTH), np.full(len(RING_COS), NEXT_RING_WIDTH)])
-        batch.add_shapes(beads, premultiplied(outline), radius=half)
+    @staticmethod
+    def _add_cue_swatch(batch: QuadBatch, x: float, y: float, radius: float) -> None:
+        """The legend's swatch of what comes next: the Upcoming ring itself, a thin outline in the accent color."""
+        batch.add_rings(np.array([[x - radius, y - radius, 2 * radius, 2 * radius]]),
+                        premultiplied(theme.ACCENT), RING_STROKE, radius)
 
     def _paint_alternatives(self, batch: QuadBatch, board: Board, places: tuple[AlternativePlace, ...]) -> None:
         """The alternative places of the sounding notes: a dashed ring in the color of the note."""
@@ -803,7 +780,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         x += 16 + self._caption.add_text(batch, sounding_text, x + 16, baseline, theme.TEXT_MUTED, ratio)
         following = self._following_text(now, chord)
         if following:
-            self._add_next_swatch(batch, x + 19, baseline - 4, 5.5)
+            self._add_cue_swatch(batch, x + 19, baseline - 4, 5.5)
             self._caption.add_text(batch, following, x + 30, baseline, theme.TEXT_MUTED, ratio)
         hint = {FINGERS: translate("StringViewer", "Number: left-hand finger"),
                 NOTES: translate("StringViewer", "Letter: note name"),
@@ -814,9 +791,12 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
             self._caption.add_text(batch, hint, right - width, baseline, theme.TEXT_FAINT, ratio)
 
     def _following_text(self, now: float, chord: ChordReading | None) -> str:
+        """What comes next, in words (nothing with No cue: the part is played from memory or by ear)."""
         notes = self.scene.notes
         if not len(notes):
             return translate("StringViewer", "No notes to show")
+        if not UPCOMING.is_shown:
+            return ""
         if self.kind in (GUITAR_KIND, UKULELE_KIND):
             following = next_chord(notes, now, chord)
             if following is not None:
@@ -824,8 +804,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
                 return translate("StringViewer",
                                  "Next {chord}, in {seconds} s").format(chord=self._chord_text(following[1].symbol),
                                                                  seconds=f"{seconds:.1f}")
-        names = [self._next_note_name(notes.event_notes(event)[0])
-                 for event in notes.upcoming_events(now, UPCOMING_NOTES)]
+        names = self.next_note_names(now)
         if not names:
             return ""
         return translate("StringViewer", "Next {notes}").format(notes=", ".join(names))

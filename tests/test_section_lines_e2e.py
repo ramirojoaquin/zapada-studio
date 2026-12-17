@@ -93,7 +93,7 @@ def test_valves_stacks_the_section_lines_and_reads_a_single_one_from_the_part_me
     assert stage.slots == (StageSlot("valves", "other~2"),)
     qtbot.waitUntil(lambda: not canvas.rows and len(view.fingering.line("valves")) == 8, timeout=15000)
     assert view.fingering.context("valves").instrument.id == "trumpet-bb"
-    assert canvas.panel_state(0.2)[0] is not None
+    assert canvas.panel_state(0.2) is not None
 
 
 def test_the_voice_viewer_paints_each_line_of_the_section(qtbot, window, tmp_path):

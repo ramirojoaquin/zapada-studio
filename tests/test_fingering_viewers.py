@@ -106,9 +106,9 @@ def test_the_alto_sax_marks_the_keys_of_the_fingering():
     _, places = woodwind_geometry(diagram_rect(scene), instrument.fingering_table)
     for key_id, (center, _) in places.items():
         assert is_tinted(pixel(image, center), theme.ACCENT) == (key_id in pressed), key_id
-    lines = info_lines(scene.context, line.steps[0], False)
+    lines = info_lines(scene.context, line.steps[0])
     assert lines.note == "Bb4" and lines.other_pitch == "Concert C#4"
-    concert = info_lines(PanelContext(WOODWIND_VIEWER, instrument, PITCH_CONCERT, "C", 0), line.steps[0], False)
+    concert = info_lines(PanelContext(WOODWIND_VIEWER, instrument, PITCH_CONCERT, "C", 0), line.steps[0])
     assert concert.note == "C#4" and concert.other_pitch == "Written Bb4"
 
 
@@ -121,14 +121,14 @@ def test_what_the_table_does_not_cover_invents_no_keys():
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.2)
     _, places = woodwind_geometry(diagram_rect(scene), instrument.fingering_table)
     assert not any(is_tinted(pixel(image, center), theme.ACCENT) for center, _ in places.values())
-    warnings = info_lines(scene.context, line.steps[0], False).warnings
+    warnings = info_lines(scene.context, line.steps[0]).warnings
     assert warnings[0][0] == "Not in the fingering table: no fingering shown"
 
 
 def test_a_doubtful_note_says_so():
     line = build_woodwind_line(*melody("C7"), CATALOG.get("flute"))
     assert line.steps[0].fingering.is_doubtful
-    warnings = info_lines(scene_for(WOODWIND_VIEWER, "flute", line).context, line.steps[0], False).warnings
+    warnings = info_lines(scene_for(WOODWIND_VIEWER, "flute", line).context, line.steps[0]).warnings
     assert warnings[0][0].startswith("In doubt: ")
 
 
@@ -170,7 +170,7 @@ def test_the_harmonica_marks_the_hole_and_the_direction():
     for hole, rect in geometry.holes.items():
         corner = QPointF(rect.left() + 6, rect.top() + 6)
         assert is_tinted(pixel(image, corner), theme.ACCENT) == (hole == 2), hole
-    assert info_lines(scene.context, line.steps[0], False).fingering == "-2  Draw"
+    assert info_lines(scene.context, line.steps[0]).fingering == "-2  Draw"
 
 
 def test_the_bandoneon_lights_the_chord_buttons_in_the_bellows_color():
@@ -179,8 +179,8 @@ def test_the_bandoneon_lights_the_chord_buttons_in_the_bellows_color():
     pitches = np.array([parse_note(name) for name in ("C3", "E4", "G4")])
     line = build_bandoneon_line(starts, starts + 1.0, pitches, instrument)
     scene = scene_for(BANDONEON_VIEWER, "bandoneon", line)
-    step, is_next = scene.panel_state(1.5)
-    assert not is_next and len(step.notes) == 3
+    step = scene.panel_state(1.5)
+    assert len(step.notes) == 3
     lit = {(note.choice.chosen.hand, note.choice.chosen.number) for note in step.notes}
     color = OPENING_COLOR if step.direction == "open" else theme.VIOLET
     image = render_frame(QuadFrame(scene), WIDTH, HEIGHT, 1.5)
@@ -193,13 +193,13 @@ def test_the_bandoneon_lights_the_chord_buttons_in_the_bellows_color():
     assert sum(is_tinted(pixel(image, center), color) for center in others) <= 2 * len(step.notes)
 
 
-def test_without_a_note_the_panel_previews_the_coming_one():
+def test_without_a_note_the_panel_shows_none_and_never_the_coming_one():
     line = build_brass_line(*melody("C4", first=2.0), CATALOG.get("trumpet-bb"))
     scene = scene_for(VALVES_VIEWER, "trumpet-bb", line)
-    assert scene.panel_state(1.0) == (line.steps[0], True)
-    assert scene.panel_state(0.0) == (None, False)
-    assert scene.panel_state(2.2) == (line.steps[0], False)
-    assert info_lines(scene.context, line.steps[0], True).caption == "Next: Trumpet in B flat"
+    assert scene.panel_state(1.9) is None
+    assert scene.panel_state(0.0) is None
+    assert scene.panel_state(2.2) == line.steps[0]
+    assert info_lines(scene.context, None).caption == "Trumpet in B flat"
 
 
 def test_the_viewers_build_the_line_with_the_options_and_notify():

@@ -4710,7 +4710,7 @@
     </message>
     <message>
         <location filename="../viewers/winds/button_tablature.py" line="57"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="901"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="888"/>
         <source>Bass</source>
         <translation>Bas</translation>
     </message>
@@ -4720,52 +4720,52 @@
         <translation>Akkord</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="163"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="160"/>
         <source>Written {note}</source>
         <translation>Noteret {note}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="165"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="162"/>
         <source>Concert {note}</source>
         <translation>Klingende {note}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="171"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="168"/>
         <source>Octave shift {octaves:+d}</source>
         <translation>Oktavforskydning {octaves:+d}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="184"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="181"/>
         <source>Not in the fingering table: no fingering shown</source>
         <translation>Ikke i gribetabellen: ingen gribning vist</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="184"/>
         <source>Register {register}</source>
         <translation>Register {register}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="192"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="189"/>
         <source>In doubt: {reason}</source>
         <translation>I tvivl: {reason}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="201"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="198"/>
         <source>No valve or slide gives this note</source>
         <translation>Ingen ventil eller trækstang giver denne tone</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="206"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="203"/>
         <source>Harmonica in {key}</source>
         <translation>Mundharmonika i {key}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="209"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="206"/>
         <source>No hole gives this note in this key</source>
         <translation>Intet hul giver denne tone i denne toneart</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="190"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="187"/>
         <source>(%n alternates)</source>
         <translation>
             <numerusform>(%n alternativ)</numerusform>
@@ -4773,8 +4773,8 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="214"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="848"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="211"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="835"/>
         <source>System {system}, %n rows</source>
         <translation>
             <numerusform>System {system}, %n række</numerusform>
@@ -4782,79 +4782,74 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="220"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="217"/>
         <source>Opening the bellows</source>
         <translation>Åbner bælgen</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="221"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="218"/>
         <source>Closing the bellows</source>
         <translation>Lukker bælgen</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="229"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="226"/>
         <source>Left hand {buttons}</source>
         <translation>Venstre hånd {buttons}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="256"/>
-        <source>Next: {instrument}</source>
-        <translation>Næste: {instrument}</translation>
-    </message>
-    <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="270"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="265"/>
         <source>Row {row}, button {number}</source>
         <translation>Række {row}, knap {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="273"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="268"/>
         <source>(also row {row})</source>
         <translation>(også række {row})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="282"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="277"/>
         <source>Position {position}</source>
         <translation>Position {position}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="287"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="282"/>
         <source>Trigger, valves {valves}</source>
         <translation>Trigger, ventiler {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="288"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="283"/>
         <source>Trigger, open</source>
         <translation>Trigger, åben</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="290"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="285"/>
         <source>Valves {valves}</source>
         <translation>Ventiler {valves}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="291"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="286"/>
         <source>Open</source>
         <translation>Åben</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="294"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="289"/>
         <source>(also {options})</source>
         <translation>(også {options})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="636"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="294"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="630"/>
         <source>Blow</source>
         <translation>Blæs</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="637"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="294"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="631"/>
         <source>Draw</source>
         <translation>Træk</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_diagrams.py" line="302"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="297"/>
         <source>bend %n semitones</source>
         <translation>
             <numerusform>bend %n halvtone</numerusform>
@@ -4862,173 +4857,173 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="304"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="299"/>
         <source>slide in</source>
         <translation>træk ind</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="645"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="639"/>
         <source>Slide</source>
         <translation>Træk</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="740"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="728"/>
         <source>Left hand</source>
         <translation>Venstre hånd</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="741"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="729"/>
         <source>Right hand</source>
         <translation>Højre hånd</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="795"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="783"/>
         <source>Opening</source>
         <translation>Åbner</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="795"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="783"/>
         <source>Closing</source>
         <translation>Lukker</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="900"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="887"/>
         <source>Counterbass</source>
         <translation>Kontrabas</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="902"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="889"/>
         <source>Major</source>
         <translation>Dur</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="903"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="890"/>
         <source>Minor</source>
         <translation>Mol</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="904"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="891"/>
         <source>7th</source>
         <translation>7</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="905"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="892"/>
         <source>Dim.</source>
         <translation>Formind.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="911"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="898"/>
         <source>Counterbass {note} (column {root})</source>
         <translation>Kontrabas {note} (kolonne {root})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="912"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="899"/>
         <source>Bass {root}</source>
         <translation>Bas {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="913"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="900"/>
         <source>Major chord {root}</source>
         <translation>Durakkord {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="914"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="901"/>
         <source>Minor chord {root}</source>
         <translation>Molakkord {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="915"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="902"/>
         <source>7th chord {root}</source>
         <translation>Septimakkord {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="916"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="903"/>
         <source>Diminished chord {root}</source>
         <translation>Formindsket akkord {root}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="1005"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="992"/>
         <source>Right hand: treble keyboard</source>
         <translation>Højre hånd: diskanttangenter</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_diagrams.py" line="1007"/>
+        <location filename="../viewers/winds/fingering_diagrams.py" line="994"/>
         <source>Left hand: Stradella bass</source>
         <translation>Venstre hånd: Stradella-bas</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="508"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="538"/>
         <source>Instrument</source>
         <translation>Instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="509"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="539"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>Instrumentet, som denne stemme læses på. Vælg det, du spiller, så gribene passer til det.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="517"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="547"/>
         <source>the instrument of the part</source>
         <translation>stemmens instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="523"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="533"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="553"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="563"/>
         <source>Written</source>
         <translation>Noteret</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="524"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="554"/>
         <source>Show the note as written for this instrument</source>
         <translation>Vis tonen, som den er noteret for dette instrument</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="526"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="556"/>
         <source>Concert</source>
         <translation>Klingende</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="527"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="557"/>
         <source>Show the note as it sounds</source>
         <translation>Vis tonen, som den lyder</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="529"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
         <source>Written or Concert</source>
         <translation>Noteret eller Klingende</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="530"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
         <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
         <translation>Noteret viser noderne, som den, der spiller dette instrument, læser dem. Klingende viser noderne, som de lyder.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="541"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="571"/>
         <source>System {system}</source>
         <translation>System {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="543"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="573"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>Knappernes layout: system {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="546"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="576"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="547"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="577"/>
         <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
         <translation>Hvordan knapperne på din harmonika er placeret. Vælg det system, der passer til dit instrument.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="550"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="580"/>
         <source>the button system</source>
         <translation>knapsystemet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="555"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="585"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n række</numerusform>
@@ -5036,7 +5031,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="556"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="586"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>Keyboard med %n række knapper</numerusform>
@@ -5044,78 +5039,78 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="558"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="588"/>
         <source>Rows</source>
         <translation>Rækker</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="589"/>
         <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
         <translation>Hvor mange rækker knapper dit keyboard har. Vælg det antal, der passer til dit instrument.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="562"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="592"/>
         <source>the number of rows</source>
         <translation>antallet af rækker</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="568"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="598"/>
         <source>Writes the harmonic of each note beside its fingering in Roll (h3 is the third). The same fingering gives several notes: the harmonic tells how tight the lips go.</source>
         <translation>Skriver overtonen for hver node ved siden af grebet i Rulle (h3 er den tredje). Samme greb giver flere noder: overtonen viser, hvor stramt læberne spændes.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="566"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="567"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="596"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="597"/>
         <source>Harmonics</source>
         <translation>Overtoner</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="574"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="604"/>
         <source>harmonics off</source>
         <translation>overtoner fra</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="579"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="609"/>
         <source>Key</source>
         <translation>Toneart</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="580"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="610"/>
         <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
         <translation>Tonearten på din mundharmonika. Lad den stå på automatisk for at bruge den, der passer bedst til sangen.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="588"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="618"/>
         <source>the suggested key</source>
         <translation>den foreslåede toneart</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="615"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="645"/>
         <source>Auto ({key})</source>
         <translation>Auto ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="781"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="811"/>
         <source>{instrument} suggested by timbre and register (calculated, may have errors)</source>
         <translation>{instrument} foreslået ud fra klang og register (beregnet, kan indeholde fejl)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="785"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="815"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>{instrument} foreslået ud fra registeret (beregnet, kan indeholde fejl)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="788"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="818"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>Mundharmonika i {key} foreslået (beregnet, kan indeholde fejl)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="791"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="821"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Oktavforskydning {octaves:+d}: nogle toner passer ikke til dette instrument</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="794"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="824"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n tone uden gribning</numerusform>
@@ -9771,27 +9766,27 @@
         <translation>Streng {string}, finger {finger}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="248"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="273"/>
         <source>Valves {fingering}</source>
         <translation>Ventiler {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="250"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="275"/>
         <source>Slide position {fingering}</source>
         <translation>Trækposition {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="252"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="277"/>
         <source>Hole {fingering}</source>
         <translation>Hul {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="254"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="279"/>
         <source>Bass button {fingering}</source>
         <translation>Basknap {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="255"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="280"/>
         <source>Button {fingering}</source>
         <translation>Knap {fingering}</translation>
     </message>
@@ -13122,143 +13117,143 @@ Eksisterende værker flyttes ikke.</translation>
         <translation>Ingen akkorder at strumme i denne stemme</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="89"/>
+        <location filename="../viewers/strings/string_layout.py" line="85"/>
         <source>{ordinal} position</source>
         <translation>{ordinal} position</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="96"/>
+        <location filename="../viewers/strings/string_layout.py" line="92"/>
         <source>the root</source>
         <translation>grundtonen</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_layout.py" line="98"/>
+        <location filename="../viewers/strings/string_layout.py" line="94"/>
         <source>the {ordinal}</source>
         <translation>{ordinal}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="66"/>
+        <location filename="../viewers/strings/string_panel.py" line="68"/>
         <source>Next</source>
         <translation>Næste</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="73"/>
+        <location filename="../viewers/strings/string_panel.py" line="75"/>
         <source>Suggested pattern</source>
         <translation>Foreslået mønster</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="88"/>
+        <location filename="../viewers/strings/string_panel.py" line="90"/>
         <source>Double stop {note}: {place}</source>
         <translation>Dobbeltgreb {note}: {place}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="92"/>
+        <location filename="../viewers/strings/string_panel.py" line="94"/>
         <source>CHORD</source>
         <translation>AKKORD</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="95"/>
+        <location filename="../viewers/strings/string_panel.py" line="97"/>
         <source>{chord}: it is {role}</source>
         <translation>{chord}: det er {role}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="99"/>
+        <location filename="../viewers/strings/string_panel.py" line="101"/>
         <source>No chord to compare</source>
         <translation>Ingen akkord at sammenligne</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="102"/>
+        <location filename="../viewers/strings/string_panel.py" line="104"/>
         <source>POSITION</source>
         <translation>POSITION</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="104"/>
+        <location filename="../viewers/strings/string_panel.py" line="106"/>
         <source>Open string</source>
         <translation>Åben streng</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="108"/>
-        <location filename="../viewers/strings/string_viewer.py" line="831"/>
+        <location filename="../viewers/strings/string_panel.py" line="110"/>
+        <location filename="../viewers/strings/string_viewer.py" line="810"/>
         <source>Next {notes}</source>
         <translation>Næste {notes}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="117"/>
+        <location filename="../viewers/strings/string_panel.py" line="119"/>
         <source>String {string}, open</source>
         <translation>Streng {string}, åben</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="119"/>
+        <location filename="../viewers/strings/string_panel.py" line="121"/>
         <source>String {string}, finger {finger}</source>
         <translation>Streng {string}, finger {finger}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_panel.py" line="120"/>
+        <location filename="../viewers/strings/string_panel.py" line="122"/>
         <source>String {string}, fret {fret}, finger {finger}</source>
         <translation>Streng {string}, bånd {fret}, finger {finger}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="430"/>
+        <location filename="../viewers/strings/string_viewer.py" line="426"/>
         <source>guitar</source>
         <translation>guitar</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="430"/>
+        <location filename="../viewers/strings/string_viewer.py" line="426"/>
         <source>bass</source>
         <translation>bas</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="431"/>
+        <location filename="../viewers/strings/string_viewer.py" line="427"/>
         <source>ukulele</source>
         <translation>ukulele</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="432"/>
+        <location filename="../viewers/strings/string_viewer.py" line="428"/>
         <source>violin</source>
         <translation>violin</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="433"/>
+        <location filename="../viewers/strings/string_viewer.py" line="429"/>
         <source>This part has no {instrument} notes.</source>
         <translation>Denne stemme har ingen {instrument}-noder.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="435"/>
+        <location filename="../viewers/strings/string_viewer.py" line="431"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>Vælg {instrument}-stemmen, eller transskriber den fra menuen Stemme.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="802"/>
+        <location filename="../viewers/strings/string_viewer.py" line="779"/>
         <source>Sounding now</source>
         <translation>Lyder nu</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="808"/>
+        <location filename="../viewers/strings/string_viewer.py" line="785"/>
         <source>Number: left-hand finger</source>
         <translation>Tal: venstre hånds finger</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="809"/>
+        <location filename="../viewers/strings/string_viewer.py" line="786"/>
         <source>Letter: note name</source>
         <translation>Bogstav: tonenavn</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="810"/>
+        <location filename="../viewers/strings/string_viewer.py" line="787"/>
         <source>Degree in the chord</source>
         <translation>Trin i akkorden</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="819"/>
+        <location filename="../viewers/strings/string_viewer.py" line="797"/>
         <source>No notes to show</source>
         <translation>Ingen noder at vise</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="824"/>
+        <location filename="../viewers/strings/string_viewer.py" line="804"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>Næste {chord}, om {seconds} s</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="837"/>
+        <location filename="../viewers/strings/string_viewer.py" line="816"/>
         <source>{note} open</source>
         <translation>{note} åben</translation>
     </message>
@@ -15471,13 +15466,13 @@ Klik for at prøve igen.</translation>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="427"/>
+        <location filename="../viewers/strings/string_viewer.py" line="423"/>
         <location filename="../work/work_sources.py" line="513"/>
         <source>Loading notes...</source>
         <translation>Indlæser noder...</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="429"/>
+        <location filename="../viewers/strings/string_viewer.py" line="425"/>
         <location filename="../work/work_sources.py" line="568"/>
         <source>Could not load the notes.</source>
         <translation>Kunne ikke indlæse noderne.</translation>

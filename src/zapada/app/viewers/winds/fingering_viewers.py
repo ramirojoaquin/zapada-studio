@@ -32,7 +32,7 @@ from zapada.app.ui.gpu import LAYER_FORMAT, ImageSink, QuadBatch
 from zapada.app.ui.live_text import bind_call, on_language_change, relabel_combo, translate
 from zapada.app.ui.reset_default import enable_reset_on_right_click
 from zapada.app.ui.zone_bar import set_zone
-from zapada.app.viewers.approach_cues import CueSpot, RingTargets, paint_cues, with_rooms
+from zapada.app.viewers.approach_cues import CueSpot, RingTargets, paint_cues
 from zapada.app.viewers.note_index import HandNoteIndex
 from zapada.app.viewers.part_split import FALLING_PART, MAIN_PART, PartSplitScene, PartSpot
 from zapada.app.viewers.roll_lane import FALLING, RollLane, RollNotes, build_roll_lane_notes, line_shades
@@ -48,7 +48,7 @@ from zapada.app.viewers.winds.button_tablature import (
 )
 from zapada.app.viewers.winds.fingering_diagrams import (
     PanelContext,
-    button_places,
+    cue_places,
     direction_color,
     harmonica_text,
     paint_panel,
@@ -103,8 +103,6 @@ from zapada.instruments.notes import format_note
 from zapada.works.view_state import NOTES_OPTION
 
 DEFAULT_WINDOW_SECONDS = 6.0
-# With no note sounding, the panel shows (faint) the coming one if it starts within this time: to get the fingers ready.
-NEXT_PREVIEW_SECONDS = 1.5
 PANEL_CACHE_SIZE = 48
 # With a section in lines: the share of the width for the panels and their maximum proportion (width over height).
 STACKED_PANEL_SHARE = 0.42
@@ -138,27 +136,54 @@ def lane_color(context: PanelContext, step) -> QColor:
     return context.note_color
 
 
-def panel_state(viewer: str, line: FingeringLine, seconds: float) -> tuple[FingeringStep | None, bool]:
-    """(step the panel shows, whether it is the coming one): the sounding one; if nothing sounds, the next one if it
-    is close."""
+def panel_state(viewer: str, line: FingeringLine, seconds: float) -> FingeringStep | None:
+    """The step the panel shows: the one sounding, None while nothing sounds. A coming step is never drawn on the
+    panel: only its approach cue closes onto the diagram (`fingering_cue_targets`)."""
     if viewer in BUTTON_VIEWERS:
         sounding = line.sounding_notes(seconds)
-        if sounding:
-            latest = max(step for step, _ in sounding)
-            notes = tuple(line.steps[step].notes[position] for step, position in sorted(sounding))
-            if viewer == BANDONEON_VIEWER:
-                return BandoneonStep(notes, line.steps[latest].direction), False
-            if viewer == PIANO_ACCORDION_VIEWER:
-                return PianoAccordionStep(notes), False
-            return ButtonAccordionStep(notes), False
-    else:
-        position = line.sounding_index(seconds)
-        if position >= 0:
-            return line.steps[position], False
-    upcoming = line.next_index(seconds)
-    if upcoming >= 0 and line.starts[upcoming] - seconds <= NEXT_PREVIEW_SECONDS:
-        return line.steps[upcoming], True
-    return None, False
+        if not sounding:
+            return None
+        latest = max(step for step, _ in sounding)
+        notes = tuple(line.steps[step].notes[position] for step, position in sorted(sounding))
+        if viewer == BANDONEON_VIEWER:
+            return BandoneonStep(notes, line.steps[latest].direction)
+        if viewer == PIANO_ACCORDION_VIEWER:
+            return PianoAccordionStep(notes)
+        return ButtonAccordionStep(notes)
+    position = line.sounding_index(seconds)
+    return line.steps[position] if position >= 0 else None
+
+
+def step_cue_places(viewer: str, step: FingeringStep) -> list[tuple]:
+    """The spots of the diagram a step's cue closes onto (see `cue_places`): the keys its fingering presses (fully or
+    half), its valves and trigger, its slide position or its hole; none for a note without a fingering, or an open one
+    on the valves (nothing to press)."""
+    if isinstance(step, WoodwindStep):
+        fingering = step.fingering
+        return [] if fingering is None else [("key", key) for key in sorted(fingering.keys | fingering.half)]
+    if isinstance(step, BrassStep):
+        fingering = step.fingering
+        if fingering is None:
+            return []
+        if viewer == SLIDE_VIEWER:
+            return [("position", fingering.slide_position)]
+        return [("valve", valve) for valve in fingering.valves] + ([("trigger",)] if fingering.trigger else [])
+    if isinstance(step, HarmonicaStep):
+        return [] if step.option is None else [("hole", step.option.hole)]
+    return []
+
+
+def fingering_cue_targets(viewer: str, line: FingeringLine) -> RingTargets:
+    """The cues of a line, by start: one per button of each note on the bandoneon and the accordions, one per spot of
+    each step's fingering on the other winds."""
+    if viewer in BUTTON_VIEWERS:
+        return build_ring_targets(viewer, line)
+    starts, places = [], []
+    for start, step in zip(line.starts.tolist(), line.steps, strict=True):
+        for place in step_cue_places(viewer, step):
+            starts.append(start)
+            places.append(place)
+    return RingTargets(np.array(starts, dtype=np.float64), tuple(places))
 
 
 @dataclass(frozen=True)
@@ -272,8 +297,8 @@ class FingeringPanel:
     def image(self, viewer: str, line: FingeringLine, context: PanelContext, width: int, height: int, ratio: float,
               seconds: float) -> QImage:
         """The panel of instant `seconds`: from the cache if that step was already painted at that size."""
-        step, is_next = panel_state(viewer, line, seconds)
-        key = (step, is_next, width, height, ratio, context, QLocale().name(), theme.revision())
+        step = panel_state(viewer, line, seconds)
+        key = (step, width, height, ratio, context, QLocale().name(), theme.revision())
         if key == self._shown:
             return self._image
         image = self._cache.get(key)
@@ -282,7 +307,7 @@ class FingeringPanel:
             image.setDevicePixelRatio(ratio)
             image.fill(theme.BACKGROUND)
             painter = QPainter(image)
-            paint_panel(painter, QRectF(0, 0, width, height), context, step, is_next)
+            paint_panel(painter, QRectF(0, 0, width, height), context, step)
             painter.end()
             self._cache[key] = image
             if len(self._cache) > PANEL_CACHE_SIZE:
@@ -325,9 +350,8 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
             self.roll_lane.fingering_text = lambda label, detail: describe_fingering(viewer, label, detail)
         self.notes_mode = ""
         self._panels = [FingeringPanel(f"{viewer}.panel")]
-        self.ring_targets = RingTargets()
-        self._places: dict[tuple, CueSpot] = {}
-        self._places_key: tuple | None = None
+        # The approach cues of each shown row: (its line, the key of its places, its targets, its places).
+        self._row_cues: list[tuple[FingeringLine, tuple, RingTargets, dict[tuple, CueSpot]]] = []
 
     def set_line(self, line: FingeringLine, context: PanelContext, show_harmonics: bool = False) -> None:
         self.line = line
@@ -336,8 +360,6 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
                 panel.clear()
         self.context = context
         self.roll_lane.show_harmonics = show_harmonics and self.viewer in HARMONICS_VIEWERS
-        if self.has_buttons:
-            self.ring_targets = build_ring_targets(self.viewer, line)
         self._refresh_lane()
         self.data_changed()
 
@@ -439,7 +461,7 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
     def roll_rect(self) -> QRectF:
         return self.lane_rect()
 
-    def panel_state(self, seconds: float) -> tuple[FingeringStep | None, bool]:
+    def panel_state(self, seconds: float) -> FingeringStep | None:
         return panel_state(self.viewer, self.line, seconds)
 
     def seek_time_at(self, x: float, y: float) -> float | None:
@@ -457,19 +479,27 @@ class FingeringScene(ScrollingScene, RollLaneScene, PartSplitScene):
         layout = self.row_rects()
         for position, (row, (panel_rect, _lane)) in enumerate(zip(self.shown_rows(), layout, strict=False)):
             self._panels[position].paint(batch, renderer, panel_rect, self.viewer, row.line, row.context, ratio, now)
-        panel_rect = layout[0][0]
-        if self.has_buttons and self.context is not None and panel_rect.height() >= 1:
-            paint_cues(batch, self.ring_targets, self._button_places(panel_rect.width(), panel_rect.height()), now)
+            if panel_rect.width() >= 1 and panel_rect.height() >= 1:
+                targets, places = self._cues_of(position, row, panel_rect)
+                paint_cues(batch, targets, places, now)
         self.lane.paint(batch, renderer, self.lane_rect(), now, self.window_seconds, ratio)
 
-    def _button_places(self, width: float, panel_height: float) -> dict[tuple, CueSpot]:
-        """The buttons' spots: each ring is born at most halfway to the nearest button."""
-        key = (self.context, round(width), round(panel_height))
-        if key != self._places_key:
-            self._places = with_rooms(button_places(self.context, QRectF(0.0, 0.0, round(width),
-                                                                           round(panel_height))))
-            self._places_key = key
-        return self._places
+    def _cues_of(self, position: int, row: FingeringRow, panel_rect: QRectF) -> tuple[RingTargets,
+                                                                                         dict[tuple, CueSpot]]:
+        """The cue targets of a row and the spots of its diagram where its panel is drawn, redone only when the line,
+        its context or the panel's place change."""
+        rect = QRectF(round(panel_rect.left()), round(panel_rect.top()), round(panel_rect.width()),
+                      round(panel_rect.height()))
+        key = (row.context, rect.left(), rect.top(), rect.width(), rect.height())
+        while len(self._row_cues) <= position:
+            self._row_cues.append((FingeringLine(), (), RingTargets(), {}))
+        line, cached_key, targets, places = self._row_cues[position]
+        if line is not row.line:
+            targets = fingering_cue_targets(self.viewer, row.line)
+        if line is not row.line or cached_key != key:
+            places = cue_places(row.context, rect)
+            self._row_cues[position] = (row.line, key, targets, places)
+        return targets, places
 
 
 class FingeringCanvas(FingeringScene, ScrollingCanvas):

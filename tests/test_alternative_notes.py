@@ -97,7 +97,7 @@ def test_a_bandoneon_alternative_belongs_to_a_lit_note_with_its_own_direction(se
     line = lines.build_bandoneon_line(starts, ends, pitches, instrument)
     seen_alternatives = 0
     for now in np.arange(0.0, float(line.ends.max()) + 1, 0.041):
-        step, _ = panel_state(lines.BANDONEON_VIEWER, line, float(now))
+        step = panel_state(lines.BANDONEON_VIEWER, line, float(now))
         lit_places = bandoneon_lit(step)
         if step is None:
             assert not lit_places.lit and not lit_places.same and not lit_places.other
@@ -113,15 +113,15 @@ def test_a_bandoneon_alternative_belongs_to_a_lit_note_with_its_own_direction(se
     assert seen_alternatives > 0
 
 
-def painted_diagram(context: PanelContext, step, is_next: bool) -> QImage:
+def painted_diagram(context: PanelContext, step) -> QImage:
     image = QImage(900, 420, QImage.Format.Format_ARGB32_Premultiplied)
     painter = QPainter(image)
-    paint_panel(painter, QRectF(0, 0, 900, 420), context, step, is_next)
+    paint_panel(painter, QRectF(0, 0, 900, 420), context, step)
     painter.end()
     return image.copy(panel_rects(QRectF(0, 0, 900, 420))[1].toRect())
 
 
-def test_the_next_step_of_the_bandoneon_paints_no_alternatives_and_the_sounding_one_does():
+def test_the_sounding_step_of_the_bandoneon_paints_its_alternatives():
     instrument = CATALOG.get("bandoneon")
     starts = np.array([1.0, 1.0])
     line = lines.build_bandoneon_line(starts, starts + 1.0, np.array([62, 71]), instrument)
@@ -130,11 +130,10 @@ def test_the_next_step_of_the_bandoneon_paints_no_alternatives_and_the_sounding_
     stripped = BandoneonStep(tuple(replace(note, choice=replace(note.choice, same_direction=(), other_direction=()))
                                    for note in step.notes), step.direction)
     context = PanelContext(lines.BANDONEON_VIEWER, instrument, lines.PITCH_WRITTEN, "C", theme.ACCENT.rgba())
-    assert painted_diagram(context, step, True) == painted_diagram(context, stripped, True)
-    assert painted_diagram(context, step, False) != painted_diagram(context, stripped, False)
+    assert painted_diagram(context, step) != painted_diagram(context, stripped)
 
 
-def test_the_next_step_of_the_button_accordion_paints_no_alternatives_and_the_sounding_one_does():
+def test_the_sounding_step_of_the_button_accordion_paints_its_alternatives():
     instrument = CATALOG.get("button-accordion")
     starts = np.array([1.0])
     line = lines.build_button_accordion_line(starts, starts + 1.0, np.array([50]), instrument, "C", 5)
@@ -143,8 +142,7 @@ def test_the_next_step_of_the_button_accordion_paints_no_alternatives_and_the_so
     stripped = ButtonAccordionStep(tuple(replace(note, alternatives=()) for note in step.notes))
     context = PanelContext(lines.BUTTON_ACCORDION_VIEWER, instrument, lines.PITCH_WRITTEN, "C", theme.ACCENT.rgba(),
                            "C", 5)
-    assert painted_diagram(context, step, True) == painted_diagram(context, stripped, True)
-    assert painted_diagram(context, step, False) != painted_diagram(context, stripped, False)
+    assert painted_diagram(context, step) != painted_diagram(context, stripped)
 
 
 def test_a_wide_chord_is_drawn_at_its_frets_and_never_as_a_false_open_string():
@@ -170,4 +168,4 @@ def test_the_next_note_is_never_drawn_off_the_neck():
     viewer = OffscreenStringViewer(GUITAR_KIND)
     viewer.set_string_scene(StringScene(notes, neck.tuning, 0, neck.frets, False))
     state = viewer.lit_state(0.5)
-    assert all(viewer.is_main_visible(state.board.first_fret, state.board.count, index) for index in state.upcoming)
+    assert all(viewer.is_main_visible(state.board.first_fret, state.board.count, index) for index in state.cued)

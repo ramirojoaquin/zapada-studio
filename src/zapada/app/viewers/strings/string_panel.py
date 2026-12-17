@@ -8,6 +8,7 @@ import numpy as np
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import QuadBatch
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.approach_cues import UPCOMING
 from zapada.app.viewers.note_index import pitch_class_name, pitch_name
 from zapada.app.viewers.score.chord_panel import QUALITY_LABELS
 from zapada.app.viewers.strings.string_layout import (
@@ -35,7 +36,7 @@ from zapada.score.harmony import ChordReading
 class StringPanelScene:
     """The panel part of `StringViewerScene`: it reads the scene state and adds its shapes to the batch."""
 
-    def _paint_panel(self, batch: QuadBatch, board: Board, now: float, sounding: np.ndarray, upcoming: list[int],
+    def _paint_panel(self, batch: QuadBatch, board: Board, now: float, sounding: np.ndarray,
                      chord: ChordReading | None, ratio: float) -> None:
         left = self.width() - PANEL_WIDTH + 8
         batch.add_rect(left - PANEL_GAP, MARGIN, 1.0, board.bottom + FRET_NUMBER_HEIGHT - MARGIN, theme.BORDER)
@@ -43,7 +44,7 @@ class StringPanelScene:
         if self.kind in (GUITAR_KIND, UKULELE_KIND):
             self._paint_chord_panel(batch, left, top, now, sounding, chord, ratio)
         else:
-            self._paint_note_panel(batch, left, top, sounding, upcoming, chord, ratio)
+            self._paint_note_panel(batch, left, top, now, sounding, chord, ratio)
 
     def _paint_chord_panel(self, batch: QuadBatch, left: float, top: float, now: float, sounding: np.ndarray,
                            chord: ChordReading | None, ratio: float) -> None:
@@ -61,7 +62,8 @@ class StringPanelScene:
                                    theme.TEXT_MUTED, ratio)
         shape = self._shape_of([int(index) for index in sounding]) or self._event_shape(notes.current_event(now))
         self._paint_chord_box(batch, left + 12, top + 104, 100, 104, shape, True, ratio)
-        following = next_chord(notes, now, chord)
+        # The chord to come and its shape, unless Upcoming is off (No cue: played from memory or by ear).
+        following = next_chord(notes, now, chord) if UPCOMING.is_shown else None
         if following is not None:
             self._title.add_text(batch, translate("StringViewer", "Next"), left + 146, top + 96, theme.TEXT_FAINT,
                                  ratio)
@@ -74,7 +76,7 @@ class StringPanelScene:
                                  theme.TEXT_FAINT, ratio)
             self._medium.add_text(batch, pattern, left, top + 258, theme.TEXT, ratio)
 
-    def _paint_note_panel(self, batch: QuadBatch, left: float, top: float, sounding: np.ndarray, upcoming: list[int],
+    def _paint_note_panel(self, batch: QuadBatch, left: float, top: float, now: float, sounding: np.ndarray,
                           chord: ChordReading | None, ratio: float) -> None:
         notes = self.scene.notes
         if not len(sounding):
@@ -103,7 +105,7 @@ class StringPanelScene:
             position = int(notes.hand_positions[index])
             text = position_name(position) if position else translate("StringViewer", "Open string")
             self._medium.add_text(batch, text, left, top + 128, theme.TEXT, ratio)
-        names = [self._next_note_name(following) for following in upcoming]
+        names = self.next_note_names(now)
         if names:
             text = translate("StringViewer", "Next {notes}").format(notes=", ".join(names))
             self._caption.add_text(batch, text, left, top + 156, theme.TEXT_MUTED, ratio)

@@ -45,12 +45,10 @@ NOTE_PANEL_HEIGHT = 170
 MIN_CHORD_NAME_GAP = 90
 DOT_RADIUS = 13
 OPEN_DOT_RADIUS = 10
-NEXT_DOT_RADIUS = 12
 ALTERNATIVE_RING_RADIUS = 10
 ALTERNATIVE_DASHES = 9
 DASH_BEADS = 4
 DASH_ARC = 0.42  # radians of each dash; the gap between dashes is the rest of its share of the circle
-NEXT_RING_WIDTH = 1.5
 MAX_ALTERNATIVE_NOTES = 2
 UPCOMING_NOTES = 3
 TAB_NOTE_HEIGHT = 18
@@ -73,8 +71,6 @@ TAB_LINE = theme.TAB_LINE
 DASH_ANGLES = (2 * np.pi * np.arange(ALTERNATIVE_DASHES)[:, None] / ALTERNATIVE_DASHES
                + DASH_ARC * np.linspace(-0.5, 0.5, DASH_BEADS)[None, :]).ravel()
 DASH_COS, DASH_SIN = np.cos(DASH_ANGLES), np.sin(DASH_ANGLES)
-RING_ANGLES = 2 * np.pi * np.arange(64) / 64
-RING_COS, RING_SIN = np.cos(RING_ANGLES), np.sin(RING_ANGLES)
 ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
 
 

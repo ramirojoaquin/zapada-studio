@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import cache
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -19,6 +19,7 @@ from PySide6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPaint
 from zapada.app.ui import theme
 from zapada.app.ui.data_names import fingering_text, instrument_name
 from zapada.app.ui.live_text import translate
+from zapada.app.viewers.approach_cues import CueSpot, KeySpot, with_rooms
 from zapada.app.viewers.winds.fingering_lines import (
     BANDONEON_VIEWER,
     BUTTON_ACCORDION_VIEWER,
@@ -96,7 +97,6 @@ class PanelContext:
     note_rgba: int
     system: str = ""
     row_count: int = 0
-    has_alternatives: bool = True  # False for the next step: alternatives are lit only while their note sounds
 
     @property
     def note_color(self) -> QColor:
@@ -134,8 +134,9 @@ def panel_rects(rect: QRectF) -> tuple[QRectF, QRectF] | None:
                    inner.height()))
 
 
-def paint_panel(painter: QPainter, rect: QRectF, context: PanelContext, step, is_next: bool) -> None:
-    """The whole panel for a step (None without a note): background, note column and diagram."""
+def paint_panel(painter: QPainter, rect: QRectF, context: PanelContext, step) -> None:
+    """The whole panel for the sounding step (None while nothing sounds): background, note column and diagram. What
+    comes next is never drawn here: only its approach cue, over the diagram (`cue_places`)."""
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.fillRect(rect, theme.BACKGROUND)
@@ -144,13 +145,9 @@ def paint_panel(painter: QPainter, rect: QRectF, context: PanelContext, step, is
         painter.restore()
         return
     info_rect, diagram_rect = rects
-    _paint_info(painter, info_rect, info_lines(context, step, is_next), is_next)
+    _paint_info(painter, info_rect, info_lines(context, step))
     if diagram_rect.width() > 20:
-        painter.setOpacity(0.55 if is_next else 1.0)
-        if is_next:
-            context = replace(context, has_alternatives=False)
         DIAGRAM_PAINTERS[context.viewer](painter, diagram_rect, context, step)
-        painter.setOpacity(1.0)
     painter.restore()
 
 
@@ -250,10 +247,8 @@ def octave_shift(step) -> int:
     return step.octaves
 
 
-def info_lines(context: PanelContext, step, is_next: bool) -> InfoLines:
+def info_lines(context: PanelContext, step) -> InfoLines:
     caption = instrument_name(context.instrument.id, context.instrument.name)
-    if is_next:
-        caption = translate("FingeringViewers", "Next: {instrument}").format(instrument=caption)
     if step is None:
         return InfoLines(caption, "", "", "")
     note, other, fingering, warnings = STEP_LINES[type(step)](context, step)
@@ -305,7 +300,7 @@ def _harmonica_fingering_text(option: HarmonicaOption) -> str:
     return text
 
 
-def _paint_info(painter: QPainter, rect: QRectF, lines: InfoLines, is_next: bool) -> None:
+def _paint_info(painter: QPainter, rect: QRectF, lines: InfoLines) -> None:
     """Note column: the title, the big note, the other pitch, the fingering and the warnings."""
     note_size = min(72.0, max(22.0, rect.height() * 0.34))
     if lines.note:
@@ -315,9 +310,8 @@ def _paint_info(painter: QPainter, rect: QRectF, lines: InfoLines, is_next: bool
     y = rect.top()
     caption_font = _font(theme.FONT_SIZE_SMALL, QFont.Weight.Medium)
     y = _draw_line(painter, rect, y, lines.caption, caption_font, theme.TEXT_MUTED)
-    note_color = theme.TEXT_MUTED if is_next else theme.TEXT
     y = _draw_line(painter, rect, y + 2, lines.note or "-", _font(note_size, QFont.Weight.DemiBold, True),
-                   note_color if lines.note else theme.TEXT_FAINT)
+                   theme.TEXT if lines.note else theme.TEXT_FAINT)
     if lines.other_pitch:
         y = _draw_line(painter, rect, y, lines.other_pitch, _font(theme.FONT_SIZE, QFont.Weight.Medium),
                        theme.TEXT_MUTED)
@@ -725,16 +719,10 @@ def bandoneon_lit(step: BandoneonStep | None) -> BandoneonLit:
     return BandoneonLit(lit, same, other)
 
 
-def bandoneon_lit_without_alternatives(step: BandoneonStep | None) -> BandoneonLit:
-    """The lit buttons of a step shown only as the next one: no alternatives, since no note sounds yet."""
-    state = bandoneon_lit(step)
-    return BandoneonLit(state.lit, {}, {})
-
-
 def paint_bandoneon(painter: QPainter, rect: QRectF, context: PanelContext, step: BandoneonStep | None) -> None:
     geometry = bandoneon_geometry(rect)
     direction = step.direction if step is not None else None
-    state = bandoneon_lit(step) if context.has_alternatives else bandoneon_lit_without_alternatives(step)
+    state = bandoneon_lit(step)
     label_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.DemiBold)
     hand_font = _font(theme.FONT_SIZE_CAPTION, QFont.Weight.Medium)
     hand_labels = {"left": translate("FingeringViewers", "Left hand"),
@@ -839,8 +827,7 @@ def paint_button_accordion(painter: QPainter, rect: QRectF, context: PanelContex
     if step is not None:
         for note in step.notes:
             lit[(note.button.row, note.button.number)] = note.shown
-            if context.has_alternatives:
-                alternatives.update((button.row, button.number) for button in note.alternatives)
+            alternatives.update((button.row, button.number) for button in note.alternatives)
     accent = context.note_color
     painter.setPen(QPen(theme.BORDER, 1.0))
     painter.setBrush(theme.SURFACE)
@@ -1074,6 +1061,36 @@ def button_places(context: PanelContext, panel_rect: QRectF) -> dict[tuple, tupl
         return piano_accordion_geometry(diagram_rect, context.instrument.range_low,
                                         context.instrument.range_high).places()
     return accordion_geometry(diagram_rect, context.system, context.row_count).buttons
+
+
+def cue_places(context: PanelContext, panel_rect: QRectF) -> dict[tuple, CueSpot]:
+    """Where the approach cue of a coming note closes on the diagram of the panel at `panel_rect`: each key a woodwind
+    fingering presses ("key", id), each valve ("valve", number) and the trigger ("trigger",), each slide position
+    ("position", number), each harmonica hole ("hole", number, shaped like its cell) and each button of the bandoneon
+    and the accordions (as `button_places`). A round spot is born at most halfway to its nearest neighbor. Empty if
+    the panel is too small to draw the diagram."""
+    rects = panel_rects(panel_rect)
+    if rects is None or rects[1].width() <= 20:
+        return {}
+    diagram_rect = rects[1]
+    viewer = context.viewer
+    if viewer == WOODWIND_VIEWER:
+        _, keys = woodwind_geometry(diagram_rect, context.instrument.fingering_table)
+        return with_rooms({("key", key_id): place for key_id, place in keys.items()})
+    if viewer == VALVES_VIEWER:
+        geometry = valve_geometry(diagram_rect, context.instrument)
+        places = {("valve", valve): (center, geometry.radius) for valve, center in geometry.centers.items()}
+        if geometry.trigger is not None:
+            places[("trigger",)] = (geometry.trigger.center(), geometry.trigger.width() / 2)
+        return with_rooms(places)
+    if viewer == SLIDE_VIEWER:
+        geometry = slide_geometry(diagram_rect, context.instrument)
+        return with_rooms({("position", position): (center, geometry.radius)
+                           for position, center in geometry.marks.items()})
+    if viewer == HARMONICA_VIEWER:
+        holes = harmonica_geometry(diagram_rect, context.instrument.layout).holes
+        return {("hole", hole): KeySpot(rect) for hole, rect in holes.items()}
+    return with_rooms(button_places(context, panel_rect))
 
 
 DIAGRAM_PAINTERS = {

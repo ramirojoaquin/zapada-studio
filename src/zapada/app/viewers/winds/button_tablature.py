@@ -110,7 +110,7 @@ def build_ring_targets(viewer: str, line: FingeringLine) -> RingTargets:
     if viewer == BANDONEON_VIEWER:
         places = [(note.choice.chosen.hand, note.choice.chosen.number) for note in notes]
     elif viewer == BUTTON_ACCORDION_VIEWER:
-        places = [(note.button.row, note.button.number) for note in notes] * len(notes)
+        places = [(note.button.row, note.button.number) for note in notes]
     elif viewer == PIANO_ACCORDION_VIEWER:
         places = [piano_accordion_place(note) for note in notes]
     else:

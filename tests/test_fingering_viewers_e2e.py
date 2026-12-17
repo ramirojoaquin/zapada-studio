@@ -78,7 +78,7 @@ def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window,
     line = view.fingering.line("woodwind")
     assert line.steps[0].written == parse_note("Bb4") and line.steps[0].fingering.keys == {"lh1", "bis"}
     canvas = view.fingering.canvases["woodwind"]
-    assert canvas.isVisible() and canvas.panel_state(0.6) == (line.steps[0], False)
+    assert canvas.isVisible() and canvas.panel_state(0.6) == line.steps[0]
 
     options = view.fingering.option_widgets["woodwind"]
     reveal(options.instrument_combo)
@@ -98,7 +98,7 @@ def test_the_sax_reads_in_keys_and_in_the_other_fingering_viewers(qtbot, window,
         assert stage.panes[viewer].isVisible()
         qtbot.waitUntil(lambda viewer=viewer: len(view.fingering.line(viewer)) > 0, timeout=15000)
         assert view.fingering.context(viewer).instrument.id == instrument_id
-        assert view.fingering.canvases[viewer].panel_state(0.6)[0] is not None, viewer
+        assert view.fingering.canvases[viewer].panel_state(0.6) is not None, viewer
     assert "Harmonica in" not in bar(window, "bandoneon").notice_label.text()
 
     view_file = root / "Transcription" / VIEW_FILE_NAME

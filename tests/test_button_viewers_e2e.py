@@ -136,8 +136,8 @@ def test_the_bandoneon_lights_the_alternatives_only_with_their_lit_notes_while_s
         view.controller.seek(seconds)
         qtbot.waitUntil(lambda: abs(canvas.clock.now() - seconds) < 0.05, timeout=5000)
         canvas.grab()
-        step, is_next = canvas.panel_state(canvas.clock.now())
-        assert step is not None and not is_next
+        step = canvas.panel_state(canvas.clock.now())
+        assert step is not None
         state = bandoneon_lit(step)
         assert state.lit
         for places, kind in ((state.same, "same_direction"), (state.other, "other_direction")):
