@@ -202,7 +202,7 @@
         <translation>แยกเพอร์คัชชันแบบละเอียด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="341"/>
+        <location filename="../tasks/step_labels.py" line="342"/>
         <source>Transcribing {part}</source>
         <translation>กำลังถอดเสียง {part}</translation>
     </message>
@@ -1726,19 +1726,19 @@
     <message>
         <location filename="../ui/data_names.py" line="82"/>
         <location filename="../ui/data_names.py" line="167"/>
-        <location filename="../ui/data_names.py" line="247"/>
+        <location filename="../ui/data_names.py" line="251"/>
         <source>Congas</source>
         <translation>คองกา</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="83"/>
-        <location filename="../ui/data_names.py" line="246"/>
+        <location filename="../ui/data_names.py" line="250"/>
         <source>Bongos</source>
         <translation>บองโก</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="84"/>
-        <location filename="../ui/data_names.py" line="245"/>
+        <location filename="../ui/data_names.py" line="249"/>
         <source>Timbales</source>
         <translation>ทิมบาเลส</translation>
     </message>
@@ -2045,139 +2045,149 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="163"/>
-        <location filename="../ui/data_names.py" line="244"/>
+        <location filename="../ui/data_names.py" line="248"/>
         <source>Snare</source>
         <translation>สแนร์</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="164"/>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Hi-hat</source>
         <translation>ไฮแฮต</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="165"/>
-        <location filename="../ui/data_names.py" line="250"/>
+        <location filename="../ui/data_names.py" line="254"/>
         <source>Toms</source>
         <translation>ทอม</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="222"/>
+        <location filename="../ui/data_names.py" line="214"/>
+        <source>The model does not hear {name} here, but something else. Which instrument is it?</source>
+        <translation>โมเดลไม่ได้ยิน{name}ตรงนี้ แต่ได้ยินเสียงอื่น นี่คือเครื่องดนตรีอะไร</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="216"/>
+        <source>The model hears {heard} in this track, not {name}. Which instrument is it?</source>
+        <translation>โมเดลได้ยิน{heard}ในแทร็กนี้ ไม่ใช่{name} นี่คือเครื่องดนตรีอะไร</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="226"/>
         <source>Is the drums track a drum kit or percussion (congas, shakers, timpani, hand drums)? A drum kit is split into its pieces; percussion stays whole, with every sound in its own lane.</source>
         <translation>แทร็กกลองเป็นชุดกลองหรือเครื่องกระทบ (คองกา เชคเกอร์ ทิมปานี กลองมือ)? ชุดกลองจะถูกแยกเป็นชิ้นส่วน ส่วนเครื่องกระทบจะคงไว้ทั้งหมด โดยแต่ละเสียงมีแถวของตัวเอง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="227"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>Crash cymbal</source>
         <translation>ฉาบแครช</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Ride</source>
         <translation>ไรด์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="237"/>
         <source>Shaker</source>
         <translation>เชคเกอร์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="234"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Cabasa</source>
         <translation>คาบาซา</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="235"/>
+        <location filename="../ui/data_names.py" line="239"/>
         <source>Guiro</source>
         <translation>กีโร</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="236"/>
+        <location filename="../ui/data_names.py" line="240"/>
         <source>Claves</source>
         <translation>คลาเวส</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="237"/>
+        <location filename="../ui/data_names.py" line="241"/>
         <source>Wood block</source>
         <translation>วู้ดบล็อก</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="242"/>
         <source>Cowbell</source>
         <translation>คาวเบลล์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
+        <location filename="../ui/data_names.py" line="243"/>
         <source>Agogo</source>
         <translation>อาโกโก</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="244"/>
         <source>Mallets</source>
         <translation>เครื่องกระทบแบบลิ่ม</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="245"/>
         <source>Steelpan</source>
         <translation>สตีลแพน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="246"/>
         <source>Clap</source>
         <translation>เสียงปรบมือ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="243"/>
+        <location filename="../ui/data_names.py" line="247"/>
         <source>Rim</source>
         <translation>ขอบกลอง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="248"/>
+        <location filename="../ui/data_names.py" line="252"/>
         <source>Hand drum</source>
         <translation>กลองมือ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="249"/>
+        <location filename="../ui/data_names.py" line="253"/>
         <source>Cajon</source>
         <translation>คาฮอง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="251"/>
+        <location filename="../ui/data_names.py" line="255"/>
         <source>Timpani</source>
         <translation>ทิมปานี</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="252"/>
+        <location filename="../ui/data_names.py" line="256"/>
         <source>Gong</source>
         <translation>ฆ้อง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="253"/>
+        <location filename="../ui/data_names.py" line="257"/>
         <source>Bass drum</source>
         <translation>กลองเบส</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="255"/>
+        <location filename="../ui/data_names.py" line="259"/>
         <source>Claves or wood block</source>
         <translation>คลาเวสหรือวู้ดบล็อก</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="256"/>
+        <location filename="../ui/data_names.py" line="260"/>
         <source>Cowbell or agogo</source>
         <translation>คาวเบลล์หรืออาโกโก</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="257"/>
+        <location filename="../ui/data_names.py" line="261"/>
         <source>Hand drums</source>
         <translation>กลุ่มกลองมือ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="258"/>
+        <location filename="../ui/data_names.py" line="262"/>
         <source>Bass drum or low tom</source>
         <translation>กลองเบสหรือทอมเสียงต่ำ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="260"/>
+        <location filename="../ui/data_names.py" line="264"/>
         <source>Percussion {number}</source>
         <translation>เครื่องกระทบ {number}</translation>
     </message>
@@ -2189,19 +2199,19 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="168"/>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="236"/>
         <source>Tambourine</source>
         <translation>แทมบูรีน</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="169"/>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Triangle</source>
         <translation>ไทรแองเกิล</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="171"/>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Bells</source>
         <translation>ระฆัง</translation>
     </message>
@@ -2321,337 +2331,337 @@
         <translation>โมเดลแยกแยะ {name} จากเครื่องดนตรีอื่นไม่ได้ เป็นเครื่องไหน?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="214"/>
+        <location filename="../ui/data_names.py" line="218"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>ตรวจพบเสียงเดียวกันจากส่วนตรวจจับของกลุ่มอื่น: {names}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="218"/>
+        <location filename="../ui/data_names.py" line="222"/>
         <source>Concertina</source>
         <translation>คอนเสอร์ติน่า</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="221"/>
+        <location filename="../ui/data_names.py" line="225"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>ชุดกลองหรือเพอร์คัชชัน (ไม่แน่ใจ)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="254"/>
+        <location filename="../ui/data_names.py" line="258"/>
         <source>Shakers or tambourine</source>
         <translation>เชคเกอร์หรือแทมบูรีน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="265"/>
+        <location filename="../ui/data_names.py" line="269"/>
         <source>bell</source>
         <translation>เบลล์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="266"/>
+        <location filename="../ui/data_names.py" line="270"/>
         <source>closed</source>
         <translation>ปิด</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="267"/>
+        <location filename="../ui/data_names.py" line="271"/>
         <source>long</source>
         <translation>ยาว</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="268"/>
+        <location filename="../ui/data_names.py" line="272"/>
         <source>muted</source>
         <translation>อุดเสียง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="269"/>
+        <location filename="../ui/data_names.py" line="273"/>
         <source>open</source>
         <translation>เปิด</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="270"/>
+        <location filename="../ui/data_names.py" line="274"/>
         <source>pedal</source>
         <translation>เหยียบ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="271"/>
+        <location filename="../ui/data_names.py" line="275"/>
         <source>short</source>
         <translation>สั้น</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="273"/>
+        <location filename="../ui/data_names.py" line="277"/>
         <source>{name} {number}</source>
         <translation>{name} {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="274"/>
+        <location filename="../ui/data_names.py" line="278"/>
         <source>{name}, {articulation}</source>
         <translation>{name}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="275"/>
+        <location filename="../ui/data_names.py" line="279"/>
         <source>{name} {number}, {articulation}</source>
         <translation>{name} {number}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="353"/>
         <source>the background mix</source>
         <translation>พื้นหลังของมิกซ์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="350"/>
+        <location filename="../ui/data_names.py" line="354"/>
         <source>Unidentified instruments</source>
         <translation>เครื่องดนตรีที่ระบุไม่ได้</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="356"/>
         <source>Unidentified percussion</source>
         <translation>เครื่องกระทบที่ระบุไม่ได้</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="353"/>
+        <location filename="../ui/data_names.py" line="357"/>
         <source>Unidentified percussion {number}</source>
         <translation>เครื่องกระทบที่ระบุไม่ได้ {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="355"/>
+        <location filename="../ui/data_names.py" line="359"/>
         <source>{first} and {second}</source>
         <translation>{first} และ{second}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="380"/>
+        <location filename="../ui/data_names.py" line="384"/>
         <source>Separated piano</source>
         <translation>เปียโนที่แยกแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="381"/>
+        <location filename="../ui/data_names.py" line="385"/>
         <source>Score (notation)</source>
         <translation>โน้ตเพลง (โน้ตสากล)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="382"/>
+        <location filename="../ui/data_names.py" line="386"/>
         <source>Score (OMR)</source>
         <translation>โน้ตเพลง (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="383"/>
+        <location filename="../ui/data_names.py" line="387"/>
         <source>MIDI file</source>
         <translation>ไฟล์ MIDI</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="513"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>E with the right little finger</source>
         <translation>E ด้วยนิ้วก้อยขวา</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="514"/>
+        <location filename="../ui/data_names.py" line="523"/>
         <source>F with the left little finger</source>
         <translation>F ด้วยนิ้วก้อยซ้าย</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="515"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>Forked Eb</source>
         <translation>Eb แบบส้อม</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="516"/>
+        <location filename="../ui/data_names.py" line="525"/>
         <source>Throat Bb with side keys</source>
         <translation>Bb คอพร้อมคีย์ข้าง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="517"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>Bb one and one</source>
         <translation>Bb หนึ่งและหนึ่ง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="518"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>Lever Bb</source>
         <translation>Bb แบบคันโยก</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="519"/>
+        <location filename="../ui/data_names.py" line="528"/>
         <source>Left Eb</source>
         <translation>Eb ซ้าย</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="520"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>Forked F</source>
         <translation>F แบบส้อม</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="521"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Left F</source>
         <translation>F ซ้าย</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="522"/>
+        <location filename="../ui/data_names.py" line="531"/>
         <source>Side Bb</source>
         <translation>Bb ข้าง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="523"/>
+        <location filename="../ui/data_names.py" line="532"/>
         <source>Side C</source>
         <translation>C ข้าง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="524"/>
+        <location filename="../ui/data_names.py" line="533"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>คีย์ Eb ต่ำกดด้วยนิ้วโป้งขวาหรือนิ้วก้อย ขึ้นอยู่กับรุ่น</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="526"/>
+        <location filename="../ui/data_names.py" line="535"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>คีย์ต่ำของนิ้วโป้งซ้ายตัวไหนที่กดค้างพร้อมกันขึ้นอยู่กับบาสซูน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="527"/>
+        <location filename="../ui/data_names.py" line="536"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>ยังต้องยืนยันว่าคีย์ C# กดด้วยนิ้วไหน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="528"/>
+        <location filename="../ui/data_names.py" line="537"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>ยังต้องยืนยันว่าคีย์ Eb กดด้วยนิ้วไหน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="529"/>
+        <location filename="../ui/data_names.py" line="538"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>คีย์และนิ้วยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="530"/>
+        <location filename="../ui/data_names.py" line="539"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>มือซ้ายเปิด มือขวาปิด ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="531"/>
+        <location filename="../ui/data_names.py" line="540"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>คีย์ A สูงกดตอนเริ่มเสียง ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="532"/>
+        <location filename="../ui/data_names.py" line="541"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>ยังต้องยืนยันว่าจะเพิ่มคีย์ตอนเริ่มเสียงหรือไม่</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="533"/>
+        <location filename="../ui/data_names.py" line="542"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>คีย์ตอนเริ่มเสียงยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="534"/>
+        <location filename="../ui/data_names.py" line="543"/>
         <source>Still to be confirmed.</source>
         <translation>ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="535"/>
+        <location filename="../ui/data_names.py" line="544"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>คลาริเน็ตระบบเบิมไม่ได้มีคีย์ F/C สำหรับนิ้วก้อยซ้ายทุกตัว</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="536"/>
+        <location filename="../ui/data_names.py" line="545"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>แบบส้อมด้วยนิ้วกลางขวา บางตารางให้คีย์ข้าง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="537"/>
+        <location filename="../ui/data_names.py" line="546"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>ตำแหน่งของคีย์ C#/G# ต่างกันไปตามรุ่น</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="538"/>
+        <location filename="../ui/data_names.py" line="547"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>จะเพิ่มคีย์ข้างตัวไหนขึ้นอยู่กับสำนัก</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="539"/>
+        <location filename="../ui/data_names.py" line="548"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>บางตารางให้ชุดนิ้วมือซ้ายแบบอื่น</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="540"/>
+        <location filename="../ui/data_names.py" line="549"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>นิ้วก้อยไปที่ C ต่ำหรือ C# ขึ้นอยู่กับฟลูต</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="541"/>
+        <location filename="../ui/data_names.py" line="550"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>นิ้วที่ปลายสุดของช่วงเสียง ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="542"/>
+        <location filename="../ui/data_names.py" line="551"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>F แบบส้อม: ถ้ามีคีย์เรโซแนนซ์ F ก็ไม่ต้องใช้ Eb ขวา</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="543"/>
+        <location filename="../ui/data_names.py" line="552"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>F ซ้าย: ยังต้องยืนยันว่านิ้วไหนของมือขวาที่กดลง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="544"/>
+        <location filename="../ui/data_names.py" line="553"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>ยังต้องยืนยันว่าใช้นิ้วนางขวาหรือนิ้วกลางขวา</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="546"/>
+        <location filename="../ui/data_names.py" line="555"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>โอโบบางตัวมีคีย์ Bb ของตัวเอง นิ้วที่ใช้ทั่วไปยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="547"/>
+        <location filename="../ui/data_names.py" line="556"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>ยังต้องยืนยันว่านิ้วไหนของมือซ้ายที่กดลง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="548"/>
+        <location filename="../ui/data_names.py" line="557"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>ยังต้องยืนยัน โอโบหลายตัวเพิ่มคีย์เรโซแนนซ์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="549"/>
+        <location filename="../ui/data_names.py" line="558"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>B6 ของปิคโคโล: ถ้าไม่มีท่อท้าย C นิ้วก้อยจะอยู่ที่ Eb นิ้วเสียงสูงต่างกันไปตามรุ่น</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="551"/>
+        <location filename="../ui/data_names.py" line="560"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>เล่นแบบส้อมได้ด้วย (นิ้วโป้ง นิ้วกลาง และนิ้วนางซ้าย)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="552"/>
+        <location filename="../ui/data_names.py" line="561"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>ผู้เล่นเคนาหลายคนใช้นิ้วของ G4 แล้วเป่าแรงขึ้น</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="553"/>
+        <location filename="../ui/data_names.py" line="562"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>ช่วงเสียงสูง (ฮาร์โมนิกที่สี่ของ G4) ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="554"/>
+        <location filename="../ui/data_names.py" line="563"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>ช่วงเสียงสูง (ฮาร์โมนิกที่สี่ของ G#4) ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="555"/>
+        <location filename="../ui/data_names.py" line="564"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>ช่วงเสียงสูง (ฮาร์โมนิกที่สี่ของ A4) ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="556"/>
+        <location filename="../ui/data_names.py" line="565"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>บางตารางเพิ่มนิ้วชี้และนิ้วกลางขวาเพื่อปรับเสียง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="557"/>
+        <location filename="../ui/data_names.py" line="566"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>ยังต้องยืนยันว่าจะเพิ่มนิ้วก้อยขวาหรือไม่</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="558"/>
+        <location filename="../ui/data_names.py" line="567"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>นิ้วแบบส้อมเสียงสูง ยังต้องยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="559"/>
+        <location filename="../ui/data_names.py" line="568"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>บางรุ่นต้องใช้คีย์ E ข้างด้วย โซปราโนหลายตัวไม่มีคีย์ F# สูง</translation>
     </message>
@@ -5160,22 +5170,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Download</source>
         <translation>ดาวน์โหลด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>Read the file</source>
         <translation>อ่านไฟล์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Read the score</source>
         <translation>อ่านโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Prepare the video</source>
         <translation>กำลังเตรียมวิดีโอ</translation>
     </message>
@@ -5400,188 +5410,188 @@
         <translation>ถอดเสียงส่วน: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="396"/>
+        <location filename="../tasks/step_labels.py" line="397"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>รอบที่ {pass_number} จาก {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="407"/>
-        <location filename="../tasks/step_labels.py" line="428"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="429"/>
         <source>Found: {names}</source>
         <translation>พบ: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>No other instruments found</source>
         <translation>ไม่พบเครื่องดนตรีอื่น</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="411"/>
+        <location filename="../tasks/step_labels.py" line="412"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>ไม่มีอะไรใหม่ในรอบที่ {pass_number}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="424"/>
+        <location filename="../tasks/step_labels.py" line="425"/>
         <source>No percussion instruments found</source>
         <translation>ไม่พบเครื่องดนตรีเพอร์คัชชัน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Lyrics alignment ({language})</source>
         <translation>การจัดแนวเนื้อเพลง ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>drum hits</source>
         <translation>จังหวะตีกลอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>percussion hits</source>
         <translation>จังหวะตีเครื่องกระทบ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="508"/>
+        <location filename="../tasks/step_labels.py" line="509"/>
         <source>Downloading {amount}</source>
         <translation>กำลังดาวน์โหลด {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="513"/>
+        <location filename="../tasks/step_labels.py" line="514"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>กำลังดาวน์โหลด {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done} of {total}</source>
         <translation>เฟรม {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done}</source>
         <translation>เฟรม {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Segment {done} of {total}</source>
         <translation>ช่วง {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Segment {done}</source>
         <translation>ช่วง {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done} of {total}</source>
         <translation>บล็อก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done}</source>
         <translation>บล็อก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done} of {total}</source>
         <translation>ไทล์ {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done}</source>
         <translation>ไทล์ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done} of {total}</source>
         <translation>แผ่น {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done}</source>
         <translation>แผ่น {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done} of {total}</source>
         <translation>แทร็ก {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done}</source>
         <translation>แทร็ก {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done} of {total}</source>
         <translation>เสียง {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done}</source>
         <translation>เสียง {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done} of {total}</source>
         <translation>ไฟล์ {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done}</source>
         <translation>ไฟล์ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Package {done} of {total}</source>
         <translation>แพ็กเกจ {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Package {done}</source>
         <translation>แพ็กเกจ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done} of {total}</source>
         <translation>โมดูล {done} จาก {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done}</source>
         <translation>โมดูล {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="554"/>
+        <location filename="../tasks/step_labels.py" line="555"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="562"/>
+        <location filename="../tasks/step_labels.py" line="563"/>
         <source>on GPU</source>
         <translation>บน GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU (slower)</source>
         <translation>บน CPU (ช้ากว่า)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU</source>
         <translation>บน CPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="578"/>
+        <location filename="../tasks/step_labels.py" line="579"/>
         <source>almost done</source>
         <translation>เกือบเสร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="579"/>
+        <location filename="../tasks/step_labels.py" line="580"/>
         <source>{time} left</source>
         <translation>เหลืออีก {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="446"/>
+        <location filename="../tasks/step_labels.py" line="447"/>
         <source>Instrument sounds</source>
         <translation>เสียงเครื่องดนตรี</translation>
     </message>
@@ -8584,27 +8594,27 @@
         <translation>คัดลอกผลลัพธ์ก่อนหน้าไปที่ {path} แล้ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Complete missing steps</source>
         <translation>ทำขั้นตอนที่ขาดให้ครบ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Reprocess steps</source>
         <translation>ประมวลผลขั้นตอนใหม่</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Import work</source>
         <translation>นำเข้างาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Separate instruments</source>
         <translation>แยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="289"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Generate score</source>
         <translation>สร้างโน้ตเพลง</translation>
     </message>
@@ -12121,82 +12131,82 @@ Existing works are not moved.</source>
         <translation>เครื่องเพอร์คัชชันแต่ละชิ้นแยกเป็นแทร็กของตัวเอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>The audio and video of the work</source>
         <translation>เสียงและวิดีโอของงาน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>So it plays smoothly at any speed</source>
         <translation>เพื่อให้เล่นลื่นไหลที่ทุกความเร็ว</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>เสียงร้อง กลอง และเครื่องดนตรีแต่ละกลุ่ม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>What plays in each track</source>
         <translation>สิ่งที่เล่นในแต่ละแทร็ก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>เสียงร้องนำและเสียงประสานแยกกัน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="257"/>
+        <location filename="../tasks/step_labels.py" line="258"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>แต่ละส่วนของกลองชุด หรือเครื่องกระทบแต่ละชิ้น ในแทร็กของตัวเอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>เครื่องเป่า คีย์บอร์ด แอคคอร์เดียน และอื่น ๆ ในแทร็กของตัวเองแต่ละชิ้น</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>The frequencies of the whole song</source>
         <translation>ความถี่ของทั้งเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>They appear as each track is separated</source>
         <translation>ปรากฏขึ้นเมื่อแต่ละแทร็กถูกแยกเสร็จ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>เทมโปและห้องเพลง สำหรับเมโทรนอม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>The chords of the whole song</source>
         <translation>คอร์ดของทั้งเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>The parts of the song</source>
         <translation>ท่อนต่าง ๆ ของเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>What each instrument plays</source>
         <translation>สิ่งที่เครื่องดนตรีแต่ละชิ้นเล่น</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>Synchronized word by word</source>
         <translation>ซิงก์ทีละคำ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>Made on demand, when you export or open it</source>
         <translation>สร้างเมื่อจำเป็น ตอนส่งออกหรือเปิด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="269"/>
+        <location filename="../tasks/step_labels.py" line="270"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>ทำนองของเสียงร้องหลักพร้อมเนื้อเพลง ร้องโดยเสียงของ CHiAKi</translation>
     </message>
@@ -12204,22 +12214,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Prepare</source>
         <translation>เตรียมการ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Separate</source>
         <translation>แยกเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Listen</source>
         <translation>ฟัง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>Transcribe</source>
         <translation>ถอดโน้ต</translation>
     </message>
@@ -12468,8 +12478,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="59"/>
-        <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
-        <translation>จดจำเครื่องกระทบละติน ออร์เคสตรา และแบบมือ นอกเหนือจากชุดกลองอะคูสติกและอิเล็กทรอนิกส์</translation>
+        <source>Names each of the 6 tracks by the instrument it hears and asks when its name is wrong.</source>
+        <translation>ตั้งชื่อแต่ละแทร็กจากทั้ง 6 แทร็กตามเครื่องดนตรีที่ได้ยิน และถามเมื่อชื่อไม่ตรงกัน</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="62"/>
@@ -12821,131 +12831,136 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="189"/>
+        <source>Listen to what instrument each track holds</source>
+        <translation>ฟังว่าแต่ละแทร็กมีเครื่องดนตรีอะไร</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Load the lyrics models</source>
         <translation>โหลดโมเดลเนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Transcribe the vocals</source>
         <translation>ถอดเสียงร้อง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Align the words and syllables</source>
         <translation>จัดแนวคำและพยางค์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Write the lyrics file</source>
         <translation>เขียนไฟล์เนื้อเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Render the mix</source>
         <translation>เรนเดอร์มิกซ์</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Check the track and the instrument</source>
         <translation>ตรวจสอบแทร็กและเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Find the notes</source>
         <translation>หาโน้ต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>ทิ้งโน้ตผี (ความเงียบ เสียงรั่ว และสัญญาณรบกวน)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Detect the drum hits</source>
         <translation>ตรวจจับจังหวะตีกลอง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Find each percussion sound and its hits</source>
         <translation>ค้นหาเสียงเครื่องกระทบแต่ละเสียงและจังหวะตี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>เตรียมตัวแสดงผลและตัวเข้ารหัส</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Render the audio of the video</source>
         <translation>เรนเดอร์เสียงของวิดีโอ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Write the audio files</source>
         <translation>เขียนไฟล์เสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Draw and encode the frames</source>
         <translation>วาดและเข้ารหัสเฟรม</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Join the image and the audio</source>
         <translation>รวมภาพและเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>อ่านฮาร์โมนี (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Choose the chords</source>
         <translation>เลือกคอร์ด</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Measure the sound of each bar</source>
         <translation>วัดเสียงของแต่ละห้อง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Find where the sections change</source>
         <translation>หาจุดที่ท่อนเปลี่ยน</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Name the sections by their repetitions</source>
         <translation>ตั้งชื่อท่อนจากการซ้ำ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Find the beats (Beat This)</source>
         <translation>หาบีต (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Save the beats</source>
         <translation>บันทึกบีต</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>จัดพยางค์ให้ตรงกับโน้ตของเสียงร้องหลัก</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>อ่านเนื้อเพลงตามที่เสียงออกเสียง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>ร้องเนื้อเพลง (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Save the sung track</source>
         <translation>บันทึกแทร็กที่ร้อง</translation>
     </message>
@@ -13638,22 +13653,22 @@ Details: {error}</source>
         <translation>กำลังแยกเครื่องดนตรี</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="480"/>
+        <location filename="../tasks/step_labels.py" line="481"/>
         <source>Redoing: {step}</source>
         <translation>กำลังทำใหม่: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Generating score</source>
         <translation>กำลังสร้างโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="484"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Importing score</source>
         <translation>กำลังนำเข้าโน้ตเพลง</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Running: {step}</source>
         <translation>กำลังทำงาน: {step}</translation>
     </message>
@@ -13664,13 +13679,13 @@ Details: {error}</source>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
-        <location filename="../tasks/step_labels.py" line="584"/>
+        <location filename="../tasks/step_labels.py" line="585"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>กำลังรอคำตอบของคุณ: ชุดกลองหรือเครื่องกระทบ?</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
-        <location filename="../tasks/step_labels.py" line="586"/>
+        <location filename="../tasks/step_labels.py" line="587"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>ข้าม: แทร็กกลองอยู่ในรายการที่ทิ้ง</translation>
     </message>
@@ -13937,72 +13952,72 @@ Click to try again.</source>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/data_names.py" line="331"/>
+        <location filename="../ui/data_names.py" line="335"/>
         <source>Vocals</source>
         <translation>เสียงร้อง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="332"/>
+        <location filename="../ui/data_names.py" line="336"/>
         <source>Lead vocals</source>
         <translation>เสียงร้องนำ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="333"/>
+        <location filename="../ui/data_names.py" line="337"/>
         <source>Backing vocals</source>
         <translation>เสียงร้องประสาน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="334"/>
+        <location filename="../ui/data_names.py" line="338"/>
         <source>Drums</source>
         <translation>กลอง</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="335"/>
+        <location filename="../ui/data_names.py" line="339"/>
         <source>Kick</source>
         <translation>กลองเตะ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="336"/>
+        <location filename="../ui/data_names.py" line="340"/>
         <source>Snare</source>
         <translation>สแนร์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="337"/>
+        <location filename="../ui/data_names.py" line="341"/>
         <source>Toms</source>
         <translation>ทอม</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="338"/>
+        <location filename="../ui/data_names.py" line="342"/>
         <source>Hi-hat</source>
         <translation>ไฮแฮต</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="339"/>
+        <location filename="../ui/data_names.py" line="343"/>
         <source>Ride cymbal</source>
         <translation>ฉาบไรด์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="340"/>
+        <location filename="../ui/data_names.py" line="344"/>
         <source>Crash cymbal</source>
         <translation>ฉาบแครช</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="341"/>
+        <location filename="../ui/data_names.py" line="345"/>
         <source>Bass</source>
         <translation>เบส</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="342"/>
+        <location filename="../ui/data_names.py" line="346"/>
         <source>Guitar</source>
         <translation>กีตาร์</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/data_names.py" line="347"/>
         <source>Piano</source>
         <translation>เปียโน</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="344"/>
+        <location filename="../ui/data_names.py" line="348"/>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Percussion</source>
         <translation>เพอร์คัชชัน</translation>

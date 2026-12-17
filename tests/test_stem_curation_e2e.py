@@ -17,11 +17,13 @@ from mix_work import make_mix_work, write_tone
 from PySide6.QtCore import QSettings
 from test_mix_integration_e2e import TONES, open_band_work, open_tracks_panel
 from test_mix_ui_e2e import click
+from test_stem_naming import make_track
 
 from zapada.app import main_window
 from zapada.app.settings import AppSettings
+from zapada.app.viewers.viewer_catalog import native_viewer
 from zapada.audio.mix_state import MixPreset
-from zapada.separation import recuration
+from zapada.separation import recuration, stem_naming
 from zapada.separation.stems import STEMS_FROM_MIX, read_manifest
 from zapada.works.work import WorkPaths
 
@@ -170,6 +172,49 @@ def test_the_doubtful_drums_question_is_answered_with_a_click(qtbot, window, dou
         ("mix/drums", "answer", "Drum kit")]
     drums = rows(window)["drums"]
     assert drums.name_label.text() == "Drum kit" and drums.expand_button is not None
+
+
+@pytest.fixture
+def piano_heard_as_bandoneon_work(tmp_path, monkeypatch) -> Path:
+    """Band work (sensitivity High, so the quiet piano track stays) whose piano track the classifier hears as an
+    accordion or bandoneon, not as keyboards."""
+    monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
+    root = make_sw_curated_work(tmp_path)
+    paths = WorkPaths(root)
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    track = make_track({"accordion": 0.8, "keys": 0.2}, name="accordion", confidence=0.8)
+    payload["mix"]["naming"] = {"model": "fake-classifier", "tracks": {
+        "mix/piano": stem_naming.judge_stem("piano", track)}}
+    paths.curation_file.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    recuration.recurate_work(paths.stems_dir, "high")
+    return root
+
+
+def test_a_piano_track_heard_as_a_bandoneon_asks_and_becomes_a_bandoneon(qtbot, window, piano_heard_as_bandoneon_work):
+    root = piano_heard_as_bandoneon_work
+    open_band_work(qtbot, window, root)
+    open_tracks_panel(window)
+    section = panel(window).curation_section
+    card = section.cards["mix/piano"]
+    assert card.isVisible() and rows(window)["piano"].name_label.text() == "Piano"
+    assert card.question_label.text() == "The model hears accordion or bandoneon in this track, not piano. Which " \
+                                         "instrument is it?"
+    assert next(iter(card.buttons)) == "Piano" and {"Bandoneon", "Button accordion", "Concertina"} <= set(card.buttons)
+    click(card.buttons["Bandoneon"])
+    qtbot.waitUntil(lambda: "mix/piano" not in section.cards, timeout=5000)
+    answer = next(item for item in read_decisions(root) if item["action"] == "answer")
+    assert (answer["key"], answer["choice"], answer["instrument"]) == ("mix/piano", "Bandoneon", "bandoneon")
+    assert native_viewer(answer["instrument"]) == "bandoneon"
+    assert rows(window)["piano"].name_label.text() == "Bandoneon"
+    piano = next(part for part in window.work_view.stage_slots.parts if part.track == "piano")
+    assert piano.instrument == "bandoneon"
+
+    # On reopening, the answer holds and the question does not come back.
+    window.show_library()
+    open_band_work(qtbot, window, root)
+    open_tracks_panel(window)
+    assert "mix/piano" not in panel(window).curation_section.cards
+    assert rows(window)["piano"].name_label.text() == "Bandoneon"
 
 
 @pytest.fixture

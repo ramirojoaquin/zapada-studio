@@ -9,7 +9,9 @@ from curated_work import write_curation, write_stem_curation
 
 from zapada.audio.track_tree import TreeRow
 from zapada.errors import CodedError
+from zapada.separation.stem_naming import judge_stems
 from zapada.separation.stems import STEMS_FROM_MIX, StemEntry, StemsManifest, write_manifest
+from zapada.separation.track_classifier import CLASSES
 from zapada.transcription.track_notes import record_track
 from zapada.works.parts import (
     MIX_PART,
@@ -302,3 +304,17 @@ def test_the_part_tree_puts_the_units_at_the_top_and_the_split_groups_as_titles(
 def test_the_part_tree_of_a_work_without_stems_is_its_mix_part(tmp_path):
     WorkPaths(tmp_path).transcription_dir.mkdir(parents=True)
     assert part_tree_rows(tmp_path, available_parts(tmp_path)) == (TreeRow(MIX_PART, 0),)
+
+
+def test_a_bass_track_the_classifier_hears_as_a_double_bass_is_transcribed_as_one_unless_chosen(tmp_path):
+    paths = make_work(tmp_path, BAND)
+    write_stem_curation(paths, SW_LEVELS)
+    assert by_track(available_parts(tmp_path))["bass"].instrument == "bass-4-string"
+    scores = {label: 0.0 for label in CLASSES} | {"bowed_strings": 0.66, "double-bass": 0.64}
+    naming = judge_stems({"model": "m", "tracks": {"mix/bass": {
+        "scores": scores, "presence": 0.97, "windows": 24, "name": {"head": "double-bass", "confidence": 0.644}}}})
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    payload["mix"]["naming"] = naming
+    paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
+    bass = by_track(available_parts(tmp_path))["bass"]
+    assert (bass.instrument, bass.suggested_instrument) == ("double-bass", "double-bass")

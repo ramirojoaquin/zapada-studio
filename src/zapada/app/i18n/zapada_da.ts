@@ -202,7 +202,7 @@
         <translation>Fin adskillelse af slagtøjet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="341"/>
+        <location filename="../tasks/step_labels.py" line="342"/>
         <source>Transcribing {part}</source>
         <translation>Transskriberer {part}</translation>
     </message>
@@ -1730,19 +1730,19 @@
     <message>
         <location filename="../ui/data_names.py" line="82"/>
         <location filename="../ui/data_names.py" line="167"/>
-        <location filename="../ui/data_names.py" line="247"/>
+        <location filename="../ui/data_names.py" line="251"/>
         <source>Congas</source>
         <translation>Congas</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="83"/>
-        <location filename="../ui/data_names.py" line="246"/>
+        <location filename="../ui/data_names.py" line="250"/>
         <source>Bongos</source>
         <translation>Bongotrommer</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="84"/>
-        <location filename="../ui/data_names.py" line="245"/>
+        <location filename="../ui/data_names.py" line="249"/>
         <source>Timbales</source>
         <translation>Timbales</translation>
     </message>
@@ -2049,139 +2049,149 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="163"/>
-        <location filename="../ui/data_names.py" line="244"/>
+        <location filename="../ui/data_names.py" line="248"/>
         <source>Snare</source>
         <translation>Lilletromme</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="164"/>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="165"/>
-        <location filename="../ui/data_names.py" line="250"/>
+        <location filename="../ui/data_names.py" line="254"/>
         <source>Toms</source>
         <translation>Toms</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="222"/>
+        <location filename="../ui/data_names.py" line="214"/>
+        <source>The model does not hear {name} here, but something else. Which instrument is it?</source>
+        <translation>Modellen hører ikke {name} her, men noget andet. Hvilket instrument er det?</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="216"/>
+        <source>The model hears {heard} in this track, not {name}. Which instrument is it?</source>
+        <translation>Modellen hører {heard} i dette spor, ikke {name}. Hvilket instrument er det?</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="226"/>
         <source>Is the drums track a drum kit or percussion (congas, shakers, timpani, hand drums)? A drum kit is split into its pieces; percussion stays whole, with every sound in its own lane.</source>
         <translation>Er trommesporet et trommesæt eller slagtøj (congaer, shakere, pauker, håndtrommer)? Et trommesæt deles i sine dele; slagtøj forbliver helt, med hver lyd i sin egen række.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="227"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>Crash cymbal</source>
         <translation>Crashbækken</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Ride</source>
         <translation>Ride</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="237"/>
         <source>Shaker</source>
         <translation>Shaker</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="234"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Cabasa</source>
         <translation>Cabasa</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="235"/>
+        <location filename="../ui/data_names.py" line="239"/>
         <source>Guiro</source>
         <translation>Güiro</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="236"/>
+        <location filename="../ui/data_names.py" line="240"/>
         <source>Claves</source>
         <translation>Claves</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="237"/>
+        <location filename="../ui/data_names.py" line="241"/>
         <source>Wood block</source>
         <translation>Træblok</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="242"/>
         <source>Cowbell</source>
         <translation>Koklokke</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
+        <location filename="../ui/data_names.py" line="243"/>
         <source>Agogo</source>
         <translation>Agogo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="244"/>
         <source>Mallets</source>
         <translation>Stavspil</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="245"/>
         <source>Steelpan</source>
         <translation>Steelpan</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="246"/>
         <source>Clap</source>
         <translation>Klap</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="243"/>
+        <location filename="../ui/data_names.py" line="247"/>
         <source>Rim</source>
         <translation>Kant</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="248"/>
+        <location filename="../ui/data_names.py" line="252"/>
         <source>Hand drum</source>
         <translation>Håndtromme</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="249"/>
+        <location filename="../ui/data_names.py" line="253"/>
         <source>Cajon</source>
         <translation>Cajón</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="251"/>
+        <location filename="../ui/data_names.py" line="255"/>
         <source>Timpani</source>
         <translation>Pauker</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="252"/>
+        <location filename="../ui/data_names.py" line="256"/>
         <source>Gong</source>
         <translation>Gong</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="253"/>
+        <location filename="../ui/data_names.py" line="257"/>
         <source>Bass drum</source>
         <translation>Stortromme</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="255"/>
+        <location filename="../ui/data_names.py" line="259"/>
         <source>Claves or wood block</source>
         <translation>Claves eller træblok</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="256"/>
+        <location filename="../ui/data_names.py" line="260"/>
         <source>Cowbell or agogo</source>
         <translation>Koklokke eller agogo</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="257"/>
+        <location filename="../ui/data_names.py" line="261"/>
         <source>Hand drums</source>
         <translation>Håndtrommer</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="258"/>
+        <location filename="../ui/data_names.py" line="262"/>
         <source>Bass drum or low tom</source>
         <translation>Stortromme eller dyb tom</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="260"/>
+        <location filename="../ui/data_names.py" line="264"/>
         <source>Percussion {number}</source>
         <translation>Slagtøj {number}</translation>
     </message>
@@ -2193,19 +2203,19 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="168"/>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="236"/>
         <source>Tambourine</source>
         <translation>Tamburin</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="169"/>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Triangle</source>
         <translation>Triangel</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="171"/>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Bells</source>
         <translation>Klokker</translation>
     </message>
@@ -2325,337 +2335,337 @@
         <translation>Modellen kan ikke skelne {name} fra andre instrumenter. Hvilket er det?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="214"/>
+        <location filename="../ui/data_names.py" line="218"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>Den samme lyd blev registreret af hoveder fra andre familier: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="218"/>
+        <location filename="../ui/data_names.py" line="222"/>
         <source>Concertina</source>
         <translation>Concertina</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="221"/>
+        <location filename="../ui/data_names.py" line="225"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>Trommesæt eller slagtøj (tvivlsomt)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="254"/>
+        <location filename="../ui/data_names.py" line="258"/>
         <source>Shakers or tambourine</source>
         <translation>Shakere eller tamburin</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="265"/>
+        <location filename="../ui/data_names.py" line="269"/>
         <source>bell</source>
         <translation>klokke</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="266"/>
+        <location filename="../ui/data_names.py" line="270"/>
         <source>closed</source>
         <translation>lukket</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="267"/>
+        <location filename="../ui/data_names.py" line="271"/>
         <source>long</source>
         <translation>lang</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="268"/>
+        <location filename="../ui/data_names.py" line="272"/>
         <source>muted</source>
         <translation>dæmpet</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="269"/>
+        <location filename="../ui/data_names.py" line="273"/>
         <source>open</source>
         <translation>åben</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="270"/>
+        <location filename="../ui/data_names.py" line="274"/>
         <source>pedal</source>
         <translation>pedal</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="271"/>
+        <location filename="../ui/data_names.py" line="275"/>
         <source>short</source>
         <translation>kort</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="273"/>
+        <location filename="../ui/data_names.py" line="277"/>
         <source>{name} {number}</source>
         <translation>{name} {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="274"/>
+        <location filename="../ui/data_names.py" line="278"/>
         <source>{name}, {articulation}</source>
         <translation>{name}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="275"/>
+        <location filename="../ui/data_names.py" line="279"/>
         <source>{name} {number}, {articulation}</source>
         <translation>{name} {number}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="353"/>
         <source>the background mix</source>
         <translation>mixets baggrund</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="350"/>
+        <location filename="../ui/data_names.py" line="354"/>
         <source>Unidentified instruments</source>
         <translation>Ikke-identificerede instrumenter</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="356"/>
         <source>Unidentified percussion</source>
         <translation>Ikke-identificeret slagtøj</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="353"/>
+        <location filename="../ui/data_names.py" line="357"/>
         <source>Unidentified percussion {number}</source>
         <translation>Ikke-identificeret slagtøj {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="355"/>
+        <location filename="../ui/data_names.py" line="359"/>
         <source>{first} and {second}</source>
         <translation>{first} og {second}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="380"/>
+        <location filename="../ui/data_names.py" line="384"/>
         <source>Separated piano</source>
         <translation>Adskilt klaver</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="381"/>
+        <location filename="../ui/data_names.py" line="385"/>
         <source>Score (notation)</source>
         <translation>Partitur (nodeskrift)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="382"/>
+        <location filename="../ui/data_names.py" line="386"/>
         <source>Score (OMR)</source>
         <translation>Partitur (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="383"/>
+        <location filename="../ui/data_names.py" line="387"/>
         <source>MIDI file</source>
         <translation>MIDI-fil</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="513"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>E with the right little finger</source>
         <translation>E med højre lillefinger</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="514"/>
+        <location filename="../ui/data_names.py" line="523"/>
         <source>F with the left little finger</source>
         <translation>F med venstre lillefinger</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="515"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>Forked Eb</source>
         <translation>Gaffel-Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="516"/>
+        <location filename="../ui/data_names.py" line="525"/>
         <source>Throat Bb with side keys</source>
         <translation>Strube-Bb med sideklapper</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="517"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>Bb one and one</source>
         <translation>Bb en og en</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="518"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>Lever Bb</source>
         <translation>Arm-Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="519"/>
+        <location filename="../ui/data_names.py" line="528"/>
         <source>Left Eb</source>
         <translation>Venstre Eb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="520"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>Forked F</source>
         <translation>Gaffel-F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="521"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Left F</source>
         <translation>Venstre F</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="522"/>
+        <location filename="../ui/data_names.py" line="531"/>
         <source>Side Bb</source>
         <translation>Side-Bb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="523"/>
+        <location filename="../ui/data_names.py" line="532"/>
         <source>Side C</source>
         <translation>Side-C</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="524"/>
+        <location filename="../ui/data_names.py" line="533"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>Den dybe Eb-klap spilles med højre tommelfinger eller med en lillefinger, afhængigt af modellen.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="526"/>
+        <location filename="../ui/data_names.py" line="535"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>Hvilke dybe klapper for venstre tommelfinger der holdes sammen, afhænger af fagotten.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="527"/>
+        <location filename="../ui/data_names.py" line="536"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>Hvilken finger der tager C#-klappen, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="528"/>
+        <location filename="../ui/data_names.py" line="537"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>Hvilken finger der tager Eb-klappen, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="529"/>
+        <location filename="../ui/data_names.py" line="538"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>Klappen og fingrene mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="530"/>
+        <location filename="../ui/data_names.py" line="539"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>Venstre hånd åben og højre hånd dækket, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="531"/>
+        <location filename="../ui/data_names.py" line="540"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>Den høje A-klap trykkes ned ved ansatsen; mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="532"/>
+        <location filename="../ui/data_names.py" line="541"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>Om der lægges en klap til ved ansatsen, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="533"/>
+        <location filename="../ui/data_names.py" line="542"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>Klappen ved ansatsen mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="534"/>
+        <location filename="../ui/data_names.py" line="543"/>
         <source>Still to be confirmed.</source>
         <translation>Mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="535"/>
+        <location filename="../ui/data_names.py" line="544"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>Ikke alle Boehm-klarinetter har F/C-klappen til venstre lillefinger.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="536"/>
+        <location filename="../ui/data_names.py" line="545"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>Gaffelgreb med højre langfinger; nogle tabeller angiver en sideklap.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="537"/>
+        <location filename="../ui/data_names.py" line="546"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>C#/G#-klappen sidder et andet sted afhængigt af modellen.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="538"/>
+        <location filename="../ui/data_names.py" line="547"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>Hvilke sideklapper der lægges til, afhænger af skolen.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="539"/>
+        <location filename="../ui/data_names.py" line="548"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>Nogle tabeller angiver en anden kombination for venstre hånd.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="540"/>
+        <location filename="../ui/data_names.py" line="549"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>Lillefingeren går til det dybe C eller til C#, afhængigt af fløjten.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="541"/>
+        <location filename="../ui/data_names.py" line="550"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>Greb helt øverst i omfanget, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="542"/>
+        <location filename="../ui/data_names.py" line="551"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>Gaffel-F: med en F-resonansklap er højre Eb ikke nødvendig.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="543"/>
+        <location filename="../ui/data_names.py" line="552"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>Venstre F: hvilke fingre på højre hånd der går ned, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="544"/>
+        <location filename="../ui/data_names.py" line="553"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>Om det tages med højre ringfinger eller højre langfinger, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="546"/>
+        <location filename="../ui/data_names.py" line="555"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>Nogle oboer har deres egen Bb-klap; det sædvanlige greb mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="547"/>
+        <location filename="../ui/data_names.py" line="556"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>Hvilke fingre på venstre hånd der går ned, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="548"/>
+        <location filename="../ui/data_names.py" line="557"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>Mangler at blive bekræftet; flere oboer lægger resonansklapper til.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="549"/>
+        <location filename="../ui/data_names.py" line="558"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>Piccolofløjtens B6: uden C-fod bliver lillefingeren på Eb; de høje greb varierer mellem modeller.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="551"/>
+        <location filename="../ui/data_names.py" line="560"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>Spilles også med gaffelgreb (venstre tommelfinger, langfinger og ringfinger).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="552"/>
+        <location filename="../ui/data_names.py" line="561"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>Mange quenaspillere bruger grebet for G4 og blæser hårdere.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="553"/>
+        <location filename="../ui/data_names.py" line="562"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>Højt register (fjerde overtone af G4), mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="554"/>
+        <location filename="../ui/data_names.py" line="563"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>Højt register (fjerde overtone af G#4), mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="555"/>
+        <location filename="../ui/data_names.py" line="564"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>Højt register (fjerde overtone af A4), mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="556"/>
+        <location filename="../ui/data_names.py" line="565"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>Nogle tabeller lægger højre pege- og langfinger til for at stemme.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="557"/>
+        <location filename="../ui/data_names.py" line="566"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>Om højre lillefinger lægges til, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="558"/>
+        <location filename="../ui/data_names.py" line="567"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>Højt gaffelgreb, mangler at blive bekræftet.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="559"/>
+        <location filename="../ui/data_names.py" line="568"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>Nogle modeller kræver også side-E; mange sopraner har ingen klap til højt F#.</translation>
     </message>
@@ -5172,22 +5182,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Download</source>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>Read the file</source>
         <translation>Læs filen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Read the score</source>
         <translation>Læs partituret</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Prepare the video</source>
         <translation>Forbered videoen</translation>
     </message>
@@ -5413,188 +5423,188 @@
         <translation>Transskriber stemmen: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="396"/>
+        <location filename="../tasks/step_labels.py" line="397"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>Gennemløb {pass_number} af {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="407"/>
-        <location filename="../tasks/step_labels.py" line="428"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="429"/>
         <source>Found: {names}</source>
         <translation>Fundet: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>No other instruments found</source>
         <translation>Ingen andre instrumenter fundet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="411"/>
+        <location filename="../tasks/step_labels.py" line="412"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>Intet nyt i gennemløb {pass_number}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="424"/>
+        <location filename="../tasks/step_labels.py" line="425"/>
         <source>No percussion instruments found</source>
         <translation>Ingen slagtøjsinstrumenter fundet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Lyrics alignment ({language})</source>
         <translation>Tekstjustering ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>drum hits</source>
         <translation>trommeslag</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>percussion hits</source>
         <translation>slagtøjsslag</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="508"/>
+        <location filename="../tasks/step_labels.py" line="509"/>
         <source>Downloading {amount}</source>
         <translation>Henter {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="513"/>
+        <location filename="../tasks/step_labels.py" line="514"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>Henter {done} af {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done} of {total}</source>
         <translation>Billede {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done}</source>
         <translation>Billede {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Segment {done} of {total}</source>
         <translation>Segment {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Segment {done}</source>
         <translation>Segment {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done} of {total}</source>
         <translation>Blok {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done}</source>
         <translation>Blok {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done} of {total}</source>
         <translation>Flise {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done}</source>
         <translation>Flise {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done} of {total}</source>
         <translation>Ark {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done}</source>
         <translation>Ark {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done} of {total}</source>
         <translation>Spor {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done}</source>
         <translation>Spor {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done} of {total}</source>
         <translation>Lyd {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done}</source>
         <translation>Lyd {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done} of {total}</source>
         <translation>Fil {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done}</source>
         <translation>Fil {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Package {done} of {total}</source>
         <translation>Pakke {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Package {done}</source>
         <translation>Pakke {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done} of {total}</source>
         <translation>Modul {done} af {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done}</source>
         <translation>Modul {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="554"/>
+        <location filename="../tasks/step_labels.py" line="555"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="562"/>
+        <location filename="../tasks/step_labels.py" line="563"/>
         <source>on GPU</source>
         <translation>på GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU (slower)</source>
         <translation>på CPU (langsommere)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU</source>
         <translation>på CPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="578"/>
+        <location filename="../tasks/step_labels.py" line="579"/>
         <source>almost done</source>
         <translation>næsten færdig</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="579"/>
+        <location filename="../tasks/step_labels.py" line="580"/>
         <source>{time} left</source>
         <translation>{time} tilbage</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="446"/>
+        <location filename="../tasks/step_labels.py" line="447"/>
         <source>Instrument sounds</source>
         <translation>Instrumentlyde</translation>
     </message>
@@ -8606,27 +8616,27 @@
         <translation>Tidligere resultater kopieret til {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Complete missing steps</source>
         <translation>Fuldfør manglende trin</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Reprocess steps</source>
         <translation>Genbehandl trin</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Import work</source>
         <translation>Importer værk</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Separate instruments</source>
         <translation>Adskil instrumenter</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="289"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Generate score</source>
         <translation>Generér partitur</translation>
     </message>
@@ -12151,82 +12161,82 @@ Eksisterende værker flyttes ikke.</translation>
         <translation>Hvert slagtøjsinstrument i sit eget spor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>The audio and video of the work</source>
         <translation>Værkets lyd og video</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>So it plays smoothly at any speed</source>
         <translation>Så det afspilles jævnt i enhver hastighed</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>Vokalen, trommerne og hver gruppe af instrumenter</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>What plays in each track</source>
         <translation>Hvad der spiller i hvert spor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>Hovedvokal og korvokal hver for sig</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="257"/>
+        <location filename="../tasks/step_labels.py" line="258"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>Hver del af trommesættet, eller hvert percussioninstrument, i sit eget spor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>Blæsere, tangenter, harmonika og mere, hver i sit eget spor</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>The frequencies of the whole song</source>
         <translation>Frekvenserne i hele sangen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>They appear as each track is separated</source>
         <translation>De vises, efterhånden som hvert spor adskilles</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>Tempo og takter til metronomen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>The chords of the whole song</source>
         <translation>Akkorderne i hele sangen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>The parts of the song</source>
         <translation>Sangens dele</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>What each instrument plays</source>
         <translation>Hvad hvert instrument spiller</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>Synchronized word by word</source>
         <translation>Synkroniseret ord for ord</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>Made on demand, when you export or open it</source>
         <translation>Laves efter behov, når du eksporterer eller åbner</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="269"/>
+        <location filename="../tasks/step_labels.py" line="270"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>Forsangens melodi med sangteksten, sunget af CHiAKis stemme</translation>
     </message>
@@ -12234,22 +12244,22 @@ Eksisterende værker flyttes ikke.</translation>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Prepare</source>
         <translation>Forbered</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Separate</source>
         <translation>Adskil</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Listen</source>
         <translation>Lyt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>Transcribe</source>
         <translation>Transskriber</translation>
     </message>
@@ -12498,8 +12508,8 @@ Eksisterende værker flyttes ikke.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="59"/>
-        <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
-        <translation>Genkender latinamerikansk slagtøj, orkesterslagtøj og håndslagtøj ud over akustiske og elektroniske trommesæt.</translation>
+        <source>Names each of the 6 tracks by the instrument it hears and asks when its name is wrong.</source>
+        <translation>Navngiver hvert af de 6 spor efter det instrument, den hører, og spørger, når navnet ikke passer.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="62"/>
@@ -12851,131 +12861,136 @@ Eksisterende værker flyttes ikke.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="189"/>
+        <source>Listen to what instrument each track holds</source>
+        <translation>Lyt efter hvilket instrument hvert spor indeholder</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Load the lyrics models</source>
         <translation>Indlæs tekstmodellerne</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Transcribe the vocals</source>
         <translation>Transskriber vokalen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Align the words and syllables</source>
         <translation>Justér ord og stavelser</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Write the lyrics file</source>
         <translation>Skriv tekstfilen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Render the mix</source>
         <translation>Gengiv mixet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Check the track and the instrument</source>
         <translation>Kontrollér sporet og instrumentet</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Find the notes</source>
         <translation>Find noderne</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>Fjern spøgelsestoner (stilhed, lækage og støj)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Detect the drum hits</source>
         <translation>Registrér trommeslagene</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Find each percussion sound and its hits</source>
         <translation>Finde hver slagtøjslyd og dens slag</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>Forbered visningerne og encoderen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Render the audio of the video</source>
         <translation>Gengiv videoens lyd</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Write the audio files</source>
         <translation>Skriv lydfilerne</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Draw and encode the frames</source>
         <translation>Tegn og kod billederne</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Join the image and the audio</source>
         <translation>Sæt billede og lyd sammen</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>Læs harmonien (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Choose the chords</source>
         <translation>Vælg akkorderne</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Measure the sound of each bar</source>
         <translation>Mål lyden i hver takt</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Find where the sections change</source>
         <translation>Find, hvor afsnittene skifter</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Name the sections by their repetitions</source>
         <translation>Navngiv afsnittene efter deres gentagelser</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Find the beats (Beat This)</source>
         <translation>Find taktslagene (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Save the beats</source>
         <translation>Gem taktslagene</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>Tilpas stavelserne til forsangens toner</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>Læs sangteksten, som stemmen udtaler den</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>Syng sangteksten (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Save the sung track</source>
         <translation>Gem det sungne spor</translation>
     </message>
@@ -13669,22 +13684,22 @@ Detaljer: {error}</translation>
         <translation>Adskiller instrumenter</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="480"/>
+        <location filename="../tasks/step_labels.py" line="481"/>
         <source>Redoing: {step}</source>
         <translation>Gør om: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Generating score</source>
         <translation>Genererer partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="484"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Importing score</source>
         <translation>Importerer partitur</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Running: {step}</source>
         <translation>Kører: {step}</translation>
     </message>
@@ -13695,13 +13710,13 @@ Detaljer: {error}</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
-        <location filename="../tasks/step_labels.py" line="584"/>
+        <location filename="../tasks/step_labels.py" line="585"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Venter på dit svar: trommesæt eller percussion?</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
-        <location filename="../tasks/step_labels.py" line="586"/>
+        <location filename="../tasks/step_labels.py" line="587"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Sprunget over: trommesporet er i Kasserede</translation>
     </message>
@@ -13973,72 +13988,72 @@ Klik for at prøve igen.</translation>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/data_names.py" line="331"/>
+        <location filename="../ui/data_names.py" line="335"/>
         <source>Vocals</source>
         <translation>Vokal</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="332"/>
+        <location filename="../ui/data_names.py" line="336"/>
         <source>Lead vocals</source>
         <translation>Leadvokal</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="333"/>
+        <location filename="../ui/data_names.py" line="337"/>
         <source>Backing vocals</source>
         <translation>Korvokal</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="334"/>
+        <location filename="../ui/data_names.py" line="338"/>
         <source>Drums</source>
         <translation>Trommer</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="335"/>
+        <location filename="../ui/data_names.py" line="339"/>
         <source>Kick</source>
         <translation>Stortromme</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="336"/>
+        <location filename="../ui/data_names.py" line="340"/>
         <source>Snare</source>
         <translation>Lilletromme</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="337"/>
+        <location filename="../ui/data_names.py" line="341"/>
         <source>Toms</source>
         <translation>Toms</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="338"/>
+        <location filename="../ui/data_names.py" line="342"/>
         <source>Hi-hat</source>
         <translation>Hi-hat</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="339"/>
+        <location filename="../ui/data_names.py" line="343"/>
         <source>Ride cymbal</source>
         <translation>Ridebækken</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="340"/>
+        <location filename="../ui/data_names.py" line="344"/>
         <source>Crash cymbal</source>
         <translation>Crashbækken</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="341"/>
+        <location filename="../ui/data_names.py" line="345"/>
         <source>Bass</source>
         <translation>Bas</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="342"/>
+        <location filename="../ui/data_names.py" line="346"/>
         <source>Guitar</source>
         <translation>Guitar</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/data_names.py" line="347"/>
         <source>Piano</source>
         <translation>Klaver</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="344"/>
+        <location filename="../ui/data_names.py" line="348"/>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Percussion</source>
         <translation>Slagtøj</translation>

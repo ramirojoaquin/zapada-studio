@@ -202,7 +202,7 @@
         <translation>הפרדה עדינה של כלי ההקשה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="341"/>
+        <location filename="../tasks/step_labels.py" line="342"/>
         <source>Transcribing {part}</source>
         <translation>מתמלל {part}</translation>
     </message>
@@ -1730,19 +1730,19 @@
     <message>
         <location filename="../ui/data_names.py" line="82"/>
         <location filename="../ui/data_names.py" line="167"/>
-        <location filename="../ui/data_names.py" line="247"/>
+        <location filename="../ui/data_names.py" line="251"/>
         <source>Congas</source>
         <translation>קונגה</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="83"/>
-        <location filename="../ui/data_names.py" line="246"/>
+        <location filename="../ui/data_names.py" line="250"/>
         <source>Bongos</source>
         <translation>בונגו</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="84"/>
-        <location filename="../ui/data_names.py" line="245"/>
+        <location filename="../ui/data_names.py" line="249"/>
         <source>Timbales</source>
         <translation>טימבלס</translation>
     </message>
@@ -2049,139 +2049,149 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="163"/>
-        <location filename="../ui/data_names.py" line="244"/>
+        <location filename="../ui/data_names.py" line="248"/>
         <source>Snare</source>
         <translation>סנרה</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="164"/>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Hi-hat</source>
         <translation>היי-האט</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="165"/>
-        <location filename="../ui/data_names.py" line="250"/>
+        <location filename="../ui/data_names.py" line="254"/>
         <source>Toms</source>
         <translation>טומים</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="222"/>
+        <location filename="../ui/data_names.py" line="214"/>
+        <source>The model does not hear {name} here, but something else. Which instrument is it?</source>
+        <translation>המודל לא שומע כאן {name}, אלא משהו אחר. איזה כלי זה?</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="216"/>
+        <source>The model hears {heard} in this track, not {name}. Which instrument is it?</source>
+        <translation>המודל שומע {heard} ברצועה הזו, לא {name}. איזה כלי זה?</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="226"/>
         <source>Is the drums track a drum kit or percussion (congas, shakers, timpani, hand drums)? A drum kit is split into its pieces; percussion stays whole, with every sound in its own lane.</source>
         <translation>האם ערוץ התופים הוא סט תופים או כלי הקשה (קונגות, שייקרים, טימפני, תופי יד)? סט תופים מופרד לחלקיו; כלי ההקשה נשארים שלמים, וכל צליל בשורה משלו.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="227"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>Crash cymbal</source>
         <translation>מצלתיים קראש</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Ride</source>
         <translation>ריד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="237"/>
         <source>Shaker</source>
         <translation>שייקר</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="234"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Cabasa</source>
         <translation>קבסה</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="235"/>
+        <location filename="../ui/data_names.py" line="239"/>
         <source>Guiro</source>
         <translation>גואירו</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="236"/>
+        <location filename="../ui/data_names.py" line="240"/>
         <source>Claves</source>
         <translation>קלאבס</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="237"/>
+        <location filename="../ui/data_names.py" line="241"/>
         <source>Wood block</source>
         <translation>בלוק עץ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="242"/>
         <source>Cowbell</source>
         <translation>פעמון פרה</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
+        <location filename="../ui/data_names.py" line="243"/>
         <source>Agogo</source>
         <translation>אגוגו</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="244"/>
         <source>Mallets</source>
         <translation>כלי הקשה מלודיים</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="245"/>
         <source>Steelpan</source>
         <translation>סטילפן</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="246"/>
         <source>Clap</source>
         <translation>מחיאת כף</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="243"/>
+        <location filename="../ui/data_names.py" line="247"/>
         <source>Rim</source>
         <translation>חישוק</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="248"/>
+        <location filename="../ui/data_names.py" line="252"/>
         <source>Hand drum</source>
         <translation>תוף יד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="249"/>
+        <location filename="../ui/data_names.py" line="253"/>
         <source>Cajon</source>
         <translation>קחון</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="251"/>
+        <location filename="../ui/data_names.py" line="255"/>
         <source>Timpani</source>
         <translation>טימפני</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="252"/>
+        <location filename="../ui/data_names.py" line="256"/>
         <source>Gong</source>
         <translation>גונג</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="253"/>
+        <location filename="../ui/data_names.py" line="257"/>
         <source>Bass drum</source>
         <translation>תוף בס</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="255"/>
+        <location filename="../ui/data_names.py" line="259"/>
         <source>Claves or wood block</source>
         <translation>קלאבס או בלוק עץ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="256"/>
+        <location filename="../ui/data_names.py" line="260"/>
         <source>Cowbell or agogo</source>
         <translation>פעמון פרה או אגוגו</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="257"/>
+        <location filename="../ui/data_names.py" line="261"/>
         <source>Hand drums</source>
         <translation>תופי יד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="258"/>
+        <location filename="../ui/data_names.py" line="262"/>
         <source>Bass drum or low tom</source>
         <translation>תוף בס או טום נמוך</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="260"/>
+        <location filename="../ui/data_names.py" line="264"/>
         <source>Percussion {number}</source>
         <translation>כלי הקשה {number}</translation>
     </message>
@@ -2193,19 +2203,19 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="168"/>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="236"/>
         <source>Tambourine</source>
         <translation>תוף מרים</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="169"/>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Triangle</source>
         <translation>משולש</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="171"/>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Bells</source>
         <translation>פעמונים</translation>
     </message>
@@ -2325,337 +2335,337 @@
         <translation>המודל אינו מבחין בין {name} לכלים אחרים. איזה מהם זה?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="214"/>
+        <location filename="../ui/data_names.py" line="218"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>אותו צליל זוהה על ידי ראשי זיהוי של משפחות אחרות: {names}.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="218"/>
+        <location filename="../ui/data_names.py" line="222"/>
         <source>Concertina</source>
         <translation>קונצרטינה</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="221"/>
+        <location filename="../ui/data_names.py" line="225"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>סט תופים או כלי הקשה (בספק)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="254"/>
+        <location filename="../ui/data_names.py" line="258"/>
         <source>Shakers or tambourine</source>
         <translation>שייקרים או תוף מרים</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="265"/>
+        <location filename="../ui/data_names.py" line="269"/>
         <source>bell</source>
         <translation>פעמון</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="266"/>
+        <location filename="../ui/data_names.py" line="270"/>
         <source>closed</source>
         <translation>סגור</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="267"/>
+        <location filename="../ui/data_names.py" line="271"/>
         <source>long</source>
         <translation>ארוך</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="268"/>
+        <location filename="../ui/data_names.py" line="272"/>
         <source>muted</source>
         <translation>מעומעם</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="269"/>
+        <location filename="../ui/data_names.py" line="273"/>
         <source>open</source>
         <translation>פתוח</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="270"/>
+        <location filename="../ui/data_names.py" line="274"/>
         <source>pedal</source>
         <translation>פדל</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="271"/>
+        <location filename="../ui/data_names.py" line="275"/>
         <source>short</source>
         <translation>קצר</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="273"/>
+        <location filename="../ui/data_names.py" line="277"/>
         <source>{name} {number}</source>
         <translation>{name} {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="274"/>
+        <location filename="../ui/data_names.py" line="278"/>
         <source>{name}, {articulation}</source>
         <translation>{name}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="275"/>
+        <location filename="../ui/data_names.py" line="279"/>
         <source>{name} {number}, {articulation}</source>
         <translation>{name} {number}, {articulation}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="353"/>
         <source>the background mix</source>
         <translation>הרקע של המיקס</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="350"/>
+        <location filename="../ui/data_names.py" line="354"/>
         <source>Unidentified instruments</source>
         <translation>כלי נגינה לא מזוהים</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="356"/>
         <source>Unidentified percussion</source>
         <translation>כלי הקשה לא מזוהים</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="353"/>
+        <location filename="../ui/data_names.py" line="357"/>
         <source>Unidentified percussion {number}</source>
         <translation>כלי הקשה לא מזוהים {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="355"/>
+        <location filename="../ui/data_names.py" line="359"/>
         <source>{first} and {second}</source>
         <translation>{first} ו{second}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="380"/>
+        <location filename="../ui/data_names.py" line="384"/>
         <source>Separated piano</source>
         <translation>פסנתר שהופרד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="381"/>
+        <location filename="../ui/data_names.py" line="385"/>
         <source>Score (notation)</source>
         <translation>תווים (תווים)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="382"/>
+        <location filename="../ui/data_names.py" line="386"/>
         <source>Score (OMR)</source>
         <translation>תווים (OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="383"/>
+        <location filename="../ui/data_names.py" line="387"/>
         <source>MIDI file</source>
         <translation>קובץ MIDI</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="513"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>E with the right little finger</source>
         <translation>E בזרת ימין</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="514"/>
+        <location filename="../ui/data_names.py" line="523"/>
         <source>F with the left little finger</source>
         <translation>F בזרת שמאל</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="515"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>Forked Eb</source>
         <translation>Eb מזלגי</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="516"/>
+        <location filename="../ui/data_names.py" line="525"/>
         <source>Throat Bb with side keys</source>
         <translation>Bb גרון עם מפתחות צד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="517"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>Bb one and one</source>
         <translation>Bb אחד ואחד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="518"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>Lever Bb</source>
         <translation>Bb מנוף</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="519"/>
+        <location filename="../ui/data_names.py" line="528"/>
         <source>Left Eb</source>
         <translation>Eb שמאלי</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="520"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>Forked F</source>
         <translation>F מזלגי</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="521"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Left F</source>
         <translation>F שמאלי</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="522"/>
+        <location filename="../ui/data_names.py" line="531"/>
         <source>Side Bb</source>
         <translation>Bb צד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="523"/>
+        <location filename="../ui/data_names.py" line="532"/>
         <source>Side C</source>
         <translation>C צד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="524"/>
+        <location filename="../ui/data_names.py" line="533"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>את מפתח ה־Eb הנמוך מנגנים באגודל ימין או בזרת, לפי הדגם.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="526"/>
+        <location filename="../ui/data_names.py" line="535"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>אילו מפתחות נמוכים של אגודל שמאל מוחזקים יחד תלוי בבסון.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="527"/>
+        <location filename="../ui/data_names.py" line="536"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>באיזו אצבע לוחצים על מפתח ה־C# עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="528"/>
+        <location filename="../ui/data_names.py" line="537"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>באיזו אצבע לוחצים על מפתח ה־Eb עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="529"/>
+        <location filename="../ui/data_names.py" line="538"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>את המפתח והאצבעות עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="530"/>
+        <location filename="../ui/data_names.py" line="539"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>יד שמאל פתוחה ויד ימין סגורה, עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="531"/>
+        <location filename="../ui/data_names.py" line="540"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>את מפתח ה־A הגבוה לוחצים בהתקפה; עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="532"/>
+        <location filename="../ui/data_names.py" line="541"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>אם מוסיפים מפתח בהתקפה עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="533"/>
+        <location filename="../ui/data_names.py" line="542"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>את המפתח בהתקפה עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="534"/>
+        <location filename="../ui/data_names.py" line="543"/>
         <source>Still to be confirmed.</source>
         <translation>עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="535"/>
+        <location filename="../ui/data_names.py" line="544"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>לא לכל קלרינט בשיטת בהם יש מפתח F/C לזרת שמאל.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="536"/>
+        <location filename="../ui/data_names.py" line="545"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>מזלגי באצבע אמה ימנית; יש טבלאות שנותנות מפתח צד.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="537"/>
+        <location filename="../ui/data_names.py" line="546"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>מיקום מפתח ה־C#/G# משתנה לפי הדגם.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="538"/>
+        <location filename="../ui/data_names.py" line="547"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>אילו מפתחות צד מוסיפים תלוי באסכולה.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="539"/>
+        <location filename="../ui/data_names.py" line="548"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>יש טבלאות שנותנות צירוף אחר ליד שמאל.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="540"/>
+        <location filename="../ui/data_names.py" line="549"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>הזרת עוברת ל־C הנמוך או ל־C# לפי החליל.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="541"/>
+        <location filename="../ui/data_names.py" line="550"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>אצבוע בקצה העליון של המנעד, עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="542"/>
+        <location filename="../ui/data_names.py" line="551"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>F מזלגי: עם מפתח תהודה של F אין צורך ב־Eb הימני.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="543"/>
+        <location filename="../ui/data_names.py" line="552"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>F שמאלי: אילו אצבעות של יד ימין יורדות עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="544"/>
+        <location filename="../ui/data_names.py" line="553"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>אם זה בקמיצה ימנית או באמה ימנית עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="546"/>
+        <location filename="../ui/data_names.py" line="555"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>לחלק מהאבובים יש מפתח Bb משלהם; את האצבוע הרגיל עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="547"/>
+        <location filename="../ui/data_names.py" line="556"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>אילו אצבעות של יד שמאל יורדות עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="548"/>
+        <location filename="../ui/data_names.py" line="557"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>עוד צריך לאשר; כמה אבובים מוסיפים מפתחות תהודה.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="549"/>
+        <location filename="../ui/data_names.py" line="558"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>B6 בפיקולו: בלי רגל C הזרת נשארת על Eb; האצבועים הגבוהים משתנים בין דגמים.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="551"/>
+        <location filename="../ui/data_names.py" line="560"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>מנגנים אותו גם במזלג (אגודל, אמה וקמיצה של שמאל).</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="552"/>
+        <location filename="../ui/data_names.py" line="561"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>נגני קנה רבים משתמשים באצבוע של G4 ונושפים חזק יותר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="553"/>
+        <location filename="../ui/data_names.py" line="562"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>אוגר גבוה (ההרמוני הרביעי של G4), עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="554"/>
+        <location filename="../ui/data_names.py" line="563"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>אוגר גבוה (ההרמוני הרביעי של G#4), עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="555"/>
+        <location filename="../ui/data_names.py" line="564"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>אוגר גבוה (ההרמוני הרביעי של A4), עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="556"/>
+        <location filename="../ui/data_names.py" line="565"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>יש טבלאות שמוסיפות את האצבע המורה והאמה של ימין כדי לכוון.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="557"/>
+        <location filename="../ui/data_names.py" line="566"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>אם מוסיפים את זרת ימין עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="558"/>
+        <location filename="../ui/data_names.py" line="567"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>אצבוע מזלגי גבוה, עוד צריך לאשר.</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="559"/>
+        <location filename="../ui/data_names.py" line="568"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>חלק מהדגמים דורשים גם את E הצד; לסופרנים רבים אין מפתח F# גבוה.</translation>
     </message>
@@ -5172,22 +5182,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Download</source>
         <translation>הורדה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>Read the file</source>
         <translation>קריאת הקובץ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Read the score</source>
         <translation>קריאת התווים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Prepare the video</source>
         <translation>מכין את הווידאו</translation>
     </message>
@@ -5413,188 +5423,188 @@
         <translation>תמלול החלק: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="396"/>
+        <location filename="../tasks/step_labels.py" line="397"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>מעבר {pass_number} מתוך {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="407"/>
-        <location filename="../tasks/step_labels.py" line="428"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="429"/>
         <source>Found: {names}</source>
         <translation>נמצאו: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>No other instruments found</source>
         <translation>לא נמצאו כלים נוספים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="411"/>
+        <location filename="../tasks/step_labels.py" line="412"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>אין חדש במעבר {pass_number}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="424"/>
+        <location filename="../tasks/step_labels.py" line="425"/>
         <source>No percussion instruments found</source>
         <translation>לא נמצאו כלי הקשה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Lyrics alignment ({language})</source>
         <translation>יישור מילות השיר ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>drum hits</source>
         <translation>מכות תופים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>percussion hits</source>
         <translation>מכות כלי הקשה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="508"/>
+        <location filename="../tasks/step_labels.py" line="509"/>
         <source>Downloading {amount}</source>
         <translation>מוריד {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="513"/>
+        <location filename="../tasks/step_labels.py" line="514"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>מוריד {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done} of {total}</source>
         <translation>פריים {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done}</source>
         <translation>פריים {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Segment {done} of {total}</source>
         <translation>קטע {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Segment {done}</source>
         <translation>קטע {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done} of {total}</source>
         <translation>בלוק {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done}</source>
         <translation>בלוק {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done} of {total}</source>
         <translation>אריח {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done}</source>
         <translation>אריח {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done} of {total}</source>
         <translation>דף {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done}</source>
         <translation>דף {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done} of {total}</source>
         <translation>רצועה {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done}</source>
         <translation>רצועה {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done} of {total}</source>
         <translation>צליל {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done}</source>
         <translation>צליל {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done} of {total}</source>
         <translation>קובץ {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done}</source>
         <translation>קובץ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Package {done} of {total}</source>
         <translation>חבילה {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Package {done}</source>
         <translation>חבילה {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done} of {total}</source>
         <translation>מודול {done} מתוך {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done}</source>
         <translation>מודול {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="554"/>
+        <location filename="../tasks/step_labels.py" line="555"/>
         <source>{rate} fps</source>
         <translation>{rate} פריימים לשנייה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="562"/>
+        <location filename="../tasks/step_labels.py" line="563"/>
         <source>on GPU</source>
         <translation>על כרטיס המסך</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU (slower)</source>
         <translation>על המעבד (לאט יותר)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU</source>
         <translation>על המעבד</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="578"/>
+        <location filename="../tasks/step_labels.py" line="579"/>
         <source>almost done</source>
         <translation>כמעט הסתיים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="579"/>
+        <location filename="../tasks/step_labels.py" line="580"/>
         <source>{time} left</source>
         <translation>נותרו {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="446"/>
+        <location filename="../tasks/step_labels.py" line="447"/>
         <source>Instrument sounds</source>
         <translation>צלילי כלים</translation>
     </message>
@@ -8606,27 +8616,27 @@
         <translation>התוצאות הקודמות הועתקו אל {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Complete missing steps</source>
         <translation>השלמת השלבים החסרים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Reprocess steps</source>
         <translation>עיבוד מחדש של שלבים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Import work</source>
         <translation>ייבוא יצירה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Separate instruments</source>
         <translation>הפרדת כלים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="289"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Generate score</source>
         <translation>יצירת תווים</translation>
     </message>
@@ -12151,82 +12161,82 @@ Existing works are not moved.</source>
         <translation>כל כלי הקשה במסלול משלו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>The audio and video of the work</source>
         <translation>השמע והווידאו של היצירה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>So it plays smoothly at any speed</source>
         <translation>לניגון חלק בכל מהירות</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>שירה, תופים וכל קבוצת כלים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>What plays in each track</source>
         <translation>מה מנגן בכל רצועה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>השירה הראשית והמקהלה בנפרד</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="257"/>
+        <location filename="../tasks/step_labels.py" line="258"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>כל חלק של התופים, או כל כלי הקשה, ברצועה משלו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>כלי נשיפה, קלידים, אקורדיון ועוד, כל אחד ברצועה משלו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>The frequencies of the whole song</source>
         <translation>התדרים של השיר כולו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>They appear as each track is separated</source>
         <translation>מופיעות ככל שכל רצועה מופרדת</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>הטמפו והתיבות, למטרונום</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>The chords of the whole song</source>
         <translation>האקורדים של השיר כולו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>The parts of the song</source>
         <translation>חלקי השיר</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>What each instrument plays</source>
         <translation>מה כל כלי מנגן</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>Synchronized word by word</source>
         <translation>מסונכרן מילה אחר מילה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>Made on demand, when you export or open it</source>
         <translation>נוצרים לפי הצורך, בעת ייצוא או פתיחה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="269"/>
+        <location filename="../tasks/step_labels.py" line="270"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>המנגינה של השירה הראשית עם המילים, בשירת הקול של CHiAKi</translation>
     </message>
@@ -12234,22 +12244,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Prepare</source>
         <translation>הכנה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Separate</source>
         <translation>הפרדה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Listen</source>
         <translation>האזנה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>Transcribe</source>
         <translation>תמלול</translation>
     </message>
@@ -12498,8 +12508,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="59"/>
-        <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
-        <translation>מזהה כלי הקשה לטיניים, תזמורתיים ותופי יד, בנוסף לסטים אקוסטיים ואלקטרוניים.</translation>
+        <source>Names each of the 6 tracks by the instrument it hears and asks when its name is wrong.</source>
+        <translation>נותן לכל אחת מ-6 הרצועות את שם הכלי שהוא שומע, ושואל כשהשם לא מתאים.</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="62"/>
@@ -12851,131 +12861,136 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="189"/>
+        <source>Listen to what instrument each track holds</source>
+        <translation>האזנה לזיהוי הכלי שיש בכל רצועה</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Load the lyrics models</source>
         <translation>טעינת מודלי המילים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Transcribe the vocals</source>
         <translation>תמלול השירה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Align the words and syllables</source>
         <translation>יישור המילים וההברות</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Write the lyrics file</source>
         <translation>כתיבת קובץ המילים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Render the mix</source>
         <translation>עיבוד המיקס</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Check the track and the instrument</source>
         <translation>בדיקת הרצועה והכלי</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Find the notes</source>
         <translation>מציאת הצלילים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>השמטת צלילי רפאים (שקט, דליפה ורעש)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Detect the drum hits</source>
         <translation>זיהוי מכות התופים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Find each percussion sound and its hits</source>
         <translation>איתור כל צליל של כלי הקשה והמכות שלו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>הכנת המציגים והמקודד</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Render the audio of the video</source>
         <translation>עיבוד האודיו של הווידאו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Write the audio files</source>
         <translation>כתיבת קובצי האודיו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Draw and encode the frames</source>
         <translation>ציור וקידוד הפריימים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Join the image and the audio</source>
         <translation>חיבור התמונה והאודיו</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>קריאת ההרמוניה (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Choose the chords</source>
         <translation>בחירת האקורדים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Measure the sound of each bar</source>
         <translation>מדידת הצליל של כל תיבה</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Find where the sections change</source>
         <translation>מציאת המקומות שבהם המקטעים משתנים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Name the sections by their repetitions</source>
         <translation>מתן שמות למקטעים לפי החזרות שלהם</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Find the beats (Beat This)</source>
         <translation>מציאת הפעימות (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Save the beats</source>
         <translation>שמירת הפעימות</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>התאמת ההברות לתווים של השירה הראשית</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>קריאת המילים כפי שהקול מבטא אותן</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>שירת המילים (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Save the sung track</source>
         <translation>שמירת הערוץ המושר</translation>
     </message>
@@ -13669,22 +13684,22 @@ Details: {error}</source>
         <translation>מפריד כלים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="480"/>
+        <location filename="../tasks/step_labels.py" line="481"/>
         <source>Redoing: {step}</source>
         <translation>מבצע מחדש: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Generating score</source>
         <translation>יוצר תווים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="484"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Importing score</source>
         <translation>מייבא תווים</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Running: {step}</source>
         <translation>רץ: {step}</translation>
     </message>
@@ -13695,13 +13710,13 @@ Details: {error}</source>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
-        <location filename="../tasks/step_labels.py" line="584"/>
+        <location filename="../tasks/step_labels.py" line="585"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>ממתין לתשובתך: סט תופים או כלי הקשה?</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
-        <location filename="../tasks/step_labels.py" line="586"/>
+        <location filename="../tasks/step_labels.py" line="587"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>דולג: רצועת התופים נמצאת בנזרקו</translation>
     </message>
@@ -13973,72 +13988,72 @@ Click to try again.</source>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/data_names.py" line="331"/>
+        <location filename="../ui/data_names.py" line="335"/>
         <source>Vocals</source>
         <translation>שירה</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="332"/>
+        <location filename="../ui/data_names.py" line="336"/>
         <source>Lead vocals</source>
         <translation>שירה ראשית</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="333"/>
+        <location filename="../ui/data_names.py" line="337"/>
         <source>Backing vocals</source>
         <translation>שירת ליווי</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="334"/>
+        <location filename="../ui/data_names.py" line="338"/>
         <source>Drums</source>
         <translation>תופים</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="335"/>
+        <location filename="../ui/data_names.py" line="339"/>
         <source>Kick</source>
         <translation>בעיטה</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="336"/>
+        <location filename="../ui/data_names.py" line="340"/>
         <source>Snare</source>
         <translation>סנרה</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="337"/>
+        <location filename="../ui/data_names.py" line="341"/>
         <source>Toms</source>
         <translation>טומים</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="338"/>
+        <location filename="../ui/data_names.py" line="342"/>
         <source>Hi-hat</source>
         <translation>היי-האט</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="339"/>
+        <location filename="../ui/data_names.py" line="343"/>
         <source>Ride cymbal</source>
         <translation>מצלתיים ריד</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="340"/>
+        <location filename="../ui/data_names.py" line="344"/>
         <source>Crash cymbal</source>
         <translation>מצלתיים קראש</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="341"/>
+        <location filename="../ui/data_names.py" line="345"/>
         <source>Bass</source>
         <translation>בס</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="342"/>
+        <location filename="../ui/data_names.py" line="346"/>
         <source>Guitar</source>
         <translation>גיטרה</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/data_names.py" line="347"/>
         <source>Piano</source>
         <translation>פסנתר</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="344"/>
+        <location filename="../ui/data_names.py" line="348"/>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Percussion</source>
         <translation>כלי הקשה</translation>

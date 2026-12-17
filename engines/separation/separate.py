@@ -73,7 +73,7 @@ from zapada.runtime.model_downloads import (
     models_directory,
 )
 from zapada.runtime.resource_budget import vram_needed_mb
-from zapada.separation import curated_tracks, curation, recuration
+from zapada.separation import curated_tracks, curation, recuration, stem_naming, track_classifier
 from zapada.separation.percussion_tracks import (
     NAME_PERCUSSION_STEP,
     PERCUSSION_STEP,
@@ -149,7 +149,8 @@ MIX_PLAN = (PlannedStep("download-model", 2, MIX_GROUP), PlannedStep("check-memo
 
 CURATE_GROUP = "curate-stems"
 CURATE_PLAN = (PlannedStep("download-model", 1, CURATE_GROUP), PlannedStep("measure-stems", 3, CURATE_GROUP),
-               PlannedStep("classify-drums", 2, CURATE_GROUP), PlannedStep("write-curation", 1, CURATE_GROUP))
+               PlannedStep("classify-drums", 2, CURATE_GROUP), PlannedStep("name-stems", 2, CURATE_GROUP),
+               PlannedStep("write-curation", 1, CURATE_GROUP))
 
 
 @dataclass(frozen=True)
@@ -508,16 +509,19 @@ def run_curate(audio: Path, stems_dir: Path) -> int:
         write_features(stem_features_file(stems_dir), stem_features)
     drums = recuration.drums_to_classify(mix_part)
     classification = None
+    download_models(reporter, [track_classifier.MODEL_ID, *([drums_kind.EFFICIENTAT_MODEL_ID] if drums else [])])
     if drums is not None:
-        download_models(reporter, [drums_kind.EFFICIENTAT_MODEL_ID])
         reporter.device("classify-drums", CPU_DEVICE)
         with reporter.step("classify-drums"):
             scores = drums_kind.score_drums(stems_dir / drums["file"],
                                             MODEL_DIR / drums_kind.EFFICIENTAT_CHECKPOINT_NAME)
         classification = {"level_db": drums["level_db"], "model": drums_kind.EFFICIENTAT_CHECKPOINT_NAME, **scores}
     else:
-        reporter.skip("download-model")
         reporter.skip("classify-drums")
+    reporter.device("name-stems", CPU_DEVICE)
+    with reporter.step("name-stems"):
+        mix_part["naming"] = stem_naming.judge_stems(
+            track_names.name_tracks({stem["key"]: stems_dir / stem["file"] for stem in mix_part["stems"]}))
     with reporter.step("write-curation"):
         updated = recuration.write_stem_curation(stems_dir, manifest, mix_part, stem_features, classification)
     print(f"Curate stems: {time.perf_counter() - started:.1f} s, drums {classification}, "

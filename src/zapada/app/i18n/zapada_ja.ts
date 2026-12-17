@@ -202,7 +202,7 @@
         <translation>パーカッションの精密分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="341"/>
+        <location filename="../tasks/step_labels.py" line="342"/>
         <source>Transcribing {part}</source>
         <translation>{part}を採譜中</translation>
     </message>
@@ -1726,19 +1726,19 @@
     <message>
         <location filename="../ui/data_names.py" line="82"/>
         <location filename="../ui/data_names.py" line="167"/>
-        <location filename="../ui/data_names.py" line="247"/>
+        <location filename="../ui/data_names.py" line="251"/>
         <source>Congas</source>
         <translation>コンガ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="83"/>
-        <location filename="../ui/data_names.py" line="246"/>
+        <location filename="../ui/data_names.py" line="250"/>
         <source>Bongos</source>
         <translation>ボンゴ</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="84"/>
-        <location filename="../ui/data_names.py" line="245"/>
+        <location filename="../ui/data_names.py" line="249"/>
         <source>Timbales</source>
         <translation>ティンバレス</translation>
     </message>
@@ -2045,139 +2045,149 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="163"/>
-        <location filename="../ui/data_names.py" line="244"/>
+        <location filename="../ui/data_names.py" line="248"/>
         <source>Snare</source>
         <translation>スネア</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="164"/>
-        <location filename="../ui/data_names.py" line="229"/>
+        <location filename="../ui/data_names.py" line="233"/>
         <source>Hi-hat</source>
         <translation>ハイハット</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="165"/>
-        <location filename="../ui/data_names.py" line="250"/>
+        <location filename="../ui/data_names.py" line="254"/>
         <source>Toms</source>
         <translation>タム</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="222"/>
+        <location filename="../ui/data_names.py" line="214"/>
+        <source>The model does not hear {name} here, but something else. Which instrument is it?</source>
+        <translation>モデルはここで{name}ではなく別の音を聞き取っています。どの楽器ですか?</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="216"/>
+        <source>The model hears {heard} in this track, not {name}. Which instrument is it?</source>
+        <translation>モデルはこのトラックで{name}ではなく{heard}を聞き取っています。どの楽器ですか?</translation>
+    </message>
+    <message>
+        <location filename="../ui/data_names.py" line="226"/>
         <source>Is the drums track a drum kit or percussion (congas, shakers, timpani, hand drums)? A drum kit is split into its pieces; percussion stays whole, with every sound in its own lane.</source>
         <translation>ドラムトラックはドラムキットですか、パーカッション（コンガ、シェイカー、ティンパニ、ハンドドラム）ですか？ドラムキットはパーツごとに分離され、パーカッションはそのまま残り、各音がそれぞれのレーンに表示されます。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="227"/>
+        <location filename="../ui/data_names.py" line="231"/>
         <source>Crash cymbal</source>
         <translation>クラッシュシンバル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="228"/>
+        <location filename="../ui/data_names.py" line="232"/>
         <source>Ride</source>
         <translation>ライド</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="233"/>
+        <location filename="../ui/data_names.py" line="237"/>
         <source>Shaker</source>
         <translation>シェイカー</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="234"/>
+        <location filename="../ui/data_names.py" line="238"/>
         <source>Cabasa</source>
         <translation>カバサ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="235"/>
+        <location filename="../ui/data_names.py" line="239"/>
         <source>Guiro</source>
         <translation>ギロ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="236"/>
+        <location filename="../ui/data_names.py" line="240"/>
         <source>Claves</source>
         <translation>クラベス</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="237"/>
+        <location filename="../ui/data_names.py" line="241"/>
         <source>Wood block</source>
         <translation>ウッドブロック</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="238"/>
+        <location filename="../ui/data_names.py" line="242"/>
         <source>Cowbell</source>
         <translation>カウベル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="239"/>
+        <location filename="../ui/data_names.py" line="243"/>
         <source>Agogo</source>
         <translation>アゴゴ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="240"/>
+        <location filename="../ui/data_names.py" line="244"/>
         <source>Mallets</source>
         <translation>鍵盤打楽器</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="241"/>
+        <location filename="../ui/data_names.py" line="245"/>
         <source>Steelpan</source>
         <translation>スティールパン</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="242"/>
+        <location filename="../ui/data_names.py" line="246"/>
         <source>Clap</source>
         <translation>クラップ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="243"/>
+        <location filename="../ui/data_names.py" line="247"/>
         <source>Rim</source>
         <translation>リム</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="248"/>
+        <location filename="../ui/data_names.py" line="252"/>
         <source>Hand drum</source>
         <translation>ハンドドラム</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="249"/>
+        <location filename="../ui/data_names.py" line="253"/>
         <source>Cajon</source>
         <translation>カホン</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="251"/>
+        <location filename="../ui/data_names.py" line="255"/>
         <source>Timpani</source>
         <translation>ティンパニ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="252"/>
+        <location filename="../ui/data_names.py" line="256"/>
         <source>Gong</source>
         <translation>ゴング</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="253"/>
+        <location filename="../ui/data_names.py" line="257"/>
         <source>Bass drum</source>
         <translation>バスドラム</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="255"/>
+        <location filename="../ui/data_names.py" line="259"/>
         <source>Claves or wood block</source>
         <translation>クラベスまたはウッドブロック</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="256"/>
+        <location filename="../ui/data_names.py" line="260"/>
         <source>Cowbell or agogo</source>
         <translation>カウベルまたはアゴゴ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="257"/>
+        <location filename="../ui/data_names.py" line="261"/>
         <source>Hand drums</source>
         <translation>ハンドドラム類</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="258"/>
+        <location filename="../ui/data_names.py" line="262"/>
         <source>Bass drum or low tom</source>
         <translation>バスドラムまたはロータム</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="260"/>
+        <location filename="../ui/data_names.py" line="264"/>
         <source>Percussion {number}</source>
         <translation>パーカッション {number}</translation>
     </message>
@@ -2189,19 +2199,19 @@
     </message>
     <message>
         <location filename="../ui/data_names.py" line="168"/>
-        <location filename="../ui/data_names.py" line="232"/>
+        <location filename="../ui/data_names.py" line="236"/>
         <source>Tambourine</source>
         <translation>タンバリン</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="169"/>
-        <location filename="../ui/data_names.py" line="230"/>
+        <location filename="../ui/data_names.py" line="234"/>
         <source>Triangle</source>
         <translation>トライアングル</translation>
     </message>
     <message>
         <location filename="../ui/data_names.py" line="171"/>
-        <location filename="../ui/data_names.py" line="231"/>
+        <location filename="../ui/data_names.py" line="235"/>
         <source>Bells</source>
         <translation>ベル</translation>
     </message>
@@ -2321,337 +2331,337 @@
         <translation>モデルは{name}を他の楽器と区別できません。どれですか?</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="214"/>
+        <location filename="../ui/data_names.py" line="218"/>
         <source>The same sound was detected by heads of other families: {names}.</source>
         <translation>同じ音が他の系統のヘッドでも検出されました: {names}。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="218"/>
+        <location filename="../ui/data_names.py" line="222"/>
         <source>Concertina</source>
         <translation>コンチェルティーナ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="221"/>
+        <location filename="../ui/data_names.py" line="225"/>
         <source>Drum kit or percussion (doubtful)</source>
         <translation>ドラムキットまたはパーカッション(不確か)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="254"/>
+        <location filename="../ui/data_names.py" line="258"/>
         <source>Shakers or tambourine</source>
         <translation>シェイカーまたはタンバリン</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="265"/>
+        <location filename="../ui/data_names.py" line="269"/>
         <source>bell</source>
         <translation>ベル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="266"/>
+        <location filename="../ui/data_names.py" line="270"/>
         <source>closed</source>
         <translation>クローズ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="267"/>
+        <location filename="../ui/data_names.py" line="271"/>
         <source>long</source>
         <translation>ロング</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="268"/>
+        <location filename="../ui/data_names.py" line="272"/>
         <source>muted</source>
         <translation>ミュート</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="269"/>
+        <location filename="../ui/data_names.py" line="273"/>
         <source>open</source>
         <translation>オープン</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="270"/>
+        <location filename="../ui/data_names.py" line="274"/>
         <source>pedal</source>
         <translation>ペダル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="271"/>
+        <location filename="../ui/data_names.py" line="275"/>
         <source>short</source>
         <translation>ショート</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="273"/>
+        <location filename="../ui/data_names.py" line="277"/>
         <source>{name} {number}</source>
         <translation>{name} {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="274"/>
+        <location filename="../ui/data_names.py" line="278"/>
         <source>{name}, {articulation}</source>
         <translation>{name}（{articulation}）</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="275"/>
+        <location filename="../ui/data_names.py" line="279"/>
         <source>{name} {number}, {articulation}</source>
         <translation>{name} {number}（{articulation}）</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="349"/>
+        <location filename="../ui/data_names.py" line="353"/>
         <source>the background mix</source>
         <translation>ミックスの背景</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="350"/>
+        <location filename="../ui/data_names.py" line="354"/>
         <source>Unidentified instruments</source>
         <translation>識別できない楽器</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="352"/>
+        <location filename="../ui/data_names.py" line="356"/>
         <source>Unidentified percussion</source>
         <translation>識別できないパーカッション</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="353"/>
+        <location filename="../ui/data_names.py" line="357"/>
         <source>Unidentified percussion {number}</source>
         <translation>識別できないパーカッション {number}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="355"/>
+        <location filename="../ui/data_names.py" line="359"/>
         <source>{first} and {second}</source>
         <translation>{first}と{second}</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="380"/>
+        <location filename="../ui/data_names.py" line="384"/>
         <source>Separated piano</source>
         <translation>分離したピアノ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="381"/>
+        <location filename="../ui/data_names.py" line="385"/>
         <source>Score (notation)</source>
         <translation>楽譜(記譜)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="382"/>
+        <location filename="../ui/data_names.py" line="386"/>
         <source>Score (OMR)</source>
         <translation>楽譜(OMR)</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="383"/>
+        <location filename="../ui/data_names.py" line="387"/>
         <source>MIDI file</source>
         <translation>MIDIファイル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="513"/>
+        <location filename="../ui/data_names.py" line="522"/>
         <source>E with the right little finger</source>
         <translation>右小指のE</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="514"/>
+        <location filename="../ui/data_names.py" line="523"/>
         <source>F with the left little finger</source>
         <translation>左小指のF</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="515"/>
+        <location filename="../ui/data_names.py" line="524"/>
         <source>Forked Eb</source>
         <translation>フォークのEb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="516"/>
+        <location filename="../ui/data_names.py" line="525"/>
         <source>Throat Bb with side keys</source>
         <translation>サイドキー付きのスロートBb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="517"/>
+        <location filename="../ui/data_names.py" line="526"/>
         <source>Bb one and one</source>
         <translation>1と1のBb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="518"/>
+        <location filename="../ui/data_names.py" line="527"/>
         <source>Lever Bb</source>
         <translation>レバーのBb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="519"/>
+        <location filename="../ui/data_names.py" line="528"/>
         <source>Left Eb</source>
         <translation>左のEb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="520"/>
+        <location filename="../ui/data_names.py" line="529"/>
         <source>Forked F</source>
         <translation>フォークのF</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="521"/>
+        <location filename="../ui/data_names.py" line="530"/>
         <source>Left F</source>
         <translation>左のF</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="522"/>
+        <location filename="../ui/data_names.py" line="531"/>
         <source>Side Bb</source>
         <translation>サイドBb</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="523"/>
+        <location filename="../ui/data_names.py" line="532"/>
         <source>Side C</source>
         <translation>サイドC</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="524"/>
+        <location filename="../ui/data_names.py" line="533"/>
         <source>The low Eb key is played with the right thumb or with a little finger, depending on the model.</source>
         <translation>低いEbのキーは、モデルにより右親指か小指で押します。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="526"/>
+        <location filename="../ui/data_names.py" line="535"/>
         <source>Which low left-thumb keys are held together depends on the bassoon.</source>
         <translation>左親指の低音キーのどれを一緒に押さえるかはファゴットによって異なります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="527"/>
+        <location filename="../ui/data_names.py" line="536"/>
         <source>Which finger plays the C# key is still to be confirmed.</source>
         <translation>C#のキーをどの指で押すかは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="528"/>
+        <location filename="../ui/data_names.py" line="537"/>
         <source>Which finger plays the Eb key is still to be confirmed.</source>
         <translation>Ebのキーをどの指で押すかは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="529"/>
+        <location filename="../ui/data_names.py" line="538"/>
         <source>The key and the fingers are still to be confirmed.</source>
         <translation>キーと指は未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="530"/>
+        <location filename="../ui/data_names.py" line="539"/>
         <source>Left hand open and right hand covered, still to be confirmed.</source>
         <translation>左手は開放、右手は閉じる。未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="531"/>
+        <location filename="../ui/data_names.py" line="540"/>
         <source>The high A key is pressed at the attack; still to be confirmed.</source>
         <translation>高いAのキーはアタックで押します。未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="532"/>
+        <location filename="../ui/data_names.py" line="541"/>
         <source>Whether a key is added at the attack is still to be confirmed.</source>
         <translation>アタックでキーを加えるかどうかは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="533"/>
+        <location filename="../ui/data_names.py" line="542"/>
         <source>The key at the attack is still to be confirmed.</source>
         <translation>アタックのキーは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="534"/>
+        <location filename="../ui/data_names.py" line="543"/>
         <source>Still to be confirmed.</source>
         <translation>未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="535"/>
+        <location filename="../ui/data_names.py" line="544"/>
         <source>Not every Boehm clarinet has the F/C key for the left little finger.</source>
         <translation>ベーム式クラリネットのすべてに左小指用のF/Cキーがあるわけではありません。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="536"/>
+        <location filename="../ui/data_names.py" line="545"/>
         <source>Forked with the right middle finger; some tables give a side key.</source>
         <translation>右中指でのフォーク。サイドキーを示す表もあります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="537"/>
+        <location filename="../ui/data_names.py" line="546"/>
         <source>The C#/G# key sits in a different place depending on the model.</source>
         <translation>C#/G#キーの位置はモデルによって異なります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="538"/>
+        <location filename="../ui/data_names.py" line="547"/>
         <source>Which side keys are added depends on the school.</source>
         <translation>どのサイドキーを加えるかは流派によって異なります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="539"/>
+        <location filename="../ui/data_names.py" line="548"/>
         <source>Some tables give another left-hand combination.</source>
         <translation>左手の別の組み合わせを示す表もあります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="540"/>
+        <location filename="../ui/data_names.py" line="549"/>
         <source>The little finger goes to low C or to C# depending on the flute.</source>
         <translation>小指はフルートによって低いCかC#に行きます。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="541"/>
+        <location filename="../ui/data_names.py" line="550"/>
         <source>Fingering at the top of the range, still to be confirmed.</source>
         <translation>音域の最高部の運指。未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="542"/>
+        <location filename="../ui/data_names.py" line="551"/>
         <source>Forked F: with an F resonance key the right Eb key is not needed.</source>
         <translation>フォークのF：Fの共鳴キーがあれば右のEbは不要です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="543"/>
+        <location filename="../ui/data_names.py" line="552"/>
         <source>Left F: which right-hand fingers go down is still to be confirmed.</source>
         <translation>左のF：右手のどの指を下ろすかは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="544"/>
+        <location filename="../ui/data_names.py" line="553"/>
         <source>Whether it takes the right ring finger or the right middle finger is still to be confirmed.</source>
         <translation>右薬指か右中指かは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="546"/>
+        <location filename="../ui/data_names.py" line="555"/>
         <source>Some oboes have their own Bb key; the usual fingering is still to be confirmed.</source>
         <translation>独自のBbキーを持つオーボエもあります。通常の運指は未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="547"/>
+        <location filename="../ui/data_names.py" line="556"/>
         <source>Which left-hand fingers go down is still to be confirmed.</source>
         <translation>左手のどの指を下ろすかは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="548"/>
+        <location filename="../ui/data_names.py" line="557"/>
         <source>Still to be confirmed; several oboes add resonance keys.</source>
         <translation>未確認です。共鳴キーを加えるオーボエもあります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="549"/>
+        <location filename="../ui/data_names.py" line="558"/>
         <source>Piccolo B6: without a C foot the little finger stays on Eb; the high fingerings change between models.</source>
         <translation>ピッコロのB6：C足部管がないと小指はEbのままです。高音の運指はモデルによって異なります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="551"/>
+        <location filename="../ui/data_names.py" line="560"/>
         <source>It is also played forked (left thumb, middle and ring fingers).</source>
         <translation>フォークでも演奏します（左の親指、中指、薬指）。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="552"/>
+        <location filename="../ui/data_names.py" line="561"/>
         <source>Many quena players use the G4 fingering and blow harder.</source>
         <translation>多くのケーナ奏者はG4の運指で強く吹きます。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="553"/>
+        <location filename="../ui/data_names.py" line="562"/>
         <source>High register (fourth harmonic of G4), still to be confirmed.</source>
         <translation>高音域（G4の第4倍音）。未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="554"/>
+        <location filename="../ui/data_names.py" line="563"/>
         <source>High register (fourth harmonic of G#4), still to be confirmed.</source>
         <translation>高音域（G#4の第4倍音）。未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="555"/>
+        <location filename="../ui/data_names.py" line="564"/>
         <source>High register (fourth harmonic of A4), still to be confirmed.</source>
         <translation>高音域（A4の第4倍音）。未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="556"/>
+        <location filename="../ui/data_names.py" line="565"/>
         <source>Some tables add the right index and middle fingers to tune it.</source>
         <translation>音程を合わせるために右の人差し指と中指を加える表もあります。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="557"/>
+        <location filename="../ui/data_names.py" line="566"/>
         <source>Whether the right little finger is added is still to be confirmed.</source>
         <translation>右小指を加えるかどうかは未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="558"/>
+        <location filename="../ui/data_names.py" line="567"/>
         <source>High forked fingering, still to be confirmed.</source>
         <translation>高音のフォーク運指。未確認です。</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="559"/>
+        <location filename="../ui/data_names.py" line="568"/>
         <source>Some models also need the side E key; many sopranos have no high F# key.</source>
         <translation>サイドEも必要なモデルがあります。高いF#キーのないソプラノも多くあります。</translation>
     </message>
@@ -5160,22 +5170,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="220"/>
+        <location filename="../tasks/step_labels.py" line="221"/>
         <source>Download</source>
         <translation>ダウンロード</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="222"/>
         <source>Read the file</source>
         <translation>ファイルを読み取る</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Read the score</source>
         <translation>楽譜を読み取る</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Prepare the video</source>
         <translation>動画を準備</translation>
     </message>
@@ -5400,188 +5410,188 @@
         <translation>パートを採譜: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="396"/>
+        <location filename="../tasks/step_labels.py" line="397"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>{passes}回中{pass_number}回目</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="407"/>
-        <location filename="../tasks/step_labels.py" line="428"/>
+        <location filename="../tasks/step_labels.py" line="408"/>
+        <location filename="../tasks/step_labels.py" line="429"/>
         <source>Found: {names}</source>
         <translation>検出: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="409"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
         <source>No other instruments found</source>
         <translation>ほかの楽器は見つかりませんでした</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="411"/>
+        <location filename="../tasks/step_labels.py" line="412"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>{pass_number}回目で新しい楽器はありません</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="424"/>
+        <location filename="../tasks/step_labels.py" line="425"/>
         <source>No percussion instruments found</source>
         <translation>パーカッションの楽器は見つかりませんでした</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="442"/>
+        <location filename="../tasks/step_labels.py" line="443"/>
         <source>Lyrics alignment ({language})</source>
         <translation>歌詞の整列 ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="466"/>
+        <location filename="../tasks/step_labels.py" line="467"/>
         <source>drum hits</source>
         <translation>ドラムの打音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="468"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>percussion hits</source>
         <translation>パーカッションの打音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="508"/>
+        <location filename="../tasks/step_labels.py" line="509"/>
         <source>Downloading {amount}</source>
         <translation>{amount}をダウンロード中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="513"/>
+        <location filename="../tasks/step_labels.py" line="514"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>{done} / {total} {unit}をダウンロード中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done} of {total}</source>
         <translation>フレーム {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="538"/>
+        <location filename="../tasks/step_labels.py" line="539"/>
         <source>Frame {done}</source>
         <translation>フレーム {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="540"/>
         <source>Segment {done} of {total}</source>
         <translation>セグメント {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Segment {done}</source>
         <translation>セグメント {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done} of {total}</source>
         <translation>ブロック {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Block {done}</source>
         <translation>ブロック {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done} of {total}</source>
         <translation>タイル {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Tile {done}</source>
         <translation>タイル {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done} of {total}</source>
         <translation>シート {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Sheet {done}</source>
         <translation>シート {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done} of {total}</source>
         <translation>トラック {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Track {done}</source>
         <translation>トラック {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done} of {total}</source>
         <translation>音 {done}/{total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sound {done}</source>
         <translation>音 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done} of {total}</source>
         <translation>ファイル {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>File {done}</source>
         <translation>ファイル {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Package {done} of {total}</source>
         <translation>パッケージ {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>Package {done}</source>
         <translation>パッケージ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done} of {total}</source>
         <translation>モジュール {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Module {done}</source>
         <translation>モジュール {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="554"/>
+        <location filename="../tasks/step_labels.py" line="555"/>
         <source>{rate} fps</source>
         <translation>{rate} fps</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="562"/>
+        <location filename="../tasks/step_labels.py" line="563"/>
         <source>on GPU</source>
         <translation>GPUで実行</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU (slower)</source>
         <translation>CPUで実行(遅い)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="564"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on CPU</source>
         <translation>CPUで実行</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="578"/>
+        <location filename="../tasks/step_labels.py" line="579"/>
         <source>almost done</source>
         <translation>まもなく完了</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="579"/>
+        <location filename="../tasks/step_labels.py" line="580"/>
         <source>{time} left</source>
         <translation>残り{time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="446"/>
+        <location filename="../tasks/step_labels.py" line="447"/>
         <source>Instrument sounds</source>
         <translation>楽器の音色</translation>
     </message>
@@ -8584,27 +8594,27 @@
         <translation>以前の結果を{path}にコピーしました</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="285"/>
+        <location filename="../tasks/step_labels.py" line="286"/>
         <source>Complete missing steps</source>
         <translation>不足している手順を完了</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="287"/>
         <source>Reprocess steps</source>
         <translation>手順を再処理</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Import work</source>
         <translation>作品を読み込み</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Separate instruments</source>
         <translation>楽器を分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="289"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Generate score</source>
         <translation>楽譜を生成</translation>
     </message>
@@ -12121,82 +12131,82 @@ Existing works are not moved.</source>
         <translation>各パーカッション楽器を個別のトラックに</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="252"/>
+        <location filename="../tasks/step_labels.py" line="253"/>
         <source>The audio and video of the work</source>
         <translation>作品の音声と動画</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="254"/>
         <source>So it plays smoothly at any speed</source>
         <translation>どんな速度でもなめらかに再生するため</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>ボーカル、ドラム、各楽器グループ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>What plays in each track</source>
         <translation>各トラックで鳴っているもの</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>メインボーカルとコーラスを別々に</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="257"/>
+        <location filename="../tasks/step_labels.py" line="258"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>ドラムセットの各パーツ、またはパーカッションの各楽器を個別のトラックに</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="259"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>管楽器、鍵盤、アコーディオンなどを、それぞれ個別のトラックに</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="261"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>The frequencies of the whole song</source>
         <translation>曲全体の周波数</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="263"/>
         <source>They appear as each track is separated</source>
         <translation>各トラックの分離が進むにつれて表示されます</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>メトロノーム用のテンポと小節</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>The chords of the whole song</source>
         <translation>曲全体のコード</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>The parts of the song</source>
         <translation>曲の構成</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>What each instrument plays</source>
         <translation>各楽器の演奏内容</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>Synchronized word by word</source>
         <translation>単語ごとに同期</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>Made on demand, when you export or open it</source>
         <translation>書き出しや開くときに、必要に応じて作成されます</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="269"/>
+        <location filename="../tasks/step_labels.py" line="270"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>リードボーカルのメロディーと歌詞を CHiAKi の声で歌ったもの</translation>
     </message>
@@ -12204,22 +12214,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="227"/>
+        <location filename="../tasks/step_labels.py" line="228"/>
         <source>Prepare</source>
         <translation>準備</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="229"/>
         <source>Separate</source>
         <translation>分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Listen</source>
         <translation>聴く</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>Transcribe</source>
         <translation>採譜</translation>
     </message>
@@ -12468,8 +12478,8 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="59"/>
-        <source>Recognizes Latin, orchestral and hand percussion besides acoustic and electronic drum kits.</source>
-        <translation>アコースティックと電子ドラムキットに加え、ラテン、オーケストラ、ハンドパーカッションも認識します。</translation>
+        <source>Names each of the 6 tracks by the instrument it hears and asks when its name is wrong.</source>
+        <translation>6つのトラックそれぞれを聞き取った楽器で名付け、名前が合わないときは質問します。</translation>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="62"/>
@@ -12821,131 +12831,136 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="189"/>
+        <source>Listen to what instrument each track holds</source>
+        <translation>各トラックに含まれる楽器を聞き分ける</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Load the lyrics models</source>
         <translation>歌詞モデルを読み込み</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Transcribe the vocals</source>
         <translation>ボーカルを書き起こし</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Align the words and syllables</source>
         <translation>単語と音節を整列</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Write the lyrics file</source>
         <translation>歌詞ファイルを書き込み</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Render the mix</source>
         <translation>ミックスをレンダリング</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Check the track and the instrument</source>
         <translation>トラックと楽器を確認</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Find the notes</source>
         <translation>音符を検出</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>ゴーストノート(無音、かぶり、ノイズ)を除去</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Detect the drum hits</source>
         <translation>ドラムの打音を検出</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
         <source>Find each percussion sound and its hits</source>
         <translation>パーカッションの各音とその打音を検出</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>ビューアーとエンコーダーを準備</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Render the audio of the video</source>
         <translation>動画の音声をレンダリング</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Write the audio files</source>
         <translation>音声ファイルを書き込み</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Draw and encode the frames</source>
         <translation>フレームを描画してエンコード</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Join the image and the audio</source>
         <translation>映像と音声を結合</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>ハーモニーを読み取り(NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Choose the chords</source>
         <translation>コードを選択</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Measure the sound of each bar</source>
         <translation>各小節の音を計測</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Find where the sections change</source>
         <translation>セクションの切り替わりを検出</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Name the sections by their repetitions</source>
         <translation>繰り返しからセクションに名前を付ける</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Find the beats (Beat This)</source>
         <translation>ビートを検出 (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Save the beats</source>
         <translation>ビートを保存</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>音節をリードボーカルの音符に合わせる</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>声の発音どおりに歌詞を読む</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>歌詞を歌う (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Save the sung track</source>
         <translation>歌ったトラックを保存</translation>
     </message>
@@ -13638,22 +13653,22 @@ Details: {error}</source>
         <translation>楽器を分離中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="480"/>
+        <location filename="../tasks/step_labels.py" line="481"/>
         <source>Redoing: {step}</source>
         <translation>やり直し中: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="482"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Generating score</source>
         <translation>楽譜を生成中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="484"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Importing score</source>
         <translation>楽譜を読み込み中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="486"/>
         <source>Running: {step}</source>
         <translation>実行中: {step}</translation>
     </message>
@@ -13664,13 +13679,13 @@ Details: {error}</source>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
-        <location filename="../tasks/step_labels.py" line="584"/>
+        <location filename="../tasks/step_labels.py" line="585"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>回答を待っています：ドラムキットですか、パーカッションですか？</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
-        <location filename="../tasks/step_labels.py" line="586"/>
+        <location filename="../tasks/step_labels.py" line="587"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>スキップ：ドラムトラックは「破棄」にあります</translation>
     </message>
@@ -13937,72 +13952,72 @@ Click to try again.</source>
 <context>
     <name>Tracks</name>
     <message>
-        <location filename="../ui/data_names.py" line="331"/>
+        <location filename="../ui/data_names.py" line="335"/>
         <source>Vocals</source>
         <translation>ボーカル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="332"/>
+        <location filename="../ui/data_names.py" line="336"/>
         <source>Lead vocals</source>
         <translation>リードボーカル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="333"/>
+        <location filename="../ui/data_names.py" line="337"/>
         <source>Backing vocals</source>
         <translation>バッキングボーカル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="334"/>
+        <location filename="../ui/data_names.py" line="338"/>
         <source>Drums</source>
         <translation>ドラム</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="335"/>
+        <location filename="../ui/data_names.py" line="339"/>
         <source>Kick</source>
         <translation>キック</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="336"/>
+        <location filename="../ui/data_names.py" line="340"/>
         <source>Snare</source>
         <translation>スネア</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="337"/>
+        <location filename="../ui/data_names.py" line="341"/>
         <source>Toms</source>
         <translation>タム</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="338"/>
+        <location filename="../ui/data_names.py" line="342"/>
         <source>Hi-hat</source>
         <translation>ハイハット</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="339"/>
+        <location filename="../ui/data_names.py" line="343"/>
         <source>Ride cymbal</source>
         <translation>ライドシンバル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="340"/>
+        <location filename="../ui/data_names.py" line="344"/>
         <source>Crash cymbal</source>
         <translation>クラッシュシンバル</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="341"/>
+        <location filename="../ui/data_names.py" line="345"/>
         <source>Bass</source>
         <translation>ベース</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="342"/>
+        <location filename="../ui/data_names.py" line="346"/>
         <source>Guitar</source>
         <translation>ギター</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="343"/>
+        <location filename="../ui/data_names.py" line="347"/>
         <source>Piano</source>
         <translation>ピアノ</translation>
     </message>
     <message>
-        <location filename="../ui/data_names.py" line="344"/>
+        <location filename="../ui/data_names.py" line="348"/>
         <location filename="../ui/track_visuals.py" line="26"/>
         <source>Percussion</source>
         <translation>パーカッション</translation>

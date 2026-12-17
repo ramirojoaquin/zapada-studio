@@ -8,6 +8,7 @@ found, return to Others what was folded into Guitar, choose a unit as my part, a
 in work.json and in curation.json when the work is reopened."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,7 @@ from zapada.app import main_window
 from zapada.app.i18n import install_language
 from zapada.app.settings import AppSettings
 from zapada.app.ui.data_names import unit_name
+from zapada.app.viewers.viewer_catalog import native_viewer
 from zapada.audio.mix_state import MixState, PartMode
 from zapada.works.work import WorkPaths
 
@@ -187,6 +189,30 @@ def test_curated_units_live_in_the_mixer_and_the_decisions_survive_reopening(qtb
     assert window.work_view.mix.control.part_button.text() == "Clarinet: muted"
     assert {item["action"] for item in read_decisions(root)} == {"recover", "answer", "confirm", "unfold"}
     assert WorkPaths(root).curation_file.is_file()
+
+
+def test_a_keyboards_head_the_classifier_hears_as_a_bandoneon_asks_and_becomes_bandoneon(qtbot, window, curated_work):
+    """The unit of the Keyboards head (key other/keys) that the curation named after the Accordion head, because the
+    classifier hears neither Keyboards nor Accordion there, is a question; answering Bandoneon names the track and
+    gives it the bandoneon's profile and viewer."""
+    paths = WorkPaths(curated_work)
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    for unit in payload["units"]:
+        if unit["key"] == "other/accordion":
+            unit.update(key="other/keys", aliases=["other/accordion"])
+    payload["questions"] = [unit for unit in payload["units"] if unit["doubtful"]]
+    payload["discarded"] = [entry for entry in payload["discarded"] if entry["key"] != "other/keys"]
+    paths.curation_file.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    open_band_work(qtbot, window, curated_work)
+    open_tracks_panel(window)
+    section = panel(window).curation_section
+    assert rows(window)["other/keys"].name_label.text() == "Accordion or bandoneon (doubtful)"
+    click(section.cards["other/keys"].buttons["Bandoneon"])
+    assert rows(window)["other/keys"].name_label.text() == "Bandoneon"
+    assert "other/keys" not in section.cards
+    answer = next(item for item in read_decisions(curated_work) if item["action"] == "answer")
+    assert answer["key"] == "other/keys" and answer["instrument"] == "bandoneon"
+    assert native_viewer(answer["instrument"]) == "bandoneon"
 
 
 def test_removing_a_unit_moves_it_to_discarded_and_names_where_its_sound_stays(qtbot, window, curated_work):

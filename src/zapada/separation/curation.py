@@ -318,6 +318,7 @@ SPLIT_FAMILY_HEADS = frozenset({"wind"})
 
 QUESTION_AMBIGUOUS = "ambiguous-head"
 QUESTION_INDISTINGUISHABLE = "indistinguishable-head"
+QUESTION_UNHEARD = "unheard-head"
 QUESTION_TEXT = "text"
 
 
@@ -326,7 +327,8 @@ class DoubtQuestion:
     """The question of a doubtful track as data, not as a sentence: the interface builds the sentence in its language.
 
     `kind` is QUESTION_AMBIGUOUS (the head `head` is in AMBIGUOUS and its question is the table's),
-    QUESTION_INDISTINGUISHABLE (the model cannot tell `head` from other instruments) or QUESTION_TEXT (a stored
+    QUESTION_INDISTINGUISHABLE (the model cannot tell `head` from other instruments), QUESTION_UNHEARD (the model
+    hears neither `head` nor its family on that sound, but something else) or QUESTION_TEXT (a stored
     sentence that was not recognized: shown as is in `text`). `mixed_with` are the heads of other families that
     detected the same sound."""
 
@@ -350,7 +352,7 @@ def parse_question(raw: dict | None) -> DoubtQuestion | None:
     kind = raw["type"]
     if kind == QUESTION_TEXT:
         return DoubtQuestion(kind, text=str(raw["text"]))
-    if kind not in (QUESTION_AMBIGUOUS, QUESTION_INDISTINGUISHABLE):
+    if kind not in (QUESTION_AMBIGUOUS, QUESTION_INDISTINGUISHABLE, QUESTION_UNHEARD):
         raise ValueError(f"unknown question type {kind!r}")
     return DoubtQuestion(kind, str(raw["head"]), tuple(str(head) for head in raw.get("mixed_with") or ()))
 
@@ -370,8 +372,14 @@ def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head],
     if evidence is not None and evidence.rejects(members, name_head):
         # Never named after an instrument the classifier does not hear: asked at its family's level.
         asked_head = next(iter(ancestors(name_head)), None) or evidence.top_family(members) or name_head
+    is_unheard = evidence is not None and evidence.is_unheard(members, asked_head)
+    if is_unheard and asked_head not in AMBIGUOUS:
+        # The classifier hears neither the head nor its family: never named silently after it. A member that has its
+        # own question (the accordion head of a Keyboards cluster) puts it, and otherwise the sound is asked with the
+        # instruments the classifier hears.
+        asked_head = next((heads[key].head for key in members if heads[key].head in AMBIGUOUS), asked_head)
     ambiguity = AMBIGUOUS.get(asked_head)
-    if ambiguity is None and not mixed and asked_head == name_head:
+    if ambiguity is None and not mixed and asked_head == name_head and not is_unheard:
         return None
     mixed = list(dict.fromkeys(mixed))
     if ambiguity:
@@ -379,9 +387,13 @@ def assess_doubt(members: list[str], name_key: str, heads: dict[str, Head],
         kind, name = QUESTION_AMBIGUOUS, ambiguity["name"]
     else:
         candidates = [TAXONOMY[asked_head].name]
-        kind, name = QUESTION_INDISTINGUISHABLE, f"{TAXONOMY[asked_head].name} (doubtful)"
-    heard = [] if evidence is None else [head for head in evidence.candidates(members)
-                                         if head != asked_head and head not in ancestors(asked_head)]
+        kind = QUESTION_UNHEARD if is_unheard else QUESTION_INDISTINGUISHABLE
+        name = f"{TAXONOMY[asked_head].name} (doubtful)"
+    if evidence is None:
+        heard = []
+    else:
+        listened = evidence.closest(members) if is_unheard else evidence.candidates(members)
+        heard = [head for head in listened if head != asked_head and head not in ancestors(asked_head)]
     for head in [*mixed, *heard]:
         label = TAXONOMY[head].name
         if label not in candidates:

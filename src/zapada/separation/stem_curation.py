@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from zapada.errors import CodedError
@@ -142,6 +142,17 @@ DRUMS_CANDIDATES = {"Drum kit": DRUM_KIT, "Percussion": PERCUSSION}
 # Type of the drums question in the Tracks panel (like the types of zapada.separation.curation.DoubtQuestion).
 QUESTION_DRUMS_KIND = "drums-kind"
 DRUMS_DOUBT_NAME = "Drum kit or percussion (doubtful)"
+# Type of the question of a first-pass track the classifier hears as another instrument than its name says.
+QUESTION_STEM_HEARD_KIND = "stem-heard"
+
+
+@dataclass(frozen=True)
+class StemAnswer:
+    """The person's answer to "what is this track?": the stored name of the chosen candidate and its catalog
+    instrument (None for a family or a name with no sheet)."""
+
+    choice: str
+    instrument: str | None
 
 
 @dataclass(frozen=True)
@@ -215,6 +226,8 @@ class StemCuration:
     recovered: frozenset[str] = frozenset()
     drums: DrumsVerdict | None = None
     drums_answer: str | None = None
+    naming: dict | None = None  # what the classifier hears in each track (`stem_naming`); None before it listened
+    stem_answers: dict[str, StemAnswer] = field(default_factory=dict)  # the answers about the tracks' instruments
 
     def is_kept(self, stem: str) -> bool:
         """The track is a row of the mixer: the curation kept it or the user recovered it."""
@@ -266,7 +279,7 @@ def stem_curation_from_payload(payload: dict) -> StemCuration | None:
     if not mix:
         return None
     discarded = tuple({**entry, "stem_name": stem_of_key(str(entry["key"]))} for entry in mix["discarded"])
-    recovered, drums_answer = set(), None
+    recovered, drums_answer, stem_answers = set(), None, {}
     for decision in payload.get("user_decisions", []):
         stem = stem_of_key(str(decision.get("key", "")))
         if stem is None:
@@ -277,11 +290,13 @@ def stem_curation_from_payload(payload: dict) -> StemCuration | None:
             recovered.discard(stem)
         elif decision["action"] == "answer" and stem == "drums":
             drums_answer = DRUMS_CANDIDATES.get(str(decision.get("choice")))
+        elif decision["action"] == "answer":
+            stem_answers[stem] = StemAnswer(str(decision["choice"]), decision.get("instrument"))
     drums = payload.get("drums")
     verdict = classify_drums(drums["scores"], float(drums["level_db"])) if drums else None
     return StemCuration(str(payload.get("sensitivity", DEFAULT_SENSITIVITY)), float(mix["input_db"]),
                         {str(stem["stem"]): float(stem["level_db"]) for stem in mix["stems"]}, discarded,
-                        frozenset(recovered), verdict, drums_answer)
+                        frozenset(recovered), verdict, drums_answer, mix.get("naming"), stem_answers)
 
 
 def read_curation_document_or_none(path: Path) -> dict | None:

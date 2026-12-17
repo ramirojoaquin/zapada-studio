@@ -94,6 +94,11 @@ def test_the_question_is_built_with_data_in_the_current_language():
         "The model cannot tell saxophone from other instruments. Which one is it? "
         "The same sound was detected by heads of other families: Organ.")
     assert data_names.unit_question(stored) == "¿Qué es esto?"
+    unheard = unit(DoubtQuestion("unheard-head", "keys"))
+    assert data_names.unit_question(unheard) == (
+        "The model does not hear keyboards here, but something else. Which instrument is it?")
+    install_language("es")
+    assert data_names.unit_question(unheard).startswith("El modelo no oye ")
     install_language("es")
     assert data_names.unit_question(ambiguous) == "¿Es un bajo eléctrico o un contrabajo?"
     assert data_names.unit_question(indistinguishable) == (

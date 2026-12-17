@@ -56,10 +56,12 @@ from zapada.audio.track_tree import (
 )
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.separation import stems
-from zapada.separation.curated_tracks import CuratedUnit, read_current_curated_tracks
+from zapada.separation.curated_tracks import CuratedUnit, instrument_for_name, read_current_curated_tracks
+from zapada.separation.curation import TAXONOMY
 from zapada.separation.grouping import GroupingSettings, read_grouping_settings
 from zapada.separation.percussion_tracks import read_percussion_tracks_or_none
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_current_stem_curation
+from zapada.separation.stem_naming import suggested_head
 from zapada.transcription.track_notes import (
     CHOICE_SUGGESTED,
     CHOICE_USER,
@@ -184,10 +186,22 @@ def resolve_instrument(entry: dict, suggested: str | None) -> tuple[str | None, 
     return recorded, CHOICE_USER
 
 
+def heard_instrument(curation: StemCuration | None, track: str) -> str | None:
+    """The catalog instrument the classifier hears in the track when it refines what the track's name stands for (a
+    double bass in the bass track), so its notes are transcribed with it; None when it hears nothing different. The
+    person's own choice still wins (`resolve_instrument`); what they answered to "what is this track?" comes first."""
+    answer = None if curation is None else curation.stem_answers.get(track)
+    if answer is not None and answer.instrument is not None:
+        return answer.instrument
+    head = suggested_head(track, curation.naming if curation is not None else None)
+    entry = TAXONOMY.get(head) if head else None
+    return instrument_for_name(entry.catalog) if entry is not None and entry.catalog else None
+
+
 def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dict, track: str,
                curation: StemCuration | None = None) -> Part:
     suggested = (PERCUSSION_INSTRUMENT if is_percussion_track(curation, track)
-                 else SUGGESTED_INSTRUMENTS.get(track))
+                 else heard_instrument(curation, track) or SUGGESTED_INSTRUMENTS.get(track))
     reason = transcribe_block_reason(manifest, track, curation)
     if track == stems.PIANO_STEM:
         has_notes = paths.notes_file(PIANO_STEM_SOURCE).is_file()

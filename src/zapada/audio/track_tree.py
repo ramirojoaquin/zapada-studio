@@ -413,7 +413,7 @@ class _TreeBuilder:
             elif name == VOCALS:
                 tree.append(self._voices_node())
             else:
-                tree.append(self._leaf(name, _fallback_name(name)))
+                tree.append(self._leaf(name, self._stem_name(name)))
         return tuple(_placed(node, None, ()) for node in tree)
 
     def _leaf(self, track: str, name: NodeName, **fields) -> TrackNode:
@@ -436,6 +436,17 @@ class _TreeBuilder:
         children = tuple(self._leaf(child, _fallback_name(child))
                          for child in STEM_CHILDREN[VOCALS] if child in self.present)
         return _group(self._leaf(VOCALS, _fallback_name(VOCALS)), children, GroupKind.VOICES)
+
+    def _stem_name(self, stem: str) -> NodeName:
+        """A first-pass track: named by what the person answered it is (a piano track that is a bandoneon), otherwise
+        by its own name."""
+        stems = None if self.curated is None else self.curated.stems
+        answer = None if stems is None else stems.stem_answers.get(stem)
+        if answer is None:
+            return _fallback_name(stem)
+        if answer.instrument is not None:
+            return NodeName(NameKind.CATALOG, answer.instrument, answer.choice)
+        return NodeName(NameKind.ANSWER, stem, answer.choice)
 
     def _drums_node(self) -> TrackNode:
         is_percussion = self.curated is not None and self.curated.is_percussion

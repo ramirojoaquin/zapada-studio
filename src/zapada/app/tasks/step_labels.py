@@ -57,8 +57,8 @@ STAGE_LABELS = {
 STEP_IMPROVEMENTS = {
     "separate-stems": QT_TRANSLATE_NOOP("StepImprovements", "Separates the 6 instruments with the current model."),
     "curate-stems": QT_TRANSLATE_NOOP("StepImprovements",
-                                      "Recognizes Latin, orchestral and hand percussion besides acoustic and "
-                                      "electronic drum kits."),
+                                      "Names each of the 6 tracks by the instrument it hears and asks when its name is "
+                                      "wrong."),
     "separate-vocals": QT_TRANSLATE_NOOP("StepImprovements", "Splits the lead and backing vocals."),
     "separate-drums": QT_TRANSLATE_NOOP("StepImprovements",
                                         "Splits percussion into its instruments too, each named by its sound."),
@@ -186,6 +186,7 @@ STEP_LABELS = {
     "write-curation": QT_TRANSLATE_NOOP("Steps", "Sort and save the found instruments"),
     "measure-stems": QT_TRANSLATE_NOOP("Steps", "Measure each track against the mix"),
     "classify-drums": QT_TRANSLATE_NOOP("Steps", "Tell a drum kit from percussion, and its style"),
+    "name-stems": QT_TRANSLATE_NOOP("Steps", "Listen to what instrument each track holds"),
     "load-models": QT_TRANSLATE_NOOP("Steps", "Load the lyrics models"),
     "transcribe-vocals": QT_TRANSLATE_NOOP("Steps", "Transcribe the vocals"),
     "align-words": QT_TRANSLATE_NOOP("Steps", "Align the words and syllables"),

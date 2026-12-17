@@ -161,3 +161,56 @@ def test_without_evidence_the_curation_is_unchanged():
     heads = {"other/harmonica": make_head("other/harmonica", band, level_db=-2.0),
              "other/flute": make_head("other/flute", band * 0.3, level_db=-8.0)}
     assert cs.curate(heads, cs.Thresholds()) == cs.curate(heads, cs.Thresholds(), evidence=make_evidence({}))
+
+
+# ---------------------------------------------------------------- a head the classifier does not hear
+
+# Scores measured on a real work whose bandoneon sat in the Keyboards head next to the Accordion head: the classifier
+# does not know the bandoneon, so it hears bowed strings and violin, and neither Keyboards nor Accordion.
+BANDONEON_SCORES = {
+    "other/keys": {"bowed_strings": 0.4142, "violin": 0.2545, "harmonica": 0.1026, "wind": 0.0596, "keys": 0.045,
+                   "accordion": 0.0165},
+    "other/accordion": {"bowed_strings": 0.3679, "violin": 0.2127, "harmonica": 0.0923, "wind": 0.0825,
+                        "keys": 0.0426, "accordion": 0.0165, "organ": 0.0398},
+    "other/harpsichord": {"harmonica": 0.1765, "bowed_strings": 0.1393, "violin": 0.0829, "wind": 0.0745},
+}
+
+
+def bandoneon_heads():
+    shared = make_band(4, 0, 30)
+    return {"other/keys": make_head("other/keys", shared, level_db=-6.0),
+            "other/accordion": make_head("other/accordion", shared * 0.9, level_db=-6.5),
+            "other/harpsichord": make_head("other/harpsichord", make_band(5, 25, 40), level_db=-8.0)}
+
+
+def test_a_keyboards_head_that_hears_a_bandoneon_asks_instead_of_staying_keyboards():
+    evidence = make_evidence({key: make_track(scores) for key, scores in BANDONEON_SCORES.items()})
+    result = cs.curate(bandoneon_heads(), cs.Thresholds(), evidence=evidence)
+    assert unit_names(result) == ["Accordion or bandoneon (doubtful)"]
+    unit = result["units"][0]
+    assert unit["head"] == "accordion"
+    assert unit["question"]["type"] == "ambiguous-head"
+    assert unit["candidates"][0] == "Bandoneon"
+    assert not any("Keyboards" in name for name in unit_names(result))
+
+
+def test_a_head_heard_as_neither_its_instrument_nor_its_family_asks_with_the_closest_instruments():
+    heads = {"other/keys": make_head("other/keys", make_band(9, 0, 30), level_db=-6.0)}
+    evidence = make_evidence({"other/keys": make_track(BANDONEON_SCORES["other/keys"])})
+    assert unit_names(cs.curate(heads, cs.Thresholds())) == ["Keyboards"]
+    result = cs.curate(heads, cs.Thresholds(), evidence=evidence)
+    assert unit_names(result) == ["Keyboards (doubtful)"]
+    unit = result["units"][0]
+    assert unit["head"] == "keys"
+    assert unit["question"]["type"] == "unheard-head"
+    assert unit["candidates"][:3] == ["Keyboards", "Violin", "Harmonica"]
+    assert cs.parse_question(unit["question"]) == cs.DoubtQuestion(cs.QUESTION_UNHEARD, "keys")
+
+
+def test_a_head_heard_as_its_family_or_with_no_rival_is_not_doubtful():
+    heads = {"other/keys": make_head("other/keys", make_band(9, 0, 30), level_db=-6.0)}
+    for scores in ({"keys": 0.5, "piano": 0.3},
+                   {"keys": 0.05, "bowed_strings": 0.12},
+                   {"wind": 0.1, "cello": 0.088}):
+        result = cs.curate(heads, cs.Thresholds(), evidence=make_evidence({"other/keys": make_track(scores)}))
+        assert unit_names(result) == ["Keyboards"], scores

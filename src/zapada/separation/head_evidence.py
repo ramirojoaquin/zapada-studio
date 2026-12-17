@@ -28,6 +28,17 @@ MAX_CANDIDATES = 3
 # heard and of the URMP pieces, whose head named the instrument that sounded: 14 (7 %) score under it, 10 of them
 # violas and harmonicas, the classes it barely knows; the unit is then asked at the level of its family instead.
 REJECT_SCORE = 0.02
+# A head whose own classes (itself and its families) all score under UNHEARD_SUPPORT on its audio, while a class that
+# is no kin of it scores at least RIVAL_SCORE there, is not what sounds, and its family is not either: the classifier
+# hears something else (a bandoneon head named Keyboards: keys 0.045, bowed strings 0.41, violin 0.25). The unit is
+# asked instead of named after the head. Measured on the 17 heads with classifier scores of a real band work: 4 fall
+# under the rule (the Keyboards and Accordion heads that held a bandoneon, and a bass and a harmonica head, which the
+# SW tracks cover and never become units); the 13 others, among them a cello at 0.088 with no rival, do not.
+UNHEARD_SUPPORT = 0.1
+RIVAL_SCORE = 0.25
+# The instruments offered by a question of a head the classifier does not hear: the closest ones by score, none under
+# the noise floor.
+CLOSEST_MIN_SCORE = REJECT_SCORE
 
 Scores = dict[str, float]
 
@@ -103,6 +114,27 @@ class HeadEvidence:
         it heard nothing there or `head` is no instrument it knows)."""
         scores = self.heard(keys)
         return scores is not None and head in INSTRUMENTS and scores[head] < REJECT_SCORE
+
+    def is_unheard(self, keys: Iterable[str], head: str) -> bool:
+        """Whether, on the audio of `keys`, the classifier hears neither `head` nor any family of it (every class it
+        is scores under UNHEARD_SUPPORT) and hears another class that is no kin of it (RIVAL_SCORE or more). False
+        when it heard nothing there or `head` is no class at all (a sitar, Strings)."""
+        scores = self.heard(keys)
+        own = targets_of(head)
+        if scores is None or not own:
+            return False
+        rival = max((scores[name] for name in CLASSES if name not in own and not is_related(name, head)), default=0.0)
+        return max(scores[name] for name in own) < UNHEARD_SUPPORT and rival >= RIVAL_SCORE
+
+    def closest(self, keys: Iterable[str]) -> list[str]:
+        """The instruments (heads of the taxonomy) the classifier scores highest on the audio of `keys`, the most
+        likely first: up to MAX_CANDIDATES of those scoring at least CLOSEST_MIN_SCORE."""
+        scores = self.heard(keys)
+        if scores is None:
+            return []
+        ranked = sorted((name for name in INSTRUMENTS if scores[name] >= CLOSEST_MIN_SCORE),
+                        key=lambda name: -scores[name])
+        return ranked[:MAX_CANDIDATES]
 
     def top_family(self, keys: Iterable[str]) -> str | None:
         """The family (a family head of the taxonomy that is a class) the classifier scores highest on the audio of

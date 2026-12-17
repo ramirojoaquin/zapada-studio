@@ -65,9 +65,9 @@ class StepVersion:
 # to improve them.
 STEP_VERSIONS: dict[str, StepVersion] = {
     SEPARATE_STEMS_STAGE: StepVersion(1, "BS-Roformer-SW", "Separates the 6 instruments with the current model."),
-    CURATE_STEMS_STAGE: StepVersion(3, "",
-                                    "Recognizes Latin, orchestral and hand percussion besides acoustic and electronic "
-                                    "drum kits."),
+    CURATE_STEMS_STAGE: StepVersion(4, "",
+                                    "Names each of the 6 tracks by the instrument it hears and asks when its name is "
+                                    "wrong."),
     SEPARATE_VOCALS_STAGE: StepVersion(1, "BS-RoFormer Karaoke", "Splits the lead and backing vocals."),
     # Still 1: a drum kit is split as before. The percussion 0.3.6 left whole is outdated by its skip reason
     # (`pipeline.is_split_from_older_version`), so raising the version would redo the split of every drum kit.

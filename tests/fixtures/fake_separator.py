@@ -49,7 +49,8 @@ OTHERS_PLAN = (PlannedStep("download-model", 2, OTHERS_GROUP), PlannedStep("chec
                PlannedStep("separate-others", 20, OTHERS_GROUP), PlannedStep("write-curation", 1, OTHERS_GROUP))
 CURATE_GROUP = "curate-stems"
 CURATE_PLAN = (PlannedStep("download-model", 1, CURATE_GROUP), PlannedStep("measure-stems", 3, CURATE_GROUP),
-               PlannedStep("classify-drums", 2, CURATE_GROUP), PlannedStep("write-curation", 1, CURATE_GROUP))
+               PlannedStep("classify-drums", 2, CURATE_GROUP), PlannedStep("name-stems", 2, CURATE_GROUP),
+               PlannedStep("write-curation", 1, CURATE_GROUP))
 # Separations of a parent track (vocals and drums commands): stage, model and tracks it gives.
 # It uses the names of the real models: the stage state reads them in `skipped_models`.
 SPLIT_MODELS = {"vocals": ("separate-vocals", SPLIT_MODEL_FILES["vocals"], STEMS_FROM_VOCALS),
@@ -160,6 +161,8 @@ def run_curate(stems_dir: Path) -> int:
             kind = os.environ.get("FAKE_SEPARATOR_DRUMS_KIND", "drum-kit")
             classification = {"level_db": drums["level_db"], "model": "fake-efficientat.pt",
                               "scores": DRUMS_SCORES[kind], "windows": 1}
+    with reporter.step("name-stems"):
+        pass
     with reporter.step("write-curation"):
         recuration.write_stem_curation(stems_dir, manifest, mix_part, features, classification)
     return 0

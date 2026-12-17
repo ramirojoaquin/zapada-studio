@@ -44,11 +44,13 @@ from zapada.separation.stem_curation import (
     DRUMS_CANDIDATES,
     DRUMS_DOUBT_NAME,
     QUESTION_DRUMS_KIND,
+    QUESTION_STEM_HEARD_KIND,
     StemCuration,
     stem_curation_from_payload,
     stem_key,
     stem_of_key,
 )
+from zapada.separation.stem_naming import default_head, doubtful_head
 from zapada.separation.stems import OTHERS_STEM, STEM_FORMAT
 from zapada.separation.track_naming import NameSuggestion, parse_suggestion
 
@@ -175,7 +177,8 @@ class DiscardedHead:
 class CuratedTracks:
     """The units found in "other" as a tree, the folds, the discarded tracks (heads and SW tracks, the latter with key
     "mix/<track>"), the curation of the SW tracks (`stems`, None until curate-stems has run), the drums question
-    (`drums_question`, if EfficientAT doubted and the user did not answer), the sensitivity it was curated with, the
+    (`drums_question`, if EfficientAT doubted and the user did not answer), the questions about first-pass tracks the
+    classifier hears as another instrument than their name (`stem_questions`), the sensitivity it was curated with, the
     sections the user split into their lines (`split_sections`, the track of each one: "vocals", "other/trumpet") or
     joined again (`joined_sections`), the grouping settings it was read with and whether separate-others ran
     (`is_others_curated`)."""
@@ -185,6 +188,7 @@ class CuratedTracks:
     discarded: tuple[DiscardedHead, ...] = ()
     stems: StemCuration | None = None
     drums_question: CuratedUnit | None = None
+    stem_questions: tuple[CuratedUnit, ...] = ()
     sensitivity: str = DEFAULT_SENSITIVITY
     split_sections: frozenset[str] = frozenset()
     joined_sections: frozenset[str] = frozenset()
@@ -230,10 +234,11 @@ class CuratedTracks:
         return JOIN_DECISION if section in self.joined_sections else None
 
     def questions(self) -> tuple[CuratedUnit, ...]:
-        """The questions the user has not answered yet: the drums one, the doubtful units and the family tracks with a
-        suggested name."""
+        """The questions the user has not answered yet: the drums one, those about first-pass tracks heard as another
+        instrument, the doubtful units and the family tracks with a suggested name."""
         drums = (self.drums_question,) if self.drums_question is not None else ()
-        return (*drums, *(unit for unit in self.all_units() if unit.is_doubtful or unit.suggestion is not None))
+        others = (unit for unit in self.all_units() if unit.is_doubtful or unit.suggestion is not None)
+        return (*drums, *self.stem_questions, *others)
 
     def fold_of(self, target: str) -> CuratedFold | None:
         return next((fold for fold in self.folds if fold.target == target), None)
@@ -489,6 +494,29 @@ def _drums_question(stems: StemCuration | None) -> CuratedUnit | None:
                        candidates=tuple(DRUMS_CANDIDATES))
 
 
+def _stem_questions(stems: StemCuration | None) -> tuple[CuratedUnit, ...]:
+    """One question per kept first-pass track the classifier hears as an instrument of another family than its name
+    ("what is this track?"), until the person answers. The candidates are what the track is called, what the classifier
+    hears (the instruments its doubt lists, if it has one) and the other labels it scored highest."""
+    if stems is None or not stems.naming:
+        return ()
+    questions = []
+    for key in stems.naming.get("tracks", {}):
+        stem = stem_of_key(key)
+        heard = doubtful_head(stem, stems.naming) if stem is not None else None
+        own = default_head(stem) if stem is not None else None
+        if heard is None or own is None or stem in stems.stem_answers or not stems.is_kept(stem):
+            continue
+        top = [str(label["head"]) for label in stems.naming["tracks"][key].get("top", ())]
+        heard_names = AMBIGUOUS[heard]["candidates"] if heard in AMBIGUOUS else [TAXONOMY[heard].name]
+        names = [TAXONOMY[own].name, *heard_names, *(TAXONOMY[head].name for head in top if head in TAXONOMY)]
+        questions.append(CuratedUnit(
+            key=key, name=f"{TAXONOMY[own].name} (doubtful)", head=own, family=TAXONOMY[own].family,
+            file=f"{stem}.{STEM_FORMAT}", parent="", level_db=stems.levels.get(stem, 0.0), is_doubtful=True,
+            question=DoubtQuestion(QUESTION_STEM_HEARD_KIND, own, (heard,)), candidates=tuple(dict.fromkeys(names))))
+    return tuple(questions)
+
+
 def build_curated_tracks(payload: dict, grouping: GroupingSettings = DEFAULT_GROUPING) -> CuratedTracks:
     """Units, folds and discarded tracks of an already read curation.json, with the user's decisions and the grouping
     settings applied."""
@@ -496,7 +524,8 @@ def build_curated_tracks(payload: dict, grouping: GroupingSettings = DEFAULT_GRO
     sensitivity = str(payload.get("sensitivity", DEFAULT_SENSITIVITY))
     decisions = _read_decisions(payload.get("user_decisions", []))
     if "heads" not in payload:
-        return CuratedTracks(discarded=tuple(_stem_discards(stems)), stems=stems, drums_question=_drums_question(stems),
+        return CuratedTracks(discarded=tuple(_stem_discards(stems)), stems=stems,
+                             drums_question=_drums_question(stems), stem_questions=_stem_questions(stems),
                              sensitivity=sensitivity, split_sections=decisions.split_keys(),
                              joined_sections=decisions.join_keys(), grouping=grouping)
     files = {str(head["key"]): str(head["file"]) for head in payload["heads"]}
@@ -530,8 +559,8 @@ def build_curated_tracks(payload: dict, grouping: GroupingSettings = DEFAULT_GRO
         for fold in payload["folds"])
     family_keys = {family.key for unit in units for family in unit.family_units()}
     return CuratedTracks(tuple(units), folds, tuple(_stem_discards(stems) + discarded), stems, _drums_question(stems),
-                         sensitivity, decisions.split_keys() - family_keys, decisions.join_keys() - family_keys,
-                         grouping, True)
+                         _stem_questions(stems), sensitivity, decisions.split_keys() - family_keys,
+                         decisions.join_keys() - family_keys, grouping, True)
 
 
 def kept_heads(payload: dict) -> list[str]:

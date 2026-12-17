@@ -25,8 +25,8 @@ from zapada.audio.track_tree import (
 from zapada.audio.track_tree import unit_name as tree_unit_name
 from zapada.instruments.percussion_sounds import UNKNOWN_LANE_PREFIX, PercussionLane, PercussionStroke
 from zapada.separation.curated_tracks import CuratedUnit, DiscardedHead, FoldedHead, instrument_for_name
-from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, TAXONOMY
-from zapada.separation.stem_curation import DRUMS_DOUBT_NAME, QUESTION_DRUMS_KIND
+from zapada.separation.curation import AMBIGUOUS, QUESTION_AMBIGUOUS, QUESTION_TEXT, QUESTION_UNHEARD, TAXONOMY
+from zapada.separation.stem_curation import DRUMS_DOUBT_NAME, QUESTION_DRUMS_KIND, QUESTION_STEM_HEARD_KIND
 from zapada.separation.stems import OTHERS_STEM
 from zapada.transcription.track_notes import UNIT_SEPARATOR
 
@@ -211,6 +211,10 @@ DOUBTFUL_NAME = QT_TRANSLATE_NOOP("DataNames", "{name} (doubtful)")
 # thing.
 INDISTINGUISHABLE_QUESTION = QT_TRANSLATE_NOOP("DataNames", "The model cannot tell {name} from other instruments. "
                                                             "Which one is it?")
+UNHEARD_QUESTION = QT_TRANSLATE_NOOP("DataNames", "The model does not hear {name} here, but something else. Which "
+                                                  "instrument is it?")
+STEM_HEARD_QUESTION = QT_TRANSLATE_NOOP("DataNames", "The model hears {heard} in this track, not {name}. Which "
+                                                     "instrument is it?")
 MIXED_HEADS_SENTENCE = QT_TRANSLATE_NOOP("DataNames",
                                          "The same sound was detected by heads of other families: {names}.")
 # Candidates of the questions that are not a catalog sheet (their stored name).
@@ -493,8 +497,13 @@ def unit_question(unit: CuratedUnit) -> str:
         return question.text
     if question.kind == QUESTION_DRUMS_KIND:
         return _translate(DRUMS_QUESTION)
+    if question.kind == QUESTION_STEM_HEARD_KIND:
+        return _translate(STEM_HEARD_QUESTION).format(heard=head_name(question.mixed_with[0]).lower(),
+                                                      name=head_name(question.head).lower())
     if question.kind == QUESTION_AMBIGUOUS:
         text = _translate(DOUBT_QUESTIONS[question.head])
+    elif question.kind == QUESTION_UNHEARD:
+        text = _translate(UNHEARD_QUESTION).format(name=head_name(question.head).lower())
     else:
         text = _translate(INDISTINGUISHABLE_QUESTION).format(name=head_name(question.head).lower())
     if question.mixed_with:
