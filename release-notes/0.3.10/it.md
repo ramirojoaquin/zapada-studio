@@ -1,0 +1,19 @@
+### Aggiunto
+
+- I glissando e gli scivolamenti vengono rilevati nelle parti degli strumenti che possono scivolare (archi, voce, tromboni, clarinetti, sassofoni, basso fretless, armonica): sono salvati con le note, suonano come pitch bend con i suoni degli strumenti e nel MIDI esportato, e sono disegnati come la vera curva dell'altezza nei rulli, come un dito che scivola sulle corde e come una linea di glissando nella partitura.
+- La colonna delle intestazioni delle tracce nella multitraccia si può ridimensionare trascinandone la maniglia (doppio clic per ripristinarla) e ricorda la sua larghezza.
+
+### Cambiato
+
+- Una traccia che il modello non sente né come il proprio strumento né come la sua famiglia (un bandoneon tra le tastiere) non viene più chiamata in silenzio con il nome della famiglia: chiede "Fisarmonica o bandoneon?" oppure, per qualsiasi altro strumento, quale dei più vicini sia. Anche le 6 tracce della prima separazione sono giudicate dal classificatore di strumenti, e un basso sentito come contrabbasso viene trascritto come tale, a meno che tu non scelga un altro strumento. Quando il classificatore sente uno strumento diverso da quello indicato dal nome di una traccia del primo passaggio (una traccia di pianoforte che è un bandoneon), il pannello Tracce chiede di quale strumento si tratti, e la risposta dà il nome alla traccia e stabilisce come viene trascritta e mostrata. Rielabora aggiunge questa denominazione alle opere più vecchie.
+- Ogni parte viene ora trascritta con tutti i motori adatti al suo strumento, e si tiene quello le cui note corrispondono meglio all'audio della traccia stessa: un violino le cui note di YourMT3 coprivano metà della melodia ora riceve il motore che la copre. Il menu Motore mostra per prima la scelta automatica ("Automatico: Basic Pitch") con il punteggio di ciascun motore nel suggerimento; un motore scelto per nome resta quando la parte viene trascritta di nuovo. Una sensibilità più alta ora abbassa anche le soglie dei motori stessi (Basic Pitch e SwiftF0), quindi trova davvero più note.
+- Una traccia di pianoforte sentita o indicata come un altro strumento (un bandoneon) viene trascritta con i motori di quello strumento invece che con il modello del pianoforte.
+- La voce cantata sintetica è passata dalla finestra di importazione al menu Cambia suono della traccia vocale, dove si sceglie una volta elaborata l'opera.
+
+### Corretto
+
+- Una nota lunga che la trascrizione spezzava in più note uguali (frequente con Basic Pitch su violino e bandoneon) ora esce come una sola nota quando l'audio della traccia non mostra un nuovo attacco nel punto del taglio; le vere note ripetute (un nuovo colpo d'arco, una nota riarticolata) restano separate, e tutti i visualizzatori lasciano un piccolo spazio tra 2 note ripetute della stessa altezza perché non sembrino mai una sola.
+- Un passaggio che fallisce perché il disco è pieno o ha superato la quota ora lo dice e indica in quale cartella, e si può ritentare dopo aver liberato spazio, invece di finire con un errore imprevisto.
+- I passaggi non falliscono più quando la cartella temporanea del sistema è piena o oltre la quota: usano una cartella temporanea propria sul disco, rimossa alla fine del passaggio.
+- Una nota in arrivo appare solo come il suo anello di chiusura in tutti i disegni degli strumenti, e solo nella sua finestra di anticipo: le corde non disegnano più le note successive come punti fissi con il dito, e i pannelli di fiati, bandoneon e fisarmonica non mostrano più in anteprima il passo seguente, nemmeno con Nessun avviso. I pannelli dei fiati ottengono anelli su chiavi, valvole, tiro e fori dell'armonica.
+- I nomi delle tracce nelle intestazioni della multitraccia non vengono più tagliati finché la riga ha spazio (una corsia compatta riduceva il nome a poche lettere), e un nome che non entra si vede intero nel suggerimento.

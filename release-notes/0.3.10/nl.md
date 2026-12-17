@@ -1,0 +1,19 @@
+### Toegevoegd
+
+- Glissando's en glijbewegingen worden herkend in de partijen van instrumenten die kunnen glijden (strijkers, zang, trombones, klarinetten, saxofoons, fretloze bas, mondharmonica): ze worden bij de noten opgeslagen, klinken als pitch bend met de instrumentklanken en in de geëxporteerde MIDI, en worden getekend als de echte toonhoogtecurve in de rollen, als een glijdende vinger op de snaren en als een glissandolijn in de partituur.
+- De kolom met sporenkoppen in de multitrack kun je van breedte veranderen door aan de greep te slepen (dubbelklikken zet terug) en onthoudt de breedte.
+
+### Gewijzigd
+
+- Een spoor dat het model niet hoort als zijn eigen instrument en ook niet als zijn familie (een bandoneon bij de toetsinstrumenten) wordt niet langer stilzwijgend naar de familie genoemd: het vraagt "Accordeon of bandoneon?" of, bij elk ander instrument, welke van de dichtstbijzijnde het is. De 6 sporen van de eerste scheiding worden nu ook door de instrumentclassificatie beoordeeld, en een bas die als contrabas wordt gehoord, wordt als zodanig getranscribeerd tenzij je een ander instrument kiest. Hoort de classificatie een ander instrument dan de naam van een spoor uit de eerste ronde zegt (een pianospoor dat een bandoneon is), dan vraagt het paneel Sporen welk instrument het is, en het antwoord geeft het spoor een naam en bepaalt hoe het wordt getranscribeerd en getoond. Opnieuw verwerken voegt die naamgeving toe aan oudere werken.
+- Elke partij wordt nu getranscribeerd met alle engines die bij het instrument passen, en de engine waarvan de noten het best bij de eigen audio van het spoor passen blijft over: een viool waarvan de YourMT3-noten de helft van de melodie dekten, krijgt nu de engine die haar wel dekt. Het Engine-menu toont eerst de automatische keuze ("Automatisch: Basic Pitch") met de score van elke engine in de tooltip; een engine die je bij naam kiest blijft behouden als de partij opnieuw wordt getranscribeerd. Een hogere gevoeligheid verlaagt nu ook de eigen drempels van de engines (Basic Pitch en SwiftF0), zodat er echt meer noten worden gevonden.
+- Een pianospoor dat als een ander instrument (een bandoneon) is gehoord of opgegeven, wordt getranscribeerd met de engines van dat instrument in plaats van met het pianomodel.
+- De synthetische zangstem is van het importvenster verhuisd naar het menu Geluid wijzigen van het zangspoor, waar je hem kiest zodra het werk is verwerkt.
+
+### Opgelost
+
+- Een lange noot die de transcriptie in meerdere gelijke noten knipte (vaak bij Basic Pitch op viool en bandoneon) komt nu als één noot uit als de audio van het spoor bij de knip geen nieuwe aanslag laat zien; echt herhaalde noten (een nieuwe boogstreek, een opnieuw aangestoten noot) blijven gescheiden, en elke weergave laat een kleine opening tussen 2 herhaalde noten van dezelfde toonhoogte, zodat ze nooit op één lijken.
+- Een stap die mislukt omdat de schijf vol is of over zijn quotum gaat, zegt dat nu en in welke map, en kan opnieuw worden geprobeerd na het vrijmaken van ruimte, in plaats van met een onverwachte fout te eindigen.
+- Stappen mislukken niet meer als de tijdelijke map van het systeem vol is of over zijn quotum gaat: ze gebruiken een eigen tijdelijke map op de schijf, die na afloop van de stap wordt verwijderd.
+- Een komende noot verschijnt op alle instrumenttekeningen alleen nog als zijn sluitring, en alleen binnen zijn aankondigingsvenster: de snaren tekenen de volgende noten niet meer als vaste stippen met hun vinger, en de panelen voor blaasinstrumenten, bandoneon en accordeon tonen de volgende stap niet meer vooraf, ook niet met Geen aankondiging. De panelen voor blaasinstrumenten krijgen ringen op de kleppen, ventielen, schuif en mondharmonicagaten.
+- Spoornamen in de koppen van de multitrack worden niet meer afgekapt zolang er ruimte in de rij is (een compacte baan kneep de naam tot enkele letters), en een naam die niet past verschijnt volledig in de tooltip.
