@@ -197,6 +197,15 @@ def test_candidates_survive_a_round_trip_without_rounding(tmp_path):
     assert read_candidates(tmp_path / "c.json") == candidates
 
 
+def test_joined_notes_keep_their_pieces_in_the_candidates_and_the_active_notes(tmp_path):
+    notes = [{**note(60, 0.0, 2.0), "pieces": 2}, note(62, 2.0, 3.0)]
+    candidates = candidates_of(notes, [PresenceScores(1, 2, 3), PresenceScores(1, 2, 3)])
+    write_candidates(tmp_path / "c.json", candidates)
+    read = read_candidates(tmp_path / "c.json")
+    assert read == candidates and read.notes[0]["pieces"] == 2 and "pieces" not in read.notes[1]
+    assert [entry.get("pieces") for entry in choose_notes(read, 0).notes] == [2, None]
+
+
 @pytest.mark.parametrize("payload", ["{", json.dumps(
     {"version": 1, "source": "s", "engine": "e", "instrument": "i", "mode": "m", "discarded": [],
      "notes": [{"pitch": 60, "start": 0, "end": 1, "velocity": 80, "hand": None, "presence": [1, 2]}]})])

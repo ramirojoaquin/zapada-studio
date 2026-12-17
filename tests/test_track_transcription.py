@@ -291,6 +291,32 @@ def test_a_guitar_track_keeps_its_chords(tmp_path):
     assert entry["engine"] == "basic-pitch" and entry["engine_version"] == "0.4.0"
 
 
+def write_bowed(path: Path, pitch: int, reattack: float | None, seconds: float = 4.0) -> None:
+    """A held bowed-like tone (5 harmonics) from 0.2 s to 3.8 s; with `reattack`, the bow changes there: the level
+    falls 18 dB over 40 ms and comes back in 15 ms."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    phase = 2 * np.pi * 440 * 2 ** ((pitch - 69) / 12) * t
+    tone = 0.05 * sum(np.sin(harmonic * phase) / harmonic for harmonic in range(1, 6))
+    envelope = ((t >= 0.2) & (t < 3.8)).astype(np.float64)
+    if reattack is not None:
+        fall, rise = (t >= reattack - 0.04) & (t < reattack), (t >= reattack) & (t < reattack + 0.015)
+        envelope[fall] = np.linspace(1.0, 0.125, int(fall.sum()))
+        envelope[rise] = np.linspace(0.125, 1.0, int(rise.sum()))
+    mono = (tone * envelope).astype(np.float32)
+    soundfile.write(str(path), np.stack([mono, mono], axis=1), RATE)
+
+
+@pytest.mark.parametrize("reattack, pieces", [(None, [2]), (2.0, [1, 1])])
+def test_a_held_note_the_engine_cut_is_joined_and_a_new_bow_stroke_is_not(tmp_path, reattack, pieces):
+    paths = make_work(tmp_path / "work", {"guitar": -25.0})
+    write_bowed(paths.stems_dir / "guitar.flac", 64, reattack)
+    engine = FakeEngine([raw(64, 0.2, 2.0, 0.5), raw(64, 2.0, 3.8, 0.7)])
+    entry = transcribe_track(paths.root, "guitar", "guitar", ProgressReporter(io.StringIO()), engine)
+    notes = json.loads((paths.root / entry["file"]).read_text(encoding="utf-8"))["notes"]
+    assert [note.get("pieces", 1) for note in notes] == pieces and entry["notes"] == len(pieces)
+    assert notes[0]["start"] == 0.2 and notes[-1]["end"] == 3.8
+
+
 def test_percussion_is_checked_as_a_pitched_track_and_a_drum_kit_as_hits(tmp_path):
     paths = make_work(tmp_path / "work", {"drums": -20.0})
     timpani = load_catalog().get("timpani")

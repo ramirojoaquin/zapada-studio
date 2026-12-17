@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QWidget
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, outline_rects, premultiplied
 from zapada.app.ui.live_text import bind_tooltip, translate
+from zapada.app.ui.note_gaps import trim_repeated_notes
 from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -94,10 +95,10 @@ def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, hei
                      source: int, is_split: bool, colors: NoteColors, transpose: int = 0) -> NoteQuads | None:
     """Rounded rectangles of the visible notes and the glow of the sounding ones, without Python loops.
 
-    The note rests its start on the bottom edge minus NOTE_GAP, measures at least MIN_NOTE_HEIGHT, takes the column
-    of its key minus 1 px per side (half a column per source when two are compared) and takes the color of its hand,
-    lighter while it sounds. `transpose` shifts the notes that many semitones and drops the ones that leave the 88
-    keys."""
+    The note rests its start on the bottom edge minus NOTE_GAP, measures at least MIN_NOTE_HEIGHT, stops 2 px below
+    the next note of its key (note_gaps.trim_repeated_notes), takes the column of its key minus 1 px per side (half a
+    column per source when two are compared) and takes the color of its hand, lighter while it sounds. `transpose`
+    shifts the notes that many semitones and drops the ones that leave the 88 keys."""
     if len(visible.starts) == 0:
         return None
     key, keep = transposed_key_index(visible.pitches, transpose)
@@ -112,6 +113,7 @@ def build_note_quads(visible: VisibleNotes, columns: KeyColumns, now: float, hei
     bottom = np.minimum(height, height - (visible.starts - now) * pixels_per_second - NOTE_GAP)
     top = height - (visible.ends - now) * pixels_per_second
     top = np.where(bottom - top < MIN_NOTE_HEIGHT, bottom - MIN_NOTE_HEIGHT, top)
+    top = -trim_repeated_notes(-bottom, -top, key, MIN_NOTE_HEIGHT)
     is_active = visible.starts <= now
     hands = visible.hands
     hand = np.full(len(key), HAND_UNKNOWN, dtype=np.int64) if hands is None else hands.astype(np.int64)

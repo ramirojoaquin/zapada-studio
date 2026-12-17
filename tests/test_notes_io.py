@@ -62,3 +62,11 @@ def test_a_notes_file_of_the_wrong_shape_is_notes_unreadable(tmp_path, content):
     with pytest.raises(CodedError) as caught:
         notes_io.read_notes_file(path)
     assert caught.value.info.code == "notes-unreadable"
+
+
+def test_a_joined_note_keeps_its_pieces_through_the_notes_file(tmp_path):
+    path = tmp_path / "track-violin.notes.json"
+    notes_io.write_notes_file(path, "track-violin", [{**NOTES[0], "pieces": 3}, {**NOTES[1], "pieces": 1}], [])
+    notes, _pedal = notes_io.read_notes_file(path)
+    assert notes[1]["pieces"] == 3 and "pieces" not in notes[0]
+    assert notes_io.pieces_of(notes[1]) == 3 and notes_io.pieces_of(notes[0]) == 1

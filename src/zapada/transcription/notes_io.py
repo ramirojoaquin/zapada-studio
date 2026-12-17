@@ -25,12 +25,19 @@ MAX_PITCH = 108
 PERCUSSION_CHANNEL = 9
 
 
+def pieces_of(note: dict) -> int:
+    """How many engine notes a note was joined from (zapada.transcription.held_notes): its `pieces`, 1 without it."""
+    pieces = note.get("pieces")
+    return pieces if isinstance(pieces, int) and not isinstance(pieces, bool) and pieces > 1 else 1
+
+
 def sort_notes(notes: list[dict]) -> list[dict]:
     return sorted(notes, key=lambda note: (note["start"], note["pitch"]))
 
 
 def note_entry(note: dict) -> dict:
-    """A note as it goes in notes.json; `score_id` (the Verovio element id) is only in those of a score."""
+    """A note as it goes in notes.json; `score_id` (the Verovio element id) is only in those of a score and `pieces`
+    (how many engine notes a held note was joined from) only when there are 2 or more."""
     entry = {
         "pitch": int(note["pitch"]),
         "start": round(float(note["start"]), 4),
@@ -40,6 +47,8 @@ def note_entry(note: dict) -> dict:
     }
     if note.get("score_id"):
         entry["score_id"] = note["score_id"]
+    if pieces_of(note) > 1:
+        entry["pieces"] = pieces_of(note)
     return entry
 
 

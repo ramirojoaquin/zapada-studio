@@ -22,8 +22,9 @@ its separated track (docs/app.md, "Solo instrument"). By instrument:
   a curated unit of its parent Other) and separation noise score low. All of them are kept with their score in
   `track-<track>.<engine>.candidates.json` (zapada.transcription.note_choices), so the person can move the
   sensitivity without transcribing again; the active notes are those seen with the track's sensitivity (0, the
-  measured cut, if untouched). `--engine` transcribes with another engine that supports the instrument; the
-  candidates of each engine stay saved.
+  measured cut, if untouched). Before the presence check, the pieces of a held note the engine cut (same pitch, end
+  to start, no new attack in the track's audio) are joined (zapada.transcription.held_notes). `--engine` transcribes
+  with another engine that supports the instrument; the candidates of each engine stay saved.
 
 Not part of the pipeline: the app queues it from the track row or the Part menu (zapada.works.parts).
 """
@@ -61,6 +62,7 @@ from zapada.separation.percussion_tracks import (
 )
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
 from zapada.transcription import drum_hits, percussion_hits, percussion_outputs, section_split
+from zapada.transcription.held_notes import join_held_notes
 from zapada.transcription.note_choices import (
     DEFAULT_SENSITIVITY,
     NoteCandidates,
@@ -77,7 +79,9 @@ from zapada.transcription.note_presence import (
     BLEED_SOURCES,
     MOTHER_BLEED_BELOW_DB,
     SharedReads,
+    analyze_samples,
     read_levels,
+    read_mono,
     read_track_audio,
     score_notes,
 )
@@ -424,15 +428,16 @@ def bleed_source(paths: WorkPaths, track: str, audio: Path) -> tuple[Path, float
     return (source, below_db) if source.is_file() else None
 
 
-def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instrument,
-                   notes: list[dict]) -> list[PresenceScores]:
+def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instrument, notes: list[dict],
+                   samples: np.ndarray) -> list[PresenceScores]:
     """How much each note passes the threshold tests (zapada.transcription.note_presence): falling where the track
-    sounds (against its own level and the mix's), not being an echo of another track and having its own pitch."""
+    sounds (against its own level and the mix's), not being an echo of another track and having its own pitch.
+    `samples`: the track's mono audio (`audio`, read with note_presence.read_mono)."""
     mix = SHARED_READS.read(paths.audio_file, read_levels) if paths.audio_file.is_file() else None
     bleed = bleed_source(paths, track, audio)
     source, below_db = ((SHARED_READS.read(bleed[0], read_track_audio), bleed[1]) if bleed is not None
                         else (None, BLEED_BELOW_DB))
-    return score_notes(notes, read_track_audio(audio), mix, source, below_db, transcription_family(instrument))
+    return score_notes(notes, analyze_samples(samples), mix, source, below_db, transcription_family(instrument))
 
 
 def choose_engine(instrument: Instrument, engine: str | None) -> str:
@@ -557,9 +562,9 @@ def transcribe_pitched_track(paths: WorkPaths, track: str, instrument: Instrumen
                              stem_files: dict[str, Path], requested: str | None, engine: str, previous: dict,
                              entry: dict, started: float, reporter: ProgressReporter,
                              note_engine: NoteEngine) -> dict:
-    """A track with pitch: the engine's notes inside the instrument range, scored by the presence check and kept as
-    candidates; the active notes are those seen with the track's sensitivity. A section instrument is then split into
-    its lines."""
+    """A track with pitch: the engine's notes inside the instrument range, the pieces of its held notes joined, scored
+    by the presence check and kept as candidates; the active notes are those seen with the track's sensitivity. A
+    section instrument is then split into its lines."""
     has_curve = instrument.family == "voice" and mode == MONOPHONIC
     raw, engine, polyphony = measure_section(instrument, track, stem_files[track], requested, engine,
                                              previous.get("polyphony"), has_curve, note_engine, reporter)
@@ -572,7 +577,9 @@ def transcribe_pitched_track(paths: WorkPaths, track: str, instrument: Instrumen
         recommended = previous.get("recommended_engine") or transcription_engine(instrument)
     notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
     with reporter.step("check-presence"):
-        scores = check_presence(paths, track, stem_files[track], instrument, notes)
+        samples = read_mono(stem_files[track])
+        notes = join_held_notes(notes, samples)
+        scores = check_presence(paths, track, stem_files[track], instrument, notes, samples)
     pitch_curve = None
     if has_curve and raw.get("pitch_curve") is not None:
         pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)

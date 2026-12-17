@@ -35,6 +35,7 @@ from PySide6.QtWidgets import QWidget
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
+from zapada.app.ui.note_gaps import trim_repeated_notes
 from zapada.app.viewers.approach_cues import RingTargets, paint_cues
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
@@ -415,7 +416,8 @@ class VoiceScene(ScrollingScene, RollLaneScene):
             return
         bar_height = max(MIN_BAR_HEIGHT, self.row_height() * BAR_FILL)
         lefts = plot.left() + (notes.starts[visible] - start) * seconds_to_x
-        rights = plot.left() + (notes.ends[visible] - start) * seconds_to_x
+        rights = trim_repeated_notes(lefts, plot.left() + (notes.ends[visible] - start) * seconds_to_x,
+                                     notes.pitches[visible], 2.0)
         centers = np.array([self.pitch_y(int(pitch)) for pitch in notes.pitches[visible]])
         rects = np.column_stack([lefts, centers - bar_height / 2, np.maximum(rights - lefts, 2.0),
                                  np.full(len(visible), bar_height)])

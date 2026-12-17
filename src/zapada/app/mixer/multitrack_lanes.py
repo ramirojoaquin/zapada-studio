@@ -17,6 +17,7 @@ from zapada.app.ui.data_names import percussion_lane_name
 from zapada.app.ui.display_format import format_percent
 from zapada.app.ui.gpu import QuadBatch, premultiplied
 from zapada.app.ui.live_text import translate
+from zapada.app.ui.note_gaps import trim_repeated_notes
 from zapada.app.viewers.drums.drum_viewer import DRUM_LANES, DrumHits, lane_label
 from zapada.app.viewers.note_index import HAND_LEFT, NoteIndex
 from zapada.app.viewers.percussion.percussion_viewer import PercussionHits
@@ -305,7 +306,8 @@ class LanePaintingMixin:
         x0 = np.maximum(roll.x(), (starts - self.time_view.start) / seconds * roll.width())
         x1 = np.minimum(roll.right(), (ends - self.time_view.start) / seconds * roll.width())
         ys = roll.y() + (lane.range_high - clipped) * row + (row - bar_height) / 2
-        return np.column_stack([x0, ys, np.maximum(1.5, x1 - x0 - 0.5), np.full(len(starts), bar_height)])
+        widths = trim_repeated_notes(x0, np.maximum(x0 + 1.5, x1 - 0.5), clipped, 1.5) - x0
+        return np.column_stack([x0, ys, widths, np.full(len(starts), bar_height)])
 
     def _add_notes(self, batch: QuadBatch, rects: np.ndarray, colors: np.ndarray) -> None:
         if len(rects):
@@ -526,5 +528,6 @@ class LanePaintingMixin:
         xs = (visible.starts - self.time_view.start) / seconds * rect.width()
         ys = rect.y() + 2 + (lane.range_high - np.clip(visible.pitches, lane.range_low, lane.range_high)) / span \
             * (rect.height() - 4)
-        widths = np.maximum(1.0, (visible.ends - visible.starts) / seconds * rect.width())
+        widths = trim_repeated_notes(xs, xs + np.maximum(1.0, (visible.ends - visible.starts) / seconds * rect.width()),
+                                     visible.pitches) - xs
         batch.add_shapes(np.column_stack([xs, ys, widths, np.full(len(xs), 1.5)]), with_opacity(color, opacity))

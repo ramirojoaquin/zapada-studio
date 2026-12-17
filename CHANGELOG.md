@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A long note that the transcription cut into several equal notes (common with Basic Pitch on the violin and the bandoneon) now comes out as one note when the track's audio shows no new attack at the cut; real repeated notes (a new bow stroke, a re-tongued note) stay apart, and every viewer leaves a small gap between 2 repeated notes of the same pitch so they never look like one.
 - A step that fails because the disk is full or over its quota now says so and in which folder, and can be retried after freeing space, instead of ending with an unexpected error.
 - Steps no longer fail when the system temporary folder is full or over its quota: they use a temporary folder of their own on disk, removed when the step ends.
 - Track names in the multitrack headers are no longer cut while the row has room (a compact lane squeezed the name to a few letters), and a name that does not fit shows whole in its tooltip.

@@ -21,6 +21,7 @@ from PySide6.QtGui import QColor, QFont
 
 from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, add_note_outlines, premultiplied
+from zapada.app.ui.note_gaps import trim_repeated_notes
 from zapada.app.viewers.time_window import window_bounds
 
 ROW_HEIGHT = 20.0
@@ -121,7 +122,14 @@ class TimeLane:
         left, right = rect.left() + GUTTER_WIDTH, rect.right()
         start, end = window_bounds(now, window_seconds)
         seconds_to_x = (right - left) / (end - start)
-        for position in np.flatnonzero((notes.ends >= start) & (notes.starts <= end)):
+        visible = np.flatnonzero((notes.ends >= start) & (notes.starts <= end))
+        starts_x = left + (notes.starts[visible] - start) * seconds_to_x
+        # The same row and the same label is the same note repeated: it stops 2 px before the next one.
+        label_ids = {label: index for index, label in enumerate(dict.fromkeys(notes.labels))}
+        keys = [(int(notes.row_indexes[position]), label_ids[notes.labels[position]]) for position in visible]
+        rows = np.array([row * len(label_ids) + label for row, label in keys], dtype=np.int64)
+        ends_x = trim_repeated_notes(starts_x, left + (notes.ends[visible] - start) * seconds_to_x, rows)
+        for position, x0, x1 in zip(visible, starts_x, ends_x, strict=True):
             note_start, note_end = float(notes.starts[position]), float(notes.ends[position])
             color = QColor.fromRgba(notes.colors[position])
             is_sounding = note_start <= now < note_end
@@ -129,8 +137,6 @@ class TimeLane:
             label = notes.labels[position]
             label_width = self._labels.entry(label, theme.ON_ACCENT, ratio).logical_width
             top = rect.top() + LANE_PADDING + int(notes.row_indexes[position]) * row_height
-            x0 = left + (note_start - start) * seconds_to_x
-            x1 = left + (note_end - start) * seconds_to_x
             bar_x, bar_y, bar_width, bar_height = bar_rect(top, row_height, max(x0, left), x1, label_width)
             if bar_x + bar_width < left or bar_x > right:
                 continue

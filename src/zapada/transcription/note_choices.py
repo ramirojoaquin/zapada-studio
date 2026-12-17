@@ -14,6 +14,7 @@ from pathlib import Path
 from zapada.errors import CodedError
 from zapada.files import write_text_atomically
 from zapada.formats import CANDIDATES_VERSION, check_format
+from zapada.transcription.notes_io import pieces_of
 from zapada.transcription.track_notes import (
     MONOPHONIC,
     candidates_file,
@@ -95,6 +96,15 @@ def clamp_sensitivity(value: object) -> int:
     return max(MIN_LEVEL, min(MAX_LEVEL, value))
 
 
+def note_fields(note: dict) -> dict:
+    """The fields of a note that the candidates and the active notes keep: NOTE_FIELDS and `pieces` when it was joined
+    from 2 or more engine notes (zapada.transcription.held_notes)."""
+    fields = {key: note.get(key) for key in NOTE_FIELDS}
+    if pieces_of(note) > 1:
+        fields["pieces"] = pieces_of(note)
+    return fields
+
+
 def scores_of(note: dict) -> PresenceScores:
     return PresenceScores(*note["presence"])
 
@@ -104,7 +114,7 @@ def split_candidates(notes: list[dict], scores: list[PresenceScores]) -> tuple[l
     kept, discarded = [], []
     for note, score in zip(notes, scores, strict=True):
         if score.failed_check(MIN_LEVEL) is None:
-            kept.append({**{key: note.get(key) for key in NOTE_FIELDS}, "presence": score.to_list()})
+            kept.append({**note_fields(note), "presence": score.to_list()})
         else:
             discarded.append(score)
     return kept, discarded
@@ -140,7 +150,7 @@ def choose_notes(candidates: NoteCandidates, sensitivity: int) -> NoteChoice:
     for note in candidates.notes:
         reason = scores_of(note).failed_check(strictness)
         if reason is None:
-            kept.append({key: note[key] for key in NOTE_FIELDS})
+            kept.append(note_fields(note))
         else:
             counts[reason] += 1
     for score in candidates.discarded:

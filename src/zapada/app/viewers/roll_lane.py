@@ -38,6 +38,7 @@ from zapada.app.ui.gpu import (
     snap_rects,
 )
 from zapada.app.ui.live_text import translate
+from zapada.app.ui.note_gaps import trim_repeated_notes
 from zapada.app.viewers.note_index import (
     BLACK_KEY_SHARE,
     HAND_LEFT,
@@ -105,9 +106,11 @@ def build_roll_notes(visible: VisibleNotes, hands: np.ndarray | None, layer_colo
     from the MIDI velocity (1 to 127), and an unknown one (0, a video source) gets a fixed opacity. `transpose` raises
     the rows by that many semitones; the ones that leave the 88 keys fall outside the area and are clipped.
     `top_pitch` and `pitch_count` bound the pitch axis (the 88 keys by default): the roll of an instrument viewer
-    shows only the range of the part."""
+    shows only the range of the part. A note followed on its row by another of the same pitch stops 2 px before it
+    (note_gaps.trim_repeated_notes)."""
     x0 = plot.left() + (visible.starts - window_start) * seconds_to_x
     width = np.maximum(2.0, (visible.ends - visible.starts) * seconds_to_x - 1.0)
+    width = trim_repeated_notes(x0, x0 + width, visible.pitches, 2.0) - x0
     top = plot.top() + (top_pitch - visible.pitches.astype(np.float64) - transpose) * plot.height() / pitch_count + 0.5
     height = np.full(len(x0), max(1.0, row_height - 1.0))
     rects = np.stack([x0, top, width, height], axis=1)
@@ -192,10 +195,12 @@ def block_height(row_height: float, has_labels: bool) -> float:
 
 def block_rects(starts, ends, pitches, plot: QRectF, window_start: float, seconds_to_x: float, high: int,
                 row_height: float, height: float) -> np.ndarray:
-    """(x, y, width, height) of each note: from its start to its end, `height` tall and centered on its row."""
+    """(x, y, width, height) of each note: from its start to its end, `height` tall and centered on its row; 2 px short
+    of the next note of the same pitch (note_gaps.trim_repeated_notes)."""
     x0 = time_x(starts, window_start, plot.left(), seconds_to_x)
     width = np.maximum(2.0, (np.asarray(ends, dtype=np.float64) - np.asarray(starts, dtype=np.float64))
                        * seconds_to_x - 1.0)
+    width = trim_repeated_notes(x0, x0 + width, pitches, 2.0) - x0
     top = pitch_top(pitches, high, plot.top(), row_height) + (row_height - height) / 2.0
     return np.stack([x0, top, width, np.full(len(x0), height)], axis=1)
 
@@ -733,6 +738,7 @@ class RollLane:
             bottom = plot.bottom() - (visible.starts - now) * pixels_per_second - NOTE_GAP
             top = plot.bottom() - (visible.ends - now) * pixels_per_second
             top = np.where(bottom - top < MIN_NOTE_LENGTH, bottom - MIN_NOTE_LENGTH, top)
+            top = -trim_repeated_notes(-bottom, -top, visible.pitches, MIN_NOTE_LENGTH)
             rects = np.stack([xs[column] + 1.0, top, np.maximum(1.0, widths[column] - 2.0), bottom - top], axis=1)
             colors = self._colors(visible, lines_of, now)
             self._add_note_outlines(batch, rects[inside], plot, ratio)
