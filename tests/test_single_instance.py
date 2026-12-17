@@ -9,6 +9,7 @@ import uuid
 from collections.abc import Callable
 
 import pytest
+from PySide6.QtNetwork import QLocalSocket
 
 from zapada.app import single_instance
 from zapada.app.single_instance import InstanceServer, claim_single_instance, send_to_running_instance
@@ -43,7 +44,12 @@ def launch_client(mode: str, name: str, *paths: str) -> subprocess.Popen:
 
 
 def has_exited_with(process: subprocess.Popen, code: int) -> Callable[[], bool]:
-    return lambda: process.poll() == code
+    """Fails at once with the real exit code when the client ends with another one, instead of waiting for a timeout."""
+    def has_exited() -> bool:
+        exit_code = process.poll()
+        assert exit_code in (None, code), f"the client exited with {exit_code}, expected {code}"
+        return exit_code == code
+    return has_exited
 
 
 def test_the_name_is_stable_and_carries_the_prefix():
@@ -70,6 +76,23 @@ def test_a_second_launch_gives_its_paths_to_the_first_and_is_acknowledged(qtbot,
             client = launch_client("send", name, "/a.mid", "/b.mid")
         assert blocker.args == [["/a.mid", "/b.mid"]]
         qtbot.waitUntil(has_exited_with(client, 0), timeout=CLIENT_EXIT_TIMEOUT_MILLISECONDS)
+    finally:
+        server.close()
+
+
+def test_the_server_leaves_the_closing_to_the_client_so_the_acknowledgement_is_never_lost(qtbot, name):
+    server = InstanceServer(name)
+    assert server.listen()
+    client = QLocalSocket()
+    try:
+        client.connectToServer(name)
+        assert client.waitForConnected(5000)
+        client.write(b'{"paths": ["/a.mid"]}\n')
+        qtbot.waitUntil(lambda: client.bytesAvailable() > 0, timeout=5000)
+        assert bytes(client.readLine().data()) == single_instance.ACKNOWLEDGEMENT
+        assert client.state() == QLocalSocket.LocalSocketState.ConnectedState
+        client.disconnectFromServer()
+        qtbot.waitUntil(lambda: not server.findChildren(QLocalSocket), timeout=5000)
     finally:
         server.close()
 

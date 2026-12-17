@@ -92,9 +92,10 @@ class InstanceServer(QObject):
         if not socket.canReadLine():
             return
         line = bytes(socket.readLine().data()).decode("utf-8", errors="replace")
+        # The server never closes first: on a Windows named pipe, closing drops the bytes the client has not read yet,
+        # so the acknowledgement could be lost. The client closes after reading it and `disconnected` frees the socket.
         socket.write(ACKNOWLEDGEMENT)
         socket.flush()
-        socket.disconnectFromServer()
         self.activation_requested.emit(self.paths_in(line))
 
     @staticmethod
