@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-17
+
 ### Added
 
 - Glides (glissandos and slides) are detected in the parts of instruments that can glide (bowed strings, voice, trombones, clarinets, saxophones, fretless bass, harmonica): they are stored with the notes, play as pitch bend with the instrument sounds and in the exported MIDI, and are drawn as the real pitch curve in the rolls, as a sliding finger on the strings and as a glissando line in the score.
