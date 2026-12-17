@@ -35,8 +35,13 @@ def dense_kit_notes() -> list[dict]:
 
 
 class GeometryWatch(QObject):
-    """Records every resize or move of the stage and its widgets while a click is handled; with `ignored`, not those
-    of the widgets inside it (a bar that places its own controls)."""
+    """Records every resize or move of the stage and its shown widgets while a click is handled; with `ignored`, not
+    those of the widgets inside it (a bar that places its own controls).
+
+    A hidden widget is not recorded: it cannot move on screen. Qt still sends it the geometry it was given while hidden
+    (its pending move and resize) whenever a widget with a graphics effect is painted, as the fading toasts are:
+    `QWidget::render` of the effect's source delivers the pending events of every widget in the window, so the hidden
+    viewer panes received theirs during whichever click came after a toast appeared."""
 
     def __init__(self, area, ignored: QWidget | None = None) -> None:
         super().__init__()
@@ -48,7 +53,7 @@ class GeometryWatch(QObject):
         is_inside = isinstance(watched, QWidget) and (watched is self.area or self.area.isAncestorOf(watched))
         if self.ignored is not None and is_inside and self.ignored.isAncestorOf(watched):
             return False
-        if is_inside and event.type() in GEOMETRY_EVENTS:
+        if is_inside and event.type() in GEOMETRY_EVENTS and watched.isVisible():
             self.events.append(describe_geometry_event(watched, event))
         return False
 
@@ -63,7 +68,7 @@ def describe_geometry_event(widget: QWidget, event) -> str:
         change = f"{event.oldPos().toTuple()}->{event.pos().toTuple()}"
     else:
         change = f"{event.oldSize().toTuple()}->{event.size().toTuple()}"
-    return f"{name}:{event.type().name} {change} visible={widget.isVisible()}"
+    return f"{name}:{event.type().name} {change}"
 
 
 def layout_of(drums) -> tuple:
