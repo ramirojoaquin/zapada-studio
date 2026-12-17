@@ -64,6 +64,7 @@ from zapada.app.ui.icons import icon
 from zapada.app.ui.live_text import bind_call, bind_text, bind_tooltip, translate
 from zapada.app.ui.panel_widgets import make_caption
 from zapada.app.ui.reset_default import enable_reset_on_right_click, set_tooltip_keeping_reset_hint
+from zapada.app.ui.resize_handle import ThemedSplitter
 from zapada.app.ui.zone_bar import Zone, ZoneBar
 from zapada.app.viewers.score.key_names import key_display_name
 from zapada.audio.playback_clock import PlaybackClock
@@ -75,6 +76,9 @@ from zapada.works.view_state import DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE
 
 # Minimum width of the headers (the mockup's); it grows if a name with its instrument does not fit on the first line.
 HEADER_WIDTH = 290
+# What the person can drag the headers' column to.
+HEADER_MIN_WIDTH = 200
+HEADER_MAX_WIDTH = 640
 COMPACT_LANE_HEIGHT = 50
 LANE_ICON_SIZE = 18
 STRIP_ICON_SIZE = 12
@@ -310,20 +314,40 @@ class LaneHeader(QFrame):
             translate("Multitrack", "View this part as any instrument (flute, violin, ...)"))
         self.texts_changed.emit()
 
-    def full_width(self) -> int:
-        """The width the header asks for in 2 lines so the name and the instrument fit whole next to Open (whether it is
-        compact now or in the strip)."""
+    @staticmethod
+    def _asked_width(widget: QWidget) -> int:
+        return max(min(widget.sizeHint().width(), widget.maximumWidth()), widget.minimumWidth())
+
+    def full_width(self, is_minimum: bool = False) -> int:
+        """The width the header asks for so the name and the instrument show whole in its current layout: the 2 lines
+        side by side in one (compact lane or strip) or one over the other (the widest of both). With `is_minimum`, the
+        narrowest it can be without its controls overlapping: both texts at their elided minimum."""
         self.ensurePolished()
-        texts = self.name_label.sizeHint().width() + self.instrument_label.sizeHint().width()
-        first_line = (texts + self.open_button.sizeHint().width() + self.read_as_button.width()
-                      + self.options_button.sizeHint().width() + 4 * theme.SPACE_1)
-        second = (self.mute_button.width() + self.solo_button.width() + self.volume.minimumSizeHint().width()
-                  + PAN_WIDTH + self.mine_switch.sizeHint().width() + self.mine_label.sizeHint().width()
-                  + 5 * theme.SPACE_1)
+        spacing = theme.SPACE_1
+
+        def text_width(label: QLabel) -> int:
+            return label.minimumWidth() if is_minimum else label.sizeHint().width()
+
+        first = [text_width(self.name_label)]
+        if not self.instrument_label.isHidden():
+            first.append(text_width(self.instrument_label))
+        first += [self._asked_width(widget) for widget in (self.read_as_button, self.open_button, self.options_button)
+                  if not widget.isHidden()]
+        second = [self._asked_width(widget) for widget in (self.mute_button, self.solo_button)]
+        second += [self.volume.minimumSizeHint().width() if not self.volume.isHidden() else 0]
+        second += [self.pan.width() if not self.pan.isHidden() else 0]
+        second += [widget.sizeHint().width() for widget in (self.mine_switch, self.mine_label)
+                   if not widget.isHidden()]
+        second = [width for width in second if width]
+        if self.lines.direction() == QBoxLayout.Direction.LeftToRight:
+            line = (sum(first) + sum(second) + (len(first) - 1 + len(second) - 1) * spacing
+                    + self.lines.spacing())
+        else:
+            line = max(sum(first) + (len(first) - 1) * spacing, sum(second) + (len(second) - 1) * spacing)
         tree_width = FAMILY_INDENT * len(self.lane.families) + (
             self.caret.width() + theme.SPACE_2 if self.caret is not None else 0)
-        return (tree_width + COLOR_BAR_WIDTH + LANE_ICON_SIZE + 4 + 4 * theme.SPACE_2 + self.meter.minimumWidth()
-                + max(first_line, second))
+        meter_width = 0 if self.meter.isHidden() else self.meter.minimumWidth()
+        return (tree_width + COLOR_BAR_WIDTH + self.icon_label.width() + 4 * theme.SPACE_2 + meter_width + line)
 
     def set_layout_mode(self, height: int, is_strip: bool) -> None:
         """2 lines; 1 without volume below COMPACT_LANE_HEIGHT; in the strip only color, icon and name."""
@@ -408,6 +432,16 @@ class _HeaderColumn(QWidget):
         self._view.place_headers()
 
 
+class _LanesArea(QWidget):
+    """The canvas and its scroll bar; it says when its size changed, which is what the fitted lane height depends on."""
+
+    resized = Signal()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self.resized.emit()
+
+
 DEFAULT_CHORD_OPTIONS = (DEFAULT_CHORD_SOURCE, DEFAULT_CHORD_STYLE, False)
 
 
@@ -462,6 +496,7 @@ class MultitrackView(QWidget):
     read_as_requested = Signal(str, QPoint)
     curation_requested = Signal(str, str)
     rename_requested = Signal(str, object)
+    header_width_changed = Signal(int)  # the width the person gave the headers' column (0: the one that fits)
 
     def __init__(self, clock: PlaybackClock, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -493,7 +528,8 @@ class MultitrackView(QWidget):
         corner_layout.addWidget(self.corner_sections)
         self.header_column = _HeaderColumn(self)
         column = QWidget()
-        column.setFixedWidth(HEADER_WIDTH)
+        column.setMinimumWidth(HEADER_MIN_WIDTH)
+        column.setMaximumWidth(HEADER_MAX_WIDTH)
         self.header_column_holder = column
         column_layout = QVBoxLayout(column)
         column_layout.setContentsMargins(0, 0, 0, 0)
@@ -502,17 +538,28 @@ class MultitrackView(QWidget):
         column_layout.addWidget(self.header_column, 1)
         self.scroll_bar = QScrollBar(Qt.Orientation.Vertical)
         self.scroll_bar.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        body = QHBoxLayout()
-        body.setContentsMargins(0, 0, 0, 0)
-        body.setSpacing(0)
-        body.addWidget(column)
-        body.addWidget(self.canvas, 1)
-        body.addWidget(self.scroll_bar)
+        lanes_area = _LanesArea()
+        lanes_area.resized.connect(self._refit_lanes)
+        lanes_layout = QHBoxLayout(lanes_area)
+        lanes_layout.setContentsMargins(0, 0, 0, 0)
+        lanes_layout.setSpacing(0)
+        lanes_layout.addWidget(self.canvas, 1)
+        lanes_layout.addWidget(self.scroll_bar)
+        # The handle between the headers and the lanes sets the width of the headers' column; the lanes take the rest.
+        self.header_splitter = ThemedSplitter(Qt.Orientation.Horizontal)
+        self.header_splitter.addWidget(column)
+        self.header_splitter.addWidget(lanes_area)
+        self.header_splitter.setStretchFactor(0, 0)
+        self.header_splitter.setStretchFactor(1, 1)
+        self.header_splitter.splitterMoved.connect(self._on_header_splitter_moved)
+        self.header_splitter.handle_reset_requested.connect(lambda _index: self.set_header_width(0, True))
+        self._chosen_header_width = 0
+        self._header_width = HEADER_WIDTH
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self.top_bar)
-        layout.addLayout(body, 1)
+        layout.addWidget(self.header_splitter, 1)
         self.canvas.view_changed.connect(self._on_view_changed)
         self.canvas.seek_requested.connect(self.seek_requested)
         self.canvas.loop_requested.connect(self.loop_requested)
@@ -813,11 +860,51 @@ class MultitrackView(QWidget):
         if lane is not None and not lane.is_family:
             self.open_requested.emit(track)
 
+    def _refit_lanes(self) -> None:
+        # A splitter that had no width keeps no share for the column: it gets its width back once there is room.
+        self._apply_header_width()
+        if self._is_height_fitted and not self.canvas.is_strip:
+            self._relayout()
+
     def _fit_header_width(self) -> None:
         """The headers do not clip texts: the column takes the width the longest asks for, never less than the mockup's.
         It is computed again when the language changes (each header reports when its texts change)."""
-        width = max([HEADER_WIDTH] + [header.full_width() for header in self.headers.values()])
-        self.header_column_holder.setFixedWidth(width)
+        fitted = max([HEADER_WIDTH] + [header.full_width() for header in self.headers.values()])
+        # The column never gets narrower than its headers' controls need, with the texts elided.
+        needed = max([HEADER_MIN_WIDTH] + [header.full_width(is_minimum=True) for header in self.headers.values()])
+        self.header_column_holder.setMinimumWidth(min(needed, HEADER_MAX_WIDTH))
+        self._header_width = self._chosen_header_width or min(fitted, HEADER_MAX_WIDTH)
+        self._apply_header_width()
+
+    def _apply_header_width(self) -> None:
+        width = max(self.header_column_holder.minimumWidth(), min(HEADER_MAX_WIDTH, self._header_width))
+        # While the handle is dragged the splitter owns the width (the lanes resize with it and refit their height).
+        if self.header_splitter.sizes()[0] == width or self.header_splitter.handle(1).is_dragged:
+            return
+        total = max(self.header_splitter.width(), width + HEADER_MIN_WIDTH)
+        self.header_splitter.setSizes([width, total - width])
+
+    def header_width(self) -> int:
+        """The width of the headers' column now."""
+        return self.header_column_holder.width()
+
+    def set_header_width(self, width: int, is_chosen_now: bool = False) -> None:
+        """The width the person chose for the headers' column; 0 goes back to the one that fits the names.
+        `is_chosen_now` (a reset on the handle) also reports it through `header_width_changed`."""
+        self._chosen_header_width = max(0, int(width))
+        self._fit_header_width()
+        if is_chosen_now:
+            self.header_width_changed.emit(self._chosen_header_width)
+
+    def _on_header_splitter_moved(self, position: int, _index: int) -> None:
+        # The handle's position is the width of the column (it starts at 0); the splitter reports it before the
+        # column has its new size.
+        self._chosen_header_width = self._header_width = position
+        self.header_width_changed.emit(self._chosen_header_width)
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._apply_header_width()
 
     def set_timeline(self, duration: float, measure_times: np.ndarray, measure_numbers: np.ndarray) -> None:
         self.canvas.time_view.duration = duration

@@ -139,7 +139,9 @@ class PlayAlongControl(QWidget):
                 widget.setToolTip(play_along_unavailable_text())
             return
         self.label.setToolTip("")
-        self.part_button.setToolTip(self.tr("Choose which part you play and how it sounds  (Y turns it on or off)"))
+        # The button can be clipped by a narrow header: its tooltip starts with the whole text.
+        self.part_button.setToolTip(
+            text + "\n" + self.tr("Choose which part you play and how it sounds  (Y turns it on or off)"))
         self.switch.setToolTip(self.tr("Play along: your part goes quiet so you can play it  (Y)"))
 
 

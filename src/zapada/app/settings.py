@@ -393,6 +393,15 @@ class AppSettings:
         self.store.setValue(f"layout/stage_{roll_mode}", [int(size) for size in sizes])
 
     @property
+    def multitrack_header_width(self) -> int:
+        """The width the person gave the track headers of the multitrack; 0 while the width fits the names."""
+        return max(0, int(self._float("layout/multitrack_headers", 0)))
+
+    @multitrack_header_width.setter
+    def multitrack_header_width(self, value: int) -> None:
+        self.store.setValue("layout/multitrack_headers", int(value))
+
+    @property
     def is_sidebar_collapsed(self) -> bool:
         return self._flag("layout/sidebar_collapsed")
 

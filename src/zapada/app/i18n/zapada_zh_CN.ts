@@ -7735,25 +7735,25 @@
     <name>Multitrack</name>
     <message>
         <location filename="../mixer/mixer_dock.py" line="184"/>
-        <location filename="../mixer/multitrack_view.py" line="136"/>
+        <location filename="../mixer/multitrack_view.py" line="140"/>
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="272"/>
-        <location filename="../mixer/multitrack_view.py" line="303"/>
+        <location filename="../mixer/multitrack_view.py" line="307"/>
         <source>I play</source>
         <translation>我弹</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="273"/>
-        <location filename="../mixer/multitrack_view.py" line="304"/>
+        <location filename="../mixer/multitrack_view.py" line="308"/>
         <source>I play this part</source>
         <translation>我弹这个声部</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="275"/>
-        <location filename="../mixer/multitrack_view.py" line="308"/>
+        <location filename="../mixer/multitrack_view.py" line="312"/>
         <source>Open in its viewer (double-click the lane)</source>
         <translation>在其视图中打开(双击音道)</translation>
     </message>
@@ -7840,220 +7840,220 @@
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="193"/>
+        <location filename="../mixer/multitrack_view.py" line="197"/>
         <source>Show or hide its parts</source>
         <translation>显示或隐藏其声部</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="305"/>
+        <location filename="../mixer/multitrack_view.py" line="309"/>
         <source>I play this part (its notes are not here yet)</source>
         <translation>我弹这个声部(这里还没有它的音符)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="310"/>
+        <location filename="../mixer/multitrack_view.py" line="314"/>
         <source>View this part as any instrument (flute, violin, ...)</source>
         <translation>将此声部显示为任意乐器(长笛、小提琴等)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="480"/>
+        <location filename="../mixer/multitrack_view.py" line="515"/>
         <source>Bars</source>
         <translation>小节</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="481"/>
+        <location filename="../mixer/multitrack_view.py" line="516"/>
         <source>A-B loop: drag</source>
         <translation>A-B 循环:拖动</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="482"/>
-        <location filename="../mixer/multitrack_view.py" line="652"/>
+        <location filename="../mixer/multitrack_view.py" line="517"/>
+        <location filename="../mixer/multitrack_view.py" line="699"/>
         <source>Chords</source>
         <translation>和弦</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="484"/>
-        <location filename="../mixer/multitrack_view.py" line="732"/>
+        <location filename="../mixer/multitrack_view.py" line="519"/>
+        <location filename="../mixer/multitrack_view.py" line="779"/>
         <source>Sections</source>
         <translation>段落</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="485"/>
+        <location filename="../mixer/multitrack_view.py" line="520"/>
         <source>Click: loop</source>
         <translation>点击:循环</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="544"/>
+        <location filename="../mixer/multitrack_view.py" line="591"/>
         <source>Double-click a lane or &quot;Open&quot; to see it in its viewer</source>
         <translation>双击音道或点击“打开”,在其视图中查看</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="548"/>
-        <location filename="../mixer/multitrack_view.py" line="578"/>
+        <location filename="../mixer/multitrack_view.py" line="595"/>
+        <location filename="../mixer/multitrack_view.py" line="625"/>
         <source>Lane height</source>
         <translation>音道高度</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="554"/>
+        <location filename="../mixer/multitrack_view.py" line="601"/>
         <source>Height of the lanes</source>
         <translation>音道的高度</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="559"/>
+        <location filename="../mixer/multitrack_view.py" line="606"/>
         <source>Zoom out (Ctrl+wheel)</source>
         <translation>缩小(Ctrl+滚轮)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="564"/>
+        <location filename="../mixer/multitrack_view.py" line="611"/>
         <source>Zoom in (Ctrl+wheel)</source>
         <translation>放大(Ctrl+滚轮)</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="565"/>
-        <location filename="../mixer/multitrack_view.py" line="572"/>
+        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="619"/>
         <source>Follow playhead</source>
         <translation>跟随播放头</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="566"/>
+        <location filename="../mixer/multitrack_view.py" line="613"/>
         <source>The lanes follow the playhead while it plays</source>
         <translation>播放时音道会跟随播放头</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="569"/>
-        <location filename="../mixer/multitrack_view.py" line="575"/>
+        <location filename="../mixer/multitrack_view.py" line="616"/>
+        <location filename="../mixer/multitrack_view.py" line="622"/>
         <source>Mixer</source>
         <translation>调音台</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="573"/>
+        <location filename="../mixer/multitrack_view.py" line="620"/>
         <source>The lanes follow the playhead while it plays. Turn it off to look at another part of the work while it plays.</source>
         <translation>播放时各轨道跟随播放头。关闭后可在播放时查看作品的其他部分。</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="576"/>
+        <location filename="../mixer/multitrack_view.py" line="623"/>
         <source>Opens the mixer below the lanes, with a strip per track.</source>
         <translation>在轨道下方打开混音器,每个音轨一条通道。</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="579"/>
+        <location filename="../mixer/multitrack_view.py" line="626"/>
         <source>Makes every lane taller or lower.</source>
         <translation>让所有轨道变高或变矮。</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="581"/>
+        <location filename="../mixer/multitrack_view.py" line="628"/>
         <source>Zoom</source>
         <translation>缩放</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="582"/>
+        <location filename="../mixer/multitrack_view.py" line="629"/>
         <source>Shows more or less time in the lanes (also Ctrl and the wheel). Right click shows the whole work.</source>
         <translation>在轨道中显示更多或更少时间(也可用 Ctrl 加滚轮)。右键显示整首作品。</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="606"/>
-        <location filename="../mixer/multitrack_view.py" line="608"/>
+        <location filename="../mixer/multitrack_view.py" line="653"/>
+        <location filename="../mixer/multitrack_view.py" line="655"/>
         <source>the whole work</source>
         <translation>整个作品</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="610"/>
+        <location filename="../mixer/multitrack_view.py" line="657"/>
         <source>closed</source>
         <translation>已关闭</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="612"/>
+        <location filename="../mixer/multitrack_view.py" line="659"/>
         <source>on</source>
         <translation>开</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="653"/>
+        <location filename="../mixer/multitrack_view.py" line="700"/>
         <source>Chord options: source, names or degrees, simplify</source>
         <translation>和弦选项:来源、名称或级数、简化</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="659"/>
+        <location filename="../mixer/multitrack_view.py" line="706"/>
         <source>Source</source>
         <translation>来源</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="660"/>
+        <location filename="../mixer/multitrack_view.py" line="707"/>
         <source>Audio</source>
         <translation>音频</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="661"/>
+        <location filename="../mixer/multitrack_view.py" line="708"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="663"/>
+        <location filename="../mixer/multitrack_view.py" line="710"/>
         <source>Written as</source>
         <translation>标示方式</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="664"/>
+        <location filename="../mixer/multitrack_view.py" line="711"/>
         <source>Names</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="665"/>
+        <location filename="../mixer/multitrack_view.py" line="712"/>
         <source>Degrees</source>
         <translation>级数</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="666"/>
+        <location filename="../mixer/multitrack_view.py" line="713"/>
         <source>Both</source>
         <translation>两者</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="671"/>
+        <location filename="../mixer/multitrack_view.py" line="718"/>
         <source>Simplify</source>
         <translation>简化</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="674"/>
+        <location filename="../mixer/multitrack_view.py" line="721"/>
         <source>Expanded</source>
         <translation>扩展</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="678"/>
+        <location filename="../mixer/multitrack_view.py" line="725"/>
         <source>Read again</source>
         <translation>重新识别</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="681"/>
+        <location filename="../mixer/multitrack_view.py" line="728"/>
         <source>Chord sheet</source>
         <translation>和弦谱</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="688"/>
+        <location filename="../mixer/multitrack_view.py" line="735"/>
         <source>audio, names, not simplified, general chords</source>
         <translation>音频,名称,未简化,基本和弦</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="732"/>
+        <location filename="../mixer/multitrack_view.py" line="779"/>
         <source>Click: loop · double click: rename · drag an edge to move it</source>
         <translation>点击:循环 · 双击:重命名 · 拖动边缘:移动</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="736"/>
+        <location filename="../mixer/multitrack_view.py" line="783"/>
         <source>Find again</source>
         <translation>重新查找</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="749"/>
+        <location filename="../mixer/multitrack_view.py" line="796"/>
         <source>All parts</source>
         <translation>所有声部</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="750"/>
+        <location filename="../mixer/multitrack_view.py" line="797"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n 条音轨</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="1025"/>
+        <location filename="../mixer/multitrack_view.py" line="1112"/>
         <source>{seconds} s</source>
         <translation>{seconds} 秒</translation>
     </message>
@@ -9010,12 +9010,12 @@
         <translation>{part}:已静音</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="142"/>
+        <location filename="../mixer/play_along.py" line="144"/>
         <source>Choose which part you play and how it sounds  (Y turns it on or off)</source>
         <translation>选择你弹奏的声部及其发声方式  (Y 开关)</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="143"/>
+        <location filename="../mixer/play_along.py" line="145"/>
         <source>Play along: your part goes quiet so you can play it  (Y)</source>
         <translation>跟奏:你的声部会静音,方便你来弹奏  (Y)</translation>
     </message>
@@ -9023,110 +9023,110 @@
 <context>
     <name>PlayAlongPopover</name>
     <message>
-        <location filename="../mixer/play_along.py" line="212"/>
-        <location filename="../mixer/play_along.py" line="217"/>
+        <location filename="../mixer/play_along.py" line="214"/>
+        <location filename="../mixer/play_along.py" line="219"/>
         <source>Muted</source>
         <translation>静音</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="213"/>
+        <location filename="../mixer/play_along.py" line="215"/>
         <source>Your part does not sound</source>
         <translation>你的声部不发声</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="215"/>
+        <location filename="../mixer/play_along.py" line="217"/>
         <source>The original part sounds low under you, as a guide</source>
         <translation>原声部以较低音量在你的下方作为参考</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="281"/>
+        <location filename="../mixer/play_along.py" line="283"/>
         <source>{instrument} has no track of its own: it sounds inside {track}. Play along mutes all of {track} (or leaves it as a low guide).</source>
         <translation>{instrument} 没有独立音轨:它的声音在 {track} 里面。跟奏会将整个 {track} 静音(或保留为低音量参考)。</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="365"/>
+        <location filename="../mixer/play_along.py" line="367"/>
         <source>Tracks of this song</source>
         <translation>这首歌的音轨</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="366"/>
+        <location filename="../mixer/play_along.py" line="368"/>
         <source>Nothing, I just listen</source>
         <translation>什么都不弹,只听</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="367"/>
+        <location filename="../mixer/play_along.py" line="369"/>
         <source>Everything sounds</source>
         <translation>全部发声</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="405"/>
+        <location filename="../mixer/play_along.py" line="407"/>
         <source>Show or hide its parts</source>
         <translation>显示或隐藏其声部</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="418"/>
+        <location filename="../mixer/play_along.py" line="420"/>
         <source>Any instrument ({count})</source>
         <translation>任意乐器({count})</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/play_along.py" line="438"/>
+        <location filename="../mixer/play_along.py" line="440"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n 种乐器</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="445"/>
+        <location filename="../mixer/play_along.py" line="447"/>
         <source>This song has no track where it sounds</source>
         <translation>这首歌中没有它发声的音轨</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="447"/>
+        <location filename="../mixer/play_along.py" line="449"/>
         <source>Sounds inside {track}</source>
         <translation>在 {track} 中发声</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="449"/>
+        <location filename="../mixer/play_along.py" line="451"/>
         <source>Its own track: {track}</source>
         <translation>独立音轨:{track}</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="467"/>
+        <location filename="../mixer/play_along.py" line="469"/>
         <source>Notes ready</source>
         <translation>音符已就绪</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="468"/>
+        <location filename="../mixer/play_along.py" line="470"/>
         <source>No notes yet</source>
         <translation>还没有音符</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="495"/>
+        <location filename="../mixer/play_along.py" line="497"/>
         <source>Low guide {percent} %</source>
         <translation>低音量参考 {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="498"/>
+        <location filename="../mixer/play_along.py" line="500"/>
         <source>Play along</source>
         <translation>跟奏</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="499"/>
+        <location filename="../mixer/play_along.py" line="501"/>
         <source>Your part goes quiet so you can play it. Keys 1 to 6 choose a track, Y turns it on or off.</source>
         <translation>你的声部会静音,方便你来弹奏。按键 1 到 6 选择音轨,Y 开关。</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="501"/>
+        <location filename="../mixer/play_along.py" line="503"/>
         <source>Search instrument</source>
         <translation>搜索乐器</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="502"/>
+        <location filename="../mixer/play_along.py" line="504"/>
         <source>MY PART SOUNDS</source>
         <translation>我的声部的声音</translation>
     </message>
     <message>
-        <location filename="../mixer/play_along.py" line="503"/>
+        <location filename="../mixer/play_along.py" line="505"/>
         <source>Guide level</source>
         <translation>参考音量</translation>
     </message>
@@ -14058,7 +14058,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
-        <location filename="../mixer/multitrack_view.py" line="150"/>
+        <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/tracks_panel.py" line="328"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
@@ -14070,9 +14070,9 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="228"/>
         <location filename="../mixer/mixer_dock.py" line="230"/>
         <location filename="../mixer/mixer_dock.py" line="232"/>
-        <location filename="../mixer/multitrack_view.py" line="218"/>
-        <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
+        <location filename="../mixer/multitrack_view.py" line="224"/>
+        <location filename="../mixer/multitrack_view.py" line="226"/>
         <location filename="../mixer/tracks_panel.py" line="419"/>
         <location filename="../mixer/tracks_panel.py" line="421"/>
         <source>off</source>
@@ -14081,8 +14081,8 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="145"/>
         <location filename="../mixer/mixer_dock.py" line="281"/>
-        <location filename="../mixer/multitrack_view.py" line="151"/>
-        <location filename="../mixer/multitrack_view.py" line="281"/>
+        <location filename="../mixer/multitrack_view.py" line="155"/>
+        <location filename="../mixer/multitrack_view.py" line="285"/>
         <location filename="../mixer/tracks_panel.py" line="329"/>
         <location filename="../mixer/tracks_panel.py" line="566"/>
         <location filename="../viewers/row_headers.py" line="175"/>
@@ -14091,7 +14091,7 @@ Click to try again.</source>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
-        <location filename="../mixer/multitrack_view.py" line="153"/>
+        <location filename="../mixer/multitrack_view.py" line="157"/>
         <location filename="../mixer/tracks_panel.py" line="331"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
@@ -14101,8 +14101,8 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="147"/>
         <location filename="../mixer/mixer_dock.py" line="284"/>
-        <location filename="../mixer/multitrack_view.py" line="154"/>
-        <location filename="../mixer/multitrack_view.py" line="283"/>
+        <location filename="../mixer/multitrack_view.py" line="158"/>
+        <location filename="../mixer/multitrack_view.py" line="287"/>
         <location filename="../mixer/tracks_panel.py" line="332"/>
         <location filename="../mixer/tracks_panel.py" line="568"/>
         <location filename="../viewers/row_headers.py" line="180"/>
@@ -14439,7 +14439,7 @@ Click to try again.</source>
         <translation>混音、速度或音高已改变:优化后的文件已不再匹配,音轨改为实时混音。</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_view.py" line="138"/>
+        <location filename="../mixer/multitrack_view.py" line="142"/>
         <location filename="../mixer/tracks_panel.py" line="364"/>
         <source>Options of this track</source>
         <translation>此音轨的选项</translation>
@@ -15800,97 +15800,97 @@ Details: {detail}</source>
         <translation>音符:{source}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="267"/>
+        <location filename="../work/work_view.py" line="270"/>
         <source>Tracks</source>
         <translation>音轨</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="268"/>
+        <location filename="../work/work_view.py" line="271"/>
         <source>Markers</source>
         <translation>标记</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="269"/>
+        <location filename="../work/work_view.py" line="272"/>
         <source>Annotations</source>
         <translation>标注</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="270"/>
+        <location filename="../work/work_view.py" line="273"/>
         <source>Loops</source>
         <translation>循环</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="271"/>
+        <location filename="../work/work_view.py" line="274"/>
         <source>Practice</source>
         <translation>练习</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="272"/>
+        <location filename="../work/work_view.py" line="275"/>
         <source>Audio</source>
         <translation>音频</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="273"/>
+        <location filename="../work/work_view.py" line="276"/>
         <source>Work</source>
         <translation>作品</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="274"/>
+        <location filename="../work/work_view.py" line="277"/>
         <source>Export</source>
         <translation>导出</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="601"/>
+        <location filename="../work/work_view.py" line="604"/>
         <source>Notes of {track} on the stage</source>
         <translation>舞台上 {track} 的音符</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="902"/>
+        <location filename="../work/work_view.py" line="905"/>
         <source>Could not read the saved view: {error}</source>
         <translation>无法读取已保存的视图:{error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="981"/>
+        <location filename="../work/work_view.py" line="984"/>
         <source>Could not save the view: {error}</source>
         <translation>无法保存视图:{error}</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1036"/>
+        <location filename="../work/work_view.py" line="1039"/>
         <source>The audio of this work is missing. Redo the Import step to get it again.</source>
         <translation>这部作品的音频缺失。请重做“导入”步骤以重新获取。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1046"/>
+        <location filename="../work/work_view.py" line="1049"/>
         <source>The video of this work is missing. Redo the Import step to get it again.</source>
         <translation>这部作品的视频缺失。请重做“导入”步骤以重新获取。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1057"/>
+        <location filename="../work/work_view.py" line="1060"/>
         <source>Redo Import</source>
         <translation>重做导入</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1064"/>
+        <location filename="../work/work_view.py" line="1067"/>
         <source>This work has no rendered audio: the notes are shown but there is no sound. Import the file again to try to make it.</source>
         <translation>这部作品没有已渲染的音频：会显示音符，但没有声音。请重新导入文件以尝试生成。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1049"/>
+        <location filename="../work/work_view.py" line="1052"/>
         <source>The editing proxy is missing: playing the original (frame steps will not be instant).</source>
         <translation>缺少剪辑代理:正在播放原片(逐帧步进不会即时响应)。</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1186"/>
+        <location filename="../work/work_view.py" line="1189"/>
         <source>This work has no video</source>
         <translation>此作品没有视频</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1258"/>
+        <location filename="../work/work_view.py" line="1261"/>
         <source>Keyboard: full width</source>
         <translation>键盘:全宽</translation>
     </message>
     <message>
-        <location filename="../work/work_view.py" line="1259"/>
+        <location filename="../work/work_view.py" line="1262"/>
         <source>Keyboard: manual alignment</source>
         <translation>键盘:手动对齐</translation>
     </message>

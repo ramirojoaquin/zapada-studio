@@ -198,7 +198,7 @@
 <context>
     <name>Multitrack</name>
     <message numerus="yes">
-        <location filename="../mixer/multitrack_view.py" line="750"/>
+        <location filename="../mixer/multitrack_view.py" line="797"/>
         <source>%n tracks</source>
         <translation>
             <numerusform>%n track</numerusform>
@@ -217,7 +217,7 @@
 <context>
     <name>PlayAlongPopover</name>
     <message numerus="yes">
-        <location filename="../mixer/play_along.py" line="438"/>
+        <location filename="../mixer/play_along.py" line="440"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>

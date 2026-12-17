@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The column of track headers in the multitrack can be resized by dragging its handle (double click to reset) and remembers its width.
+
 ### Changed
 
 - The synthetic singing voice moved from the import dialog to the voice track's Change sound menu, where it is chosen once the work is processed.
@@ -15,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A step that fails because the disk is full or over its quota now says so and in which folder, and can be retried after freeing space, instead of ending with an unexpected error.
 - Steps no longer fail when the system temporary folder is full or over its quota: they use a temporary folder of their own on disk, removed when the step ends.
+- Track names in the multitrack headers are no longer cut while the row has room (a compact lane squeezed the name to a few letters), and a name that does not fit shows whole in its tooltip.
+
 
 ## [0.3.9] - 2026-12-17
 

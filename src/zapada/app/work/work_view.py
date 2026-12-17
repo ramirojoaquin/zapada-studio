@@ -212,6 +212,9 @@ class WorkView(WorkPracticeToolsMixin, WorkEditingMixin, WorkAnnotationsMixin, W
         if self.microphone is not None:
             self.song_viewers.attach_microphone(self.microphone, clock)
         self.multitrack = MultitrackSection(self.controller, self.mix, self.stage_slots, queue, self)
+        self.multitrack.view.set_header_width(self.settings.multitrack_header_width)
+        self.multitrack.view.header_width_changed.connect(
+            lambda width: setattr(self.settings, "multitrack_header_width", width))
         self.split_save_timer = QTimer(self)
         self.split_save_timer.setSingleShot(True)
         self.split_save_timer.setInterval(SPLIT_SAVE_DELAY_MS)
