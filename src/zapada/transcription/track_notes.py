@@ -34,6 +34,11 @@ DRUM_TRACK = "drums"
 CHOICE_USER = "user"
 CHOICE_SUGGESTED = "suggested"
 INSTRUMENT_CHOICES = (CHOICE_USER, CHOICE_SUGGESTED)
+# Who chose a part's active engine (`engine_choice` of tracks.json): the person, in the part's Engine, or the automatic
+# choice by score (zapada.transcription.engine_choice), which is recomputed when transcribing again.
+ENGINE_CHOICE_USER = "user"
+ENGINE_CHOICE_AUTOMATIC = "automatic"
+ENGINE_CHOICES = (ENGINE_CHOICE_USER, ENGINE_CHOICE_AUTOMATIC)
 DRUM_KIT = "drum-kit"
 PERCUSSION = "percussion"
 MONOPHONIC = "monophonic"
@@ -58,21 +63,24 @@ BASIC_PITCH = "basic-pitch"
 SWIFT_F0 = "swift-f0"
 TRANSKUN = "transkun"
 YOURMT3 = "yourmt3"
-# The engine of each transcription family, chosen by the measurement in docs/app.md ("Transcription quality per
-# family"): SwiftF0 plus its segmentation wins on voice, bass and brass; YourMT3 wins on bowed strings (violin and
-# viola; the cello and the double bass stay with SwiftF0: the double bass gets 0.852 against 0.669 from it). The guitar
-# goes with Basic Pitch plus the presence threshold: Transkun, a piano model, won on Guitar-TECHS's clean guitar but on
-# the separated, distorted guitar of a real work it covers 5 % of what sounds ("Presence threshold"). The
-# woodwinds (the flute comes out an octave down with SwiftF0), the harmonica (unmeasured) and the rest stay with Basic
-# Pitch. Transkun is left only for the piano, in its own stage (piano-stem).
-ENGINE_BY_FAMILY = {"voice": SWIFT_F0, "bass": SWIFT_F0, "brass": SWIFT_F0, "bowed": YOURMT3}
-# Sheets that do not follow their family's engine. The saxophones are woodwinds, but on URMP SwiftF0 gives them a note
-# F1 of 0.895 against 0.772 from Basic Pitch (which splits the long notes and adds harmonics): see docs/app.md,
-# "Winds and violin of a funk work". The double bass and the cello are bowed strings, but YourMT3 gives the
-# double bass 0.669 against SwiftF0's 0.852, and on the soft cello of a funk work it covers 0.10 of what sounds
-# against more than 0.8 from SwiftF0 ("YourMT3 on the bowed strings").
+# The engines that run on a track of each transcription family when nobody asks for one: their notes are scored
+# against the track's audio and the best one is the track's automatic engine (zapada.transcription.engine_choice). The
+# first of each list is the family's prior, which wins only a tie (engine_choice.TIE_MARGIN); it is the engine the
+# measurements in docs/app.md ("Transcription quality per family") chose before the scores existed: SwiftF0 plus its
+# segmentation on voice, bass and brass, YourMT3 on violin and viola. Their alternatives are the CPU engines that
+# can transcribe them; YourMT3 runs only on violin and viola (on the cello and the double bass it covered 0.10 and
+# 0.669 against SwiftF0's 0.8 and 0.852, "YourMT3 on the bowed strings"), and Transkun, a piano model that covered 5 %
+# of a separated guitar ("Presence threshold"), only on request or for the piano in its own stage (piano-stem). The
+# guitar, the keyboards and the rest only have Basic Pitch.
+ENGINE_CANDIDATES_BY_FAMILY = {"voice": (SWIFT_F0, BASIC_PITCH), "bass": (SWIFT_F0, BASIC_PITCH),
+                               "brass": (SWIFT_F0, BASIC_PITCH), "bowed": (YOURMT3, SWIFT_F0, BASIC_PITCH),
+                               "woodwind": (BASIC_PITCH, SWIFT_F0)}
+# Sheets that do not follow their family. The saxophones are woodwinds, but on URMP SwiftF0 gives them a note F1 of
+# 0.895 against 0.772 from Basic Pitch ("Winds and violin of a funk work"); the double bass and the cello are bowed
+# strings without YourMT3, with SwiftF0 first.
 SAXOPHONE_INSTRUMENTS = frozenset({"soprano-sax", "alto-sax", "tenor-sax", "baritone-sax"})
-ENGINE_BY_INSTRUMENT = {**dict.fromkeys(SAXOPHONE_INSTRUMENTS, SWIFT_F0), "double-bass": SWIFT_F0, "cello": SWIFT_F0}
+ENGINE_CANDIDATES_BY_INSTRUMENT = {**dict.fromkeys(SAXOPHONE_INSTRUMENTS, (SWIFT_F0, BASIC_PITCH)),
+                                   "double-bass": (SWIFT_F0, BASIC_PITCH), "cello": (SWIFT_F0, BASIC_PITCH)}
 DEFAULT_ENGINE = BASIC_PITCH
 ENGINE_RESOURCES = {TRANSKUN: Resource.GPU, YOURMT3: Resource.GPU}
 
@@ -195,16 +203,36 @@ def transcription_family(instrument: Instrument) -> str:
     return instrument.family
 
 
+def engine_choice_of(entry: dict) -> str:
+    """Who chose the active engine of a tracks.json entry: its `engine_choice`, or, in an entry written before it
+    existed, the person whenever the active engine is not the recommended one (only the person could change it)."""
+    choice = entry.get("engine_choice")
+    if choice in ENGINE_CHOICES:
+        return choice
+    is_recommended = entry.get("engine") == entry.get("recommended_engine")
+    return ENGINE_CHOICE_AUTOMATIC if is_recommended or "engine" not in entry else ENGINE_CHOICE_USER
+
+
+def engine_candidates(instrument: Instrument, mode: str | None = None) -> tuple[str, ...]:
+    """The engines that run on a sheet when nobody asks for one (ENGINE_CANDIDATES_BY_INSTRUMENT, otherwise
+    ENGINE_CANDIDATES_BY_FAMILY, otherwise Basic Pitch), the prior first; none for the drums, the percussion and the
+    sheets without a mode. SwiftF0 follows a single pitch: in a polyphonic `mode` (the sheet's, or the one a measured
+    section gets) it does not run."""
+    mode = transcription_mode(instrument) if mode is None else mode
+    if mode is None or mode in HITS_MODES:
+        return ()
+    engines = (ENGINE_CANDIDATES_BY_INSTRUMENT.get(instrument.id)
+               or ENGINE_CANDIDATES_BY_FAMILY.get(transcription_family(instrument), (DEFAULT_ENGINE,)))
+    return tuple(engine for engine in engines if mode == MONOPHONIC or engine != SWIFT_F0) or (DEFAULT_ENGINE,)
+
+
 def transcription_engine(instrument: Instrument) -> str | None:
-    """The engine that transcribes a sheet (ENGINE_BY_INSTRUMENT, otherwise ENGINE_BY_FAMILY), `drum-hits` for the
-    drums, `percussion-hits` for the percussion or None if there is no way.
-    SwiftF0 follows a single pitch: on a polyphonic sheet of its family (the choir) Basic Pitch is used."""
+    """The prior engine of a sheet (the first of `engine_candidates`, what the queue and the jobs announce before the
+    scores exist), `drum-hits` for the drums, `percussion-hits` for the percussion or None if there is no way."""
     mode = transcription_mode(instrument)
     if mode is None or mode in HITS_MODES:
         return mode
-    engine = ENGINE_BY_INSTRUMENT.get(instrument.id) or ENGINE_BY_FAMILY.get(transcription_family(instrument),
-                                                                          DEFAULT_ENGINE)
-    return DEFAULT_ENGINE if engine == SWIFT_F0 and mode != MONOPHONIC else engine
+    return engine_candidates(instrument, mode)[0]
 
 
 def can_be_section(instrument: Instrument, track: str) -> bool:
@@ -250,24 +278,34 @@ def engine_argument(arguments: list[str]) -> str | None:
     return option_argument(arguments, "--engine")
 
 
-def requested_engine(arguments: list[str]) -> str | None:
-    """The engine a transcribe-track job runs with: the request with --engine or the one recommended for its sheet
-    (None if the sheet is not in the catalog: the job fails right away with `instrument-unknown`)."""
+def requested_engines(arguments: list[str]) -> tuple[str, ...]:
+    """The engines a transcribe-track job runs: the request with --engine, or the candidates of its sheet
+    (`engine_candidates`, the prior first; none if the sheet is not in the catalog: the job fails right away with
+    `instrument-unknown`)."""
     engine = engine_argument(arguments)
     if engine is not None:
-        return engine
+        return (engine,)
     instrument_id = instrument_argument(arguments)
     try:
         instrument = load_catalog().get(instrument_id or UNKNOWN_INSTRUMENT_PROFILE)
     except InstrumentNotFoundError:
-        return None
-    return transcription_engine(instrument)
+        return ()
+    mode = transcription_mode(instrument)
+    return (mode,) if mode in HITS_MODES else engine_candidates(instrument)
+
+
+def requested_engine(arguments: list[str]) -> str | None:
+    """The engine a transcribe-track job announces: the request with --engine or the prior of its sheet (None if the
+    sheet is not in the catalog)."""
+    engines = requested_engines(arguments)
+    return engines[0] if engines else None
 
 
 def transcription_resource(arguments: list[str]) -> Resource:
-    """What a transcribe-track job competes for in the queue: the GPU if it goes with Transkun or YourMT3, otherwise
-    the CPU."""
-    return ENGINE_RESOURCES.get(requested_engine(arguments), Resource.CPU)
+    """What a transcribe-track job competes for in the queue: the GPU if one of its engines is Transkun or YourMT3,
+    otherwise the CPU."""
+    return Resource.GPU if any(ENGINE_RESOURCES.get(engine) == Resource.GPU
+                               for engine in requested_engines(arguments)) else Resource.CPU
 
 
 def is_drum_track(track: str) -> bool:
@@ -341,9 +379,9 @@ def write_track_midi(path: Path, notes: list[dict], mode: str) -> None:
 
 def build_arguments(work_root: Path, track: str, instrument_id: str | None, engine: str | None = None,
                     instrument_choice: str = CHOICE_USER) -> list[str]:
-    """CLI arguments to enqueue the stage (the app's job queue uses them); without an engine, the recommended one;
-    without an instrument (None), an unknown one. `instrument_choice` says whether the sheet was chosen by the person or
-    is the suggested one (it stays in tracks.json)."""
+    """CLI arguments to enqueue the stage (the app's job queue uses them); without an engine, every candidate of the
+    sheet and the automatic choice among them; without an instrument (None), an unknown one. `instrument_choice` says
+    whether the sheet was chosen by the person or is the suggested one (it stays in tracks.json)."""
     return ([TRACK_TRANSCRIPTION_STAGE, str(work_root), "--track", track]
             + (["--instrument", instrument_id] if instrument_id is not None else [])
             + ["--instrument-choice", instrument_choice]
@@ -355,13 +393,13 @@ def track_argument(arguments: list[str]) -> str | None:
 
 
 def backup_track_outputs(paths: WorkPaths, track: str, now: datetime | None = None,
-                         engine: str | None = None) -> Path | None:
-    """Before redoing a track: copies its notes, its .mid, the candidates of the engine being redone (`engine`) and
+                         engines: tuple[str, ...] = ()) -> Path | None:
+    """Before redoing a track: copies its notes, its .mid, the candidates of the engines being redone (`engines`) and
     tracks.json to backups/<date>-transcribe-track-<track>/ (a curated unit's slash as a hyphen), with their paths
     relative to the work. Returns the folder, or None if there was nothing. Raises OSError if the copy fails."""
     if not track_notes_file(paths, track).is_file():
         return None
-    candidates = (candidates_file(paths, track, engine),) if engine is not None else ()
+    candidates = tuple(candidates_file(paths, track, engine) for engine in engines)
     files = [path for path in (track_notes_file(paths, track), track_midi_file(paths, track), *candidates,
                                paths.tracks_manifest_file) if path.is_file()]
     stamp = (now or datetime.now()).strftime("%Y%m%d-%H%M%S")

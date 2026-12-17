@@ -62,147 +62,147 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Transcribing the piano</source>
         <translation>رونویسی پیانو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Computing the spectrogram of a track</source>
         <translation>محاسبهٔ طیف‌نگار یک تراک</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Generating the score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Importing the score</source>
         <translation>درون‌ریزی نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Transcribing the lyrics</source>
         <translation>رونویسی متن ترانه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Optimizing the mix</source>
         <translation>بهینه‌سازی میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Downloading</source>
         <translation>در حال بارگیری</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>General separation</source>
         <translation>جداسازی کلی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Recognizing the instruments</source>
         <translation>در حال شناسایی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>در حال محاسبهٔ طیف‌نگار میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>در حال محاسبهٔ طیف‌نگار تراک‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Working out the chords</source>
         <translation>در حال تحلیل آکوردها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Finding verses and choruses</source>
         <translation>در حال یافتن بندها و ترجیع‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Finding the beat</source>
         <translation>در حال یافتن ضرب</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Fine separation of the vocals</source>
         <translation>جداسازی دقیق آواز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Fine separation of the drums</source>
         <translation>جداسازی دقیق درام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Fine separation of the rest</source>
         <translation>جداسازی دقیق بقیه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Transcribing the notes</source>
         <translation>رونویسی نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Exporting the video</source>
         <translation>برون‌بری ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Exporting the audio</source>
         <translation>برون‌بری صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Exporting the work</source>
         <translation>برون‌بری اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Exporting the score</source>
         <translation>در حال برون‌بری نت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Installing the AI engine</source>
         <translation>نصب موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Installing a program</source>
         <translation>نصب یک برنامه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Downloading instrument sounds</source>
         <translation>در حال دانلود صداهای ساز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>صدای مصنوعی در حال خواندن متن ترانه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Fine separation of the drum kit</source>
         <translation>جداسازی دقیق درام‌کیت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Fine separation of the percussion</source>
         <translation>جداسازی دقیق پرکاشن</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="342"/>
+        <location filename="../tasks/step_labels.py" line="344"/>
         <source>Transcribing {part}</source>
         <translation>رونویسی {part}</translation>
     </message>
@@ -5170,22 +5170,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Download</source>
         <translation>دانلود</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Read the file</source>
         <translation>خواندن فایل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Read the score</source>
         <translation>خواندن نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>Prepare the video</source>
         <translation>در حال آماده‌سازی ویدیو</translation>
     </message>
@@ -5410,188 +5410,188 @@
         <translation>رونویسی بخش: {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="397"/>
+        <location filename="../tasks/step_labels.py" line="399"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>گذر {pass_number} از {passes}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
-        <location filename="../tasks/step_labels.py" line="429"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="431"/>
         <source>Found: {names}</source>
         <translation>پیدا شد: {names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="412"/>
         <source>No other instruments found</source>
         <translation>ساز دیگری پیدا نشد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="412"/>
+        <location filename="../tasks/step_labels.py" line="414"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>در گذر {pass_number} چیز تازه‌ای نبود</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="425"/>
+        <location filename="../tasks/step_labels.py" line="427"/>
         <source>No percussion instruments found</source>
         <translation>هیچ ساز پرکاشنی پیدا نشد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Lyrics alignment ({language})</source>
         <translation>هم‌ترازی متن آهنگ ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>drum hits</source>
         <translation>ضربه‌های درام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="471"/>
         <source>percussion hits</source>
         <translation>ضربه‌های پرکاشن</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="509"/>
+        <location filename="../tasks/step_labels.py" line="511"/>
         <source>Downloading {amount}</source>
         <translation>در حال بارگیری {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="514"/>
+        <location filename="../tasks/step_labels.py" line="516"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>در حال بارگیری {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Frame {done} of {total}</source>
         <translation>فریم {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Frame {done}</source>
         <translation>فریم {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Segment {done} of {total}</source>
         <translation>قطعه {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Segment {done}</source>
         <translation>قطعه {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Block {done} of {total}</source>
         <translation>بلوک {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Block {done}</source>
         <translation>بلوک {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Tile {done} of {total}</source>
         <translation>کاشی {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Tile {done}</source>
         <translation>کاشی {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sheet {done} of {total}</source>
         <translation>برگ {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sheet {done}</source>
         <translation>برگ {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>Track {done} of {total}</source>
         <translation>تراک {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>Track {done}</source>
         <translation>تراک {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Sound {done} of {total}</source>
         <translation>صدای {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Sound {done}</source>
         <translation>صدای {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>File {done} of {total}</source>
         <translation>پرونده {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>File {done}</source>
         <translation>پرونده {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Package {done} of {total}</source>
         <translation>بسته {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="551"/>
         <source>Package {done}</source>
         <translation>بسته {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="550"/>
+        <location filename="../tasks/step_labels.py" line="552"/>
         <source>Module {done} of {total}</source>
         <translation>ماژول {done} از {total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="550"/>
+        <location filename="../tasks/step_labels.py" line="552"/>
         <source>Module {done}</source>
         <translation>ماژول {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="555"/>
+        <location filename="../tasks/step_labels.py" line="557"/>
         <source>{rate} fps</source>
         <translation>{rate} فریم بر ثانیه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="563"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on GPU</source>
         <translation>روی GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="565"/>
+        <location filename="../tasks/step_labels.py" line="567"/>
         <source>on CPU (slower)</source>
         <translation>روی CPU (کندتر)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="565"/>
+        <location filename="../tasks/step_labels.py" line="567"/>
         <source>on CPU</source>
         <translation>روی CPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="579"/>
+        <location filename="../tasks/step_labels.py" line="581"/>
         <source>almost done</source>
         <translation>تقریباً تمام شد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="580"/>
+        <location filename="../tasks/step_labels.py" line="582"/>
         <source>{time} left</source>
         <translation>{time} باقی مانده</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="447"/>
+        <location filename="../tasks/step_labels.py" line="449"/>
         <source>Instrument sounds</source>
         <translation>صدای سازها</translation>
     </message>
@@ -8186,17 +8186,17 @@
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="383"/>
+        <location filename="../viewers/note_choice_options.py" line="444"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>رونویسی {part} با {engine}: آن را در پانل کارها دنبال کنید</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="405"/>
+        <location filename="../viewers/note_choice_options.py" line="466"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>تغییر نت‌های بخش ممکن نشد: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="438"/>
+        <location filename="../viewers/note_choice_options.py" line="499"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>برای تنظیم نت‌ها، بخشی را که جداگانه رونویسی شده در یک نمایشگر باز کنید</translation>
     </message>
@@ -8204,50 +8204,60 @@
 <context>
     <name>NoteChoiceOptions</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="105"/>
-        <source>{engine} (recommended)</source>
-        <translation>{engine} (پیشنهادی)</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="107"/>
+        <location filename="../viewers/note_choice_options.py" line="137"/>
         <source>{engine} (transcribe)</source>
         <translation>{engine} (رونویسی)</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="131"/>
-        <location filename="../viewers/note_choice_options.py" line="143"/>
+        <location filename="../viewers/note_choice_options.py" line="144"/>
+        <source>Automatic: {engine}</source>
+        <translation>خودکار: {engine}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="151"/>
+        <source>Scores {score} of 100 against this track&apos;s audio</source>
+        <translation>امتیاز {score} از 100 در مقایسه با صدای این تراک</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="175"/>
+        <location filename="../viewers/note_choice_options.py" line="187"/>
         <source>Sensitivity</source>
         <translation>حساسیت</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="141"/>
+        <location filename="../viewers/note_choice_options.py" line="185"/>
         <source>How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). 0 is the cut measured for this part.</source>
         <translation>چند نت نگه داشته شود. برای نمایش نت‌های بیشتر به راست بکشید و برای پنهان کردن نت‌های مشکوک (نت‌های شبح) به چپ. ۰ آستانه اندازه‌گیری‌شده برای این بخش است.</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="162"/>
-        <source>The engine that turned the audio into notes. Try another if these notes are wrong; one marked (transcribe) is transcribed in the Jobs panel.</source>
-        <translation>موتوری که صدا را به نت تبدیل کرد. اگر نت‌ها غلط‌اند موتور دیگری را امتحان کنید؛ موتور دارای علامت (رونویسی) در پنل کارها رونویسی می‌شود.</translation>
+        <location filename="../viewers/note_choice_options.py" line="206"/>
+        <source>The engine that turned the audio into notes. Automatic keeps the one whose notes best match this track&apos;s audio; choose another by name to keep it instead. One marked (transcribe) is transcribed in the Jobs panel.</source>
+        <translation>موتوری که صدا را به نت تبدیل کرد. خودکار موتوری را نگه می‌دارد که نت‌هایش بیشترین تطابق را با صدای این تراک دارد؛ برای نگه داشتن موتور دیگری، آن را با نامش انتخاب کنید. موتور دارای علامت (رونویسی) در پنل کارها رونویسی می‌شود.</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="177"/>
+        <location filename="../viewers/note_choice_options.py" line="219"/>
+        <source>the automatic engine</source>
+        <translation>موتور خودکار</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="265"/>
+        <source>Chosen by comparing the notes of each engine with this track&apos;s audio</source>
+        <translation>با مقایسهٔ نت‌های هر موتور با صدای این تراک انتخاب شد</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="222"/>
         <source>Transcribes this part again so its notes can be adjusted with Sensitivity and Engine.</source>
         <translation>این بخش را دوباره رونویسی می‌کند تا نت‌هایش با حساسیت و موتور قابل تنظیم باشند.</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="159"/>
-        <location filename="../viewers/note_choice_options.py" line="164"/>
+        <location filename="../viewers/note_choice_options.py" line="203"/>
+        <location filename="../viewers/note_choice_options.py" line="209"/>
         <source>Engine</source>
         <translation>موتور</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="174"/>
-        <source>the recommended engine</source>
-        <translation>موتور پیشنهادی</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="175"/>
-        <location filename="../viewers/note_choice_options.py" line="176"/>
+        <location filename="../viewers/note_choice_options.py" line="220"/>
+        <location filename="../viewers/note_choice_options.py" line="221"/>
         <source>Transcribe again</source>
         <translation>رونویسی دوباره</translation>
     </message>
@@ -8576,12 +8586,12 @@
         <translation>خواندن متن ترانه با صدای مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Fine separation: drum kit</source>
         <translation>جداسازی دقیق: درام‌کیت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Fine separation: percussion</source>
         <translation>جداسازی دقیق: پرکاشن</translation>
     </message>
@@ -8594,27 +8604,27 @@
         <translation>نتایج قبلی در {path} کپی شد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Complete missing steps</source>
         <translation>تکمیل مراحل ناقص</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Reprocess steps</source>
         <translation>پردازش دوبارهٔ مراحل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Import work</source>
         <translation>درون‌ریزی اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="289"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Separate instruments</source>
         <translation>جداسازی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="292"/>
         <source>Generate score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
@@ -12121,92 +12131,92 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Each piece of the kit in its own track</source>
         <translation>هر قطعه از کیت در ترک جداگانه خودش</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Each percussion instrument in its own track</source>
         <translation>هر ساز پرکاشن در ترک جداگانه خودش</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>The audio and video of the work</source>
         <translation>صدا و ویدیوی اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>So it plays smoothly at any speed</source>
         <translation>برای پخش روان در هر سرعتی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>آواز، درام و هر گروه از سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="258"/>
         <source>What plays in each track</source>
         <translation>آنچه در هر تراک نواخته می‌شود</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="257"/>
+        <location filename="../tasks/step_labels.py" line="259"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>آواز اصلی و کر جدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="258"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>هر بخش از درام، یا هر ساز ضربی، در تراکی جدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>سازهای بادی، کیبوردها، آکاردئون و بیشتر، هرکدام در تراکی جدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>The frequencies of the whole song</source>
         <translation>بسامدهای کل آهنگ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>They appear as each track is separated</source>
         <translation>با جدا شدن هر تراک ظاهر می‌شوند</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>تمپو و میزان‌ها، برای مترونوم</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>The chords of the whole song</source>
         <translation>آکوردهای کل آهنگ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>The parts of the song</source>
         <translation>بخش‌های آهنگ</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>What each instrument plays</source>
         <translation>آنچه هر ساز می‌نوازد</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="270"/>
         <source>Synchronized word by word</source>
         <translation>همگام کلمه به کلمه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="269"/>
+        <location filename="../tasks/step_labels.py" line="271"/>
         <source>Made on demand, when you export or open it</source>
         <translation>هنگام برون‌بری یا باز کردن در صورت نیاز ساخته می‌شوند</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="270"/>
+        <location filename="../tasks/step_labels.py" line="272"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>ملودی آواز اصلی با متنش، با صدای CHiAKi</translation>
     </message>
@@ -12214,22 +12224,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Prepare</source>
         <translation>آماده‌سازی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>Separate</source>
         <translation>جداسازی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="232"/>
         <source>Listen</source>
         <translation>شنیدن</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="231"/>
+        <location filename="../tasks/step_labels.py" line="233"/>
         <source>Transcribe</source>
         <translation>نت‌نویسی</translation>
     </message>
@@ -12518,26 +12528,26 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="73"/>
-        <source>Transcribes each track with the engine that suits it.</source>
-        <translation>هر تراک را با موتور مناسب نت‌نویسی می‌کند.</translation>
+        <source>Tries several engines on each track and keeps the one whose notes best match its audio; a higher sensitivity finds more notes.</source>
+        <translation>چند موتور را روی هر تراک امتحان می‌کند و موتوری را نگه می‌دارد که نت‌هایش بیشترین تطابق را با صدای آن دارد؛ حساسیت بالاتر نت‌های بیشتری پیدا می‌کند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Keeps one meter for the whole song and names each percussion staff.</source>
         <translation>یک میزان‌نمای واحد را برای کل آهنگ نگه می‌دارد و هر حامل سازهای کوبه‌ای را نام‌گذاری می‌کند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
         <translation>آکوردهای کلی و رنگ‌های گسترده‌ی آن‌ها را از صدا و نت‌های همراهی و باس می‌خواند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Finds the sections of the song.</source>
         <translation>بخش‌های آهنگ را پیدا می‌کند.</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>متن ترانه را روی نت‌های آواز اصلی با صدای CHiAKi می‌خواند.</translation>
     </message>
@@ -12545,422 +12555,427 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Read the video information</source>
         <translation>خواندن اطلاعات ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Download the video</source>
         <translation>دانلود ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Download the audio</source>
         <translation>دانلود صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Merge video and audio</source>
         <translation>ادغام ویدیو و صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Read the file</source>
         <translation>خواندن فایل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Copy the file into the work</source>
         <translation>کپی فایل در اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Read the MIDI notes</source>
         <translation>خواندن نت‌های MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Write the work package</source>
         <translation>نوشتن بستهٔ اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Render the MIDI to audio</source>
         <translation>تبدیل MIDI به صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Read the Spotify track</source>
         <translation>خواندن آهنگ Spotify</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Find the song on YouTube</source>
         <translation>یافتن آهنگ در YouTube</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Copy the video into the work</source>
         <translation>کپی ویدیو در اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Create the playback proxy</source>
         <translation>ساخت پروکسی پخش</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Extract the audio</source>
         <translation>استخراج صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Make the thumbnail</source>
         <translation>ساخت تصویر بندانگشتی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Save the work file</source>
         <translation>ذخیرهٔ فایل اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Load the model</source>
         <translation>بارگذاری مدل</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Read the audio</source>
         <translation>خواندن صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Transcribe the notes</source>
         <translation>رونویسی نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Save the notes</source>
         <translation>ذخیرهٔ نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Save the MIDI</source>
         <translation>ذخیرهٔ MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Save the score</source>
         <translation>ذخیرهٔ نت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Download the AI engine</source>
         <translation>دانلود موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Prepare the new AI engine</source>
         <translation>آماده‌سازی موتور هوش مصنوعی جدید</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Install the AI engine</source>
         <translation>نصب موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Check the AI engine</source>
         <translation>بررسی موتور هوش مصنوعی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Download the models and programs</source>
         <translation>دانلود مدل‌ها و برنامه‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Download the program</source>
         <translation>دانلود برنامه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Install the program</source>
         <translation>نصب برنامه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Download instrument sounds</source>
         <translation>دانلود صداهای ساز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Compute the spectrogram</source>
         <translation>محاسبهٔ طیف‌نگار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Save the spectrogram tiles</source>
         <translation>ذخیرهٔ کاشی‌های طیف‌نگار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Read the notes</source>
         <translation>خواندن نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Build the tempo map</source>
         <translation>ساخت نقشهٔ تمپو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Quantize the notes</source>
         <translation>کوانتایز کردن نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Build the score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Save the MusicXML</source>
         <translation>ذخیرهٔ MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>حکاکی PDF (MuseScore)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Read the score (Audiveris)</source>
         <translation>خواندن نت‌نوشته (Audiveris)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Extract the MusicXML</source>
         <translation>استخراج MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Repair the MusicXML</source>
         <translation>ترمیم MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Convert the score to MusicXML</source>
         <translation>تبدیل نت‌نوشته به MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Listen to the audio</source>
         <translation>گوش دادن به صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Check the piano in a short excerpt</source>
         <translation>بررسی پیانو در یک گزیدهٔ کوتاه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Decide the kind of work</source>
         <translation>تعیین نوع اثر</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Check the graphics memory</source>
         <translation>بررسی حافظهٔ گرافیکی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Separate the instruments</source>
         <translation>جداسازی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Separate the lead and backing vocals</source>
         <translation>جداسازی آواز اصلی و همخوان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Separate the drum kit</source>
         <translation>جداسازی درام‌کیت</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Separate the percussion instruments</source>
         <translation>جداسازی سازهای ضربی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Name each percussion track by its sound</source>
         <translation>نام‌گذاری هر تراک ضربی با صدایش</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Save the stems</source>
         <translation>ذخیرهٔ استم‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Download the model (first time only)</source>
         <translation>دانلود مدل (فقط بار اول)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Separate the instruments of the background mix</source>
         <translation>جداسازی سازهای پس‌زمینهٔ میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Sort and save the found instruments</source>
         <translation>مرتب‌سازی و ذخیرهٔ سازهای یافت‌شده</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Measure each track against the mix</source>
         <translation>اندازه‌گیری هر تراک نسبت به میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>تشخیص درام‌کیت از پرکاشن و سبک آن</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Listen to what instrument each track holds</source>
         <translation>گوش دادن برای تشخیص سازِ هر ترک</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Load the lyrics models</source>
         <translation>بارگذاری مدل‌های متن ترانه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Transcribe the vocals</source>
         <translation>رونویسی آواز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Align the words and syllables</source>
         <translation>هم‌ترازی کلمات و هجاها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Write the lyrics file</source>
         <translation>نوشتن فایل متن ترانه</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Render the mix</source>
         <translation>ساخت میکس</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Check the track and the instrument</source>
         <translation>بررسی تراک و ساز</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Find the notes</source>
         <translation>یافتن نت‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>حذف نت‌های شبح (سکوت، نشت و نویز)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
+        <source>Choose the engine whose notes match the audio best</source>
+        <translation>انتخاب موتوری که نت‌هایش بیشترین تطابق را با صدا دارد</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Detect the drum hits</source>
         <translation>تشخیص ضربه‌های درام</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Find each percussion sound and its hits</source>
         <translation>یافتن هر صدای پرکاشن و ضربه‌هایش</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>آماده‌سازی نمایشگرها و رمزگذار</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Render the audio of the video</source>
         <translation>ساخت صدای ویدیو</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Write the audio files</source>
         <translation>نوشتن فایل‌های صوتی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Draw and encode the frames</source>
         <translation>رسم و رمزگذاری فریم‌ها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Join the image and the audio</source>
         <translation>ترکیب تصویر و صدا</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>خواندن هارمونی (NNLS Chroma)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Choose the chords</source>
         <translation>انتخاب آکوردها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Measure the sound of each bar</source>
         <translation>اندازه‌گیری صدای هر میزان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Find where the sections change</source>
         <translation>یافتن جاهایی که بخش‌ها عوض می‌شوند</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Name the sections by their repetitions</source>
         <translation>نام‌گذاری بخش‌ها بر اساس تکرارشان</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Find the beats (Beat This)</source>
         <translation>یافتن ضرب (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Save the beats</source>
         <translation>ذخیرهٔ ضرب</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>تطبیق هجاها با نت‌های آواز اصلی</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>خواندن متن آن‌طور که صدا تلفظ می‌کند</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>خواندن متن ترانه (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>Save the sung track</source>
         <translation>ذخیرهٔ ترک خوانده‌شده</translation>
     </message>
@@ -13653,22 +13668,22 @@ Details: {error}</source>
         <translation>جداسازی سازها</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Redoing: {step}</source>
         <translation>انجام دوباره: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Generating score</source>
         <translation>ساخت نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="487"/>
         <source>Importing score</source>
         <translation>درون‌ریزی نت‌نوشته</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="486"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Running: {step}</source>
         <translation>در حال اجرا: {step}</translation>
     </message>
@@ -13679,13 +13694,13 @@ Details: {error}</source>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
-        <location filename="../tasks/step_labels.py" line="585"/>
+        <location filename="../tasks/step_labels.py" line="587"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>منتظر پاسخ شما هستیم: ست درام یا سازهای ضربی؟</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
-        <location filename="../tasks/step_labels.py" line="587"/>
+        <location filename="../tasks/step_labels.py" line="589"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>رد شد: ترک درام در کنارگذاشته‌ها است</translation>
     </message>

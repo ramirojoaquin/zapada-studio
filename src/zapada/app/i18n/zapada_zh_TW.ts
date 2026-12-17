@@ -62,147 +62,147 @@
 <context>
     <name>ActiveJobs</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="90"/>
+        <location filename="../tasks/step_labels.py" line="91"/>
         <source>Transcribing the piano</source>
         <translation>正在轉寫鋼琴</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="92"/>
+        <location filename="../tasks/step_labels.py" line="93"/>
         <source>Computing the spectrogram of a track</source>
         <translation>正在計算音軌的頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="97"/>
+        <location filename="../tasks/step_labels.py" line="98"/>
         <source>Generating the score</source>
         <translation>正在產生樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="98"/>
+        <location filename="../tasks/step_labels.py" line="99"/>
         <source>Importing the score</source>
         <translation>正在匯入樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="100"/>
+        <location filename="../tasks/step_labels.py" line="101"/>
         <source>Transcribing the lyrics</source>
         <translation>正在轉寫歌詞</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="102"/>
+        <location filename="../tasks/step_labels.py" line="103"/>
         <source>Optimizing the mix</source>
         <translation>正在最佳化混音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="87"/>
+        <location filename="../tasks/step_labels.py" line="88"/>
         <source>Downloading</source>
         <translation>正在下載</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="88"/>
+        <location filename="../tasks/step_labels.py" line="89"/>
         <source>General separation</source>
         <translation>整體分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="89"/>
+        <location filename="../tasks/step_labels.py" line="90"/>
         <source>Recognizing the instruments</source>
         <translation>正在辨識樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="91"/>
+        <location filename="../tasks/step_labels.py" line="92"/>
         <source>Computing the spectrogram of the mix</source>
         <translation>正在計算混音的頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="93"/>
+        <location filename="../tasks/step_labels.py" line="94"/>
         <source>Computing the spectrograms of the tracks</source>
         <translation>正在計算各音軌的頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="94"/>
+        <location filename="../tasks/step_labels.py" line="95"/>
         <source>Working out the chords</source>
         <translation>正在辨識和弦</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="95"/>
+        <location filename="../tasks/step_labels.py" line="96"/>
         <source>Finding verses and choruses</source>
         <translation>正在尋找主歌和副歌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="96"/>
+        <location filename="../tasks/step_labels.py" line="97"/>
         <source>Finding the beat</source>
         <translation>正在尋找節拍</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="99"/>
+        <location filename="../tasks/step_labels.py" line="100"/>
         <source>Fine separation of the vocals</source>
         <translation>人聲精細分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="101"/>
+        <location filename="../tasks/step_labels.py" line="102"/>
         <source>Fine separation of the drums</source>
         <translation>鼓精細分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="103"/>
+        <location filename="../tasks/step_labels.py" line="104"/>
         <source>Fine separation of the rest</source>
         <translation>其餘部分精細分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="104"/>
+        <location filename="../tasks/step_labels.py" line="105"/>
         <source>Transcribing the notes</source>
         <translation>正在轉寫音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="105"/>
+        <location filename="../tasks/step_labels.py" line="106"/>
         <source>Exporting the video</source>
         <translation>正在匯出影片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="106"/>
+        <location filename="../tasks/step_labels.py" line="107"/>
         <source>Exporting the audio</source>
         <translation>正在匯出音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="107"/>
+        <location filename="../tasks/step_labels.py" line="108"/>
         <source>Exporting the work</source>
         <translation>正在匯出作品</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="108"/>
+        <location filename="../tasks/step_labels.py" line="109"/>
         <source>Exporting the score</source>
         <translation>正在匯出樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="109"/>
+        <location filename="../tasks/step_labels.py" line="110"/>
         <source>Installing the AI engine</source>
         <translation>正在安裝 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="110"/>
+        <location filename="../tasks/step_labels.py" line="111"/>
         <source>Installing a program</source>
         <translation>正在安裝程式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="111"/>
+        <location filename="../tasks/step_labels.py" line="112"/>
         <source>Downloading instrument sounds</source>
         <translation>正在下載樂器音色</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="112"/>
+        <location filename="../tasks/step_labels.py" line="113"/>
         <source>Singing the lyrics with the synthetic voice</source>
         <translation>正在用合成人聲演唱歌詞</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="123"/>
+        <location filename="../tasks/step_labels.py" line="124"/>
         <source>Fine separation of the drum kit</source>
         <translation>鼓組精細分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="124"/>
+        <location filename="../tasks/step_labels.py" line="125"/>
         <source>Fine separation of the percussion</source>
         <translation>打擊樂精細分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="342"/>
+        <location filename="../tasks/step_labels.py" line="344"/>
         <source>Transcribing {part}</source>
         <translation>正在轉寫 {part}</translation>
     </message>
@@ -5170,22 +5170,22 @@
 <context>
     <name>Groups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="221"/>
+        <location filename="../tasks/step_labels.py" line="223"/>
         <source>Download</source>
         <translation>下載</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="222"/>
+        <location filename="../tasks/step_labels.py" line="224"/>
         <source>Read the file</source>
         <translation>讀取檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="223"/>
+        <location filename="../tasks/step_labels.py" line="225"/>
         <source>Read the score</source>
         <translation>讀取樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="224"/>
+        <location filename="../tasks/step_labels.py" line="226"/>
         <source>Prepare the video</source>
         <translation>準備影片</translation>
     </message>
@@ -5410,188 +5410,188 @@
         <translation>轉寫聲部：{part}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="397"/>
+        <location filename="../tasks/step_labels.py" line="399"/>
         <source>Pass {pass_number} of {passes}</source>
         <translation>第 {pass_number} 輪，共 {passes} 輪</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="408"/>
-        <location filename="../tasks/step_labels.py" line="429"/>
+        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="431"/>
         <source>Found: {names}</source>
         <translation>已找到：{names}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="410"/>
+        <location filename="../tasks/step_labels.py" line="412"/>
         <source>No other instruments found</source>
         <translation>未找到其他樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="412"/>
+        <location filename="../tasks/step_labels.py" line="414"/>
         <source>Nothing new in pass {pass_number}</source>
         <translation>第 {pass_number} 輪沒有新發現</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="425"/>
+        <location filename="../tasks/step_labels.py" line="427"/>
         <source>No percussion instruments found</source>
         <translation>找不到打擊樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="443"/>
+        <location filename="../tasks/step_labels.py" line="445"/>
         <source>Lyrics alignment ({language})</source>
         <translation>歌詞對齊 ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="467"/>
+        <location filename="../tasks/step_labels.py" line="469"/>
         <source>drum hits</source>
         <translation>鼓點</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="469"/>
+        <location filename="../tasks/step_labels.py" line="471"/>
         <source>percussion hits</source>
         <translation>打擊樂擊打</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="509"/>
+        <location filename="../tasks/step_labels.py" line="511"/>
         <source>Downloading {amount}</source>
         <translation>正在下載 {amount}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="514"/>
+        <location filename="../tasks/step_labels.py" line="516"/>
         <source>Downloading {done} of {total} {unit}</source>
         <translation>正在下載 {done} / {total} {unit}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Frame {done} of {total}</source>
         <translation>第 {done} 格，共 {total} 格</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="539"/>
+        <location filename="../tasks/step_labels.py" line="541"/>
         <source>Frame {done}</source>
         <translation>第 {done} 格</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="540"/>
+        <location filename="../tasks/step_labels.py" line="542"/>
         <source>Segment {done} of {total}</source>
         <translation>第 {done} 段，共 {total} 段</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="541"/>
+        <location filename="../tasks/step_labels.py" line="543"/>
         <source>Segment {done}</source>
         <translation>第 {done} 段</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Block {done} of {total}</source>
         <translation>第 {done} 區塊，共 {total} 區塊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="542"/>
+        <location filename="../tasks/step_labels.py" line="544"/>
         <source>Block {done}</source>
         <translation>第 {done} 區塊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Tile {done} of {total}</source>
         <translation>第 {done} 片，共 {total} 片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="543"/>
+        <location filename="../tasks/step_labels.py" line="545"/>
         <source>Tile {done}</source>
         <translation>第 {done} 片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sheet {done} of {total}</source>
         <translation>第 {done} 頁，共 {total} 頁</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="544"/>
+        <location filename="../tasks/step_labels.py" line="546"/>
         <source>Sheet {done}</source>
         <translation>第 {done} 頁</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>Track {done} of {total}</source>
         <translation>第 {done} 軌，共 {total} 軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="545"/>
+        <location filename="../tasks/step_labels.py" line="547"/>
         <source>Track {done}</source>
         <translation>第 {done} 軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Sound {done} of {total}</source>
         <translation>聲音 {done}/{total}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="546"/>
+        <location filename="../tasks/step_labels.py" line="548"/>
         <source>Sound {done}</source>
         <translation>聲音 {done}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>File {done} of {total}</source>
         <translation>第 {done} 個檔案，共 {total} 個</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="547"/>
+        <location filename="../tasks/step_labels.py" line="549"/>
         <source>File {done}</source>
         <translation>第 {done} 個檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="548"/>
+        <location filename="../tasks/step_labels.py" line="550"/>
         <source>Package {done} of {total}</source>
         <translation>第 {done} 個套件，共 {total} 個</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="549"/>
+        <location filename="../tasks/step_labels.py" line="551"/>
         <source>Package {done}</source>
         <translation>第 {done} 個套件</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="550"/>
+        <location filename="../tasks/step_labels.py" line="552"/>
         <source>Module {done} of {total}</source>
         <translation>第 {done} 個模組，共 {total} 個</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="550"/>
+        <location filename="../tasks/step_labels.py" line="552"/>
         <source>Module {done}</source>
         <translation>第 {done} 個模組</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="555"/>
+        <location filename="../tasks/step_labels.py" line="557"/>
         <source>{rate} fps</source>
         <translation>{rate} 影格/秒</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="563"/>
+        <location filename="../tasks/step_labels.py" line="565"/>
         <source>on GPU</source>
         <translation>使用 GPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="565"/>
+        <location filename="../tasks/step_labels.py" line="567"/>
         <source>on CPU (slower)</source>
         <translation>使用 CPU（較慢）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="565"/>
+        <location filename="../tasks/step_labels.py" line="567"/>
         <source>on CPU</source>
         <translation>使用 CPU</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="579"/>
+        <location filename="../tasks/step_labels.py" line="581"/>
         <source>almost done</source>
         <translation>即將完成</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="580"/>
+        <location filename="../tasks/step_labels.py" line="582"/>
         <source>{time} left</source>
         <translation>剩餘 {time}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="447"/>
+        <location filename="../tasks/step_labels.py" line="449"/>
         <source>Instrument sounds</source>
         <translation>樂器音色</translation>
     </message>
@@ -8186,17 +8186,17 @@
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="383"/>
+        <location filename="../viewers/note_choice_options.py" line="444"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>正在以 {engine} 轉寫 {part}：請在「任務」面板中查看進度</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="405"/>
+        <location filename="../viewers/note_choice_options.py" line="466"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>無法變更該聲部的音符：{error}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="438"/>
+        <location filename="../viewers/note_choice_options.py" line="499"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>在檢視器中開啟單獨轉寫的聲部，即可調整其音符</translation>
     </message>
@@ -8204,50 +8204,60 @@
 <context>
     <name>NoteChoiceOptions</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="105"/>
-        <source>{engine} (recommended)</source>
-        <translation>{engine}（建議）</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="107"/>
+        <location filename="../viewers/note_choice_options.py" line="137"/>
         <source>{engine} (transcribe)</source>
         <translation>{engine}（轉寫）</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="131"/>
-        <location filename="../viewers/note_choice_options.py" line="143"/>
+        <location filename="../viewers/note_choice_options.py" line="144"/>
+        <source>Automatic: {engine}</source>
+        <translation>自動:{engine}</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="151"/>
+        <source>Scores {score} of 100 against this track&apos;s audio</source>
+        <translation>與此音軌音訊比對得分 {score}/100</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="175"/>
+        <location filename="../viewers/note_choice_options.py" line="187"/>
         <source>Sensitivity</source>
         <translation>靈敏度</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="141"/>
+        <location filename="../viewers/note_choice_options.py" line="185"/>
         <source>How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). 0 is the cut measured for this part.</source>
         <translation>保留多少音符。向右滑動顯示更多音符,向左滑動隱藏可疑的音符(幽靈音符)。0 是為此聲部量測到的門檻。</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="162"/>
-        <source>The engine that turned the audio into notes. Try another if these notes are wrong; one marked (transcribe) is transcribed in the Jobs panel.</source>
-        <translation>將音訊轉成音符的引擎。如果這些音符不對,可以試試別的;標有(轉錄)的會在工作面板中轉錄。</translation>
+        <location filename="../viewers/note_choice_options.py" line="206"/>
+        <source>The engine that turned the audio into notes. Automatic keeps the one whose notes best match this track&apos;s audio; choose another by name to keep it instead. One marked (transcribe) is transcribed in the Jobs panel.</source>
+        <translation>將音訊轉成音符的引擎。「自動」會保留音符與此音軌音訊最吻合的引擎;依名稱選擇其他引擎即可改用它。標有（轉寫）的會在工作面板中轉寫。</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="177"/>
+        <location filename="../viewers/note_choice_options.py" line="219"/>
+        <source>the automatic engine</source>
+        <translation>自動引擎</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="265"/>
+        <source>Chosen by comparing the notes of each engine with this track&apos;s audio</source>
+        <translation>透過將每個引擎的音符與此音軌的音訊比對而選出</translation>
+    </message>
+    <message>
+        <location filename="../viewers/note_choice_options.py" line="222"/>
         <source>Transcribes this part again so its notes can be adjusted with Sensitivity and Engine.</source>
         <translation>重新轉錄此聲部,以便用靈敏度和引擎調整其音符。</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="159"/>
-        <location filename="../viewers/note_choice_options.py" line="164"/>
+        <location filename="../viewers/note_choice_options.py" line="203"/>
+        <location filename="../viewers/note_choice_options.py" line="209"/>
         <source>Engine</source>
         <translation>引擎</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="174"/>
-        <source>the recommended engine</source>
-        <translation>建議的引擎</translation>
-    </message>
-    <message>
-        <location filename="../viewers/note_choice_options.py" line="175"/>
-        <location filename="../viewers/note_choice_options.py" line="176"/>
+        <location filename="../viewers/note_choice_options.py" line="220"/>
+        <location filename="../viewers/note_choice_options.py" line="221"/>
         <source>Transcribe again</source>
         <translation>重新轉寫</translation>
     </message>
@@ -8576,12 +8586,12 @@
         <translation>用合成人聲演唱歌詞</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="119"/>
+        <location filename="../tasks/step_labels.py" line="120"/>
         <source>Fine separation: drum kit</source>
         <translation>精細分離：鼓組</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="120"/>
+        <location filename="../tasks/step_labels.py" line="121"/>
         <source>Fine separation: percussion</source>
         <translation>精細分離：打擊樂</translation>
     </message>
@@ -8594,27 +8604,27 @@
         <translation>先前的結果已複製到 {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="286"/>
+        <location filename="../tasks/step_labels.py" line="288"/>
         <source>Complete missing steps</source>
         <translation>補完缺少的步驟</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="287"/>
+        <location filename="../tasks/step_labels.py" line="289"/>
         <source>Reprocess steps</source>
         <translation>重新處理步驟</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="288"/>
+        <location filename="../tasks/step_labels.py" line="290"/>
         <source>Import work</source>
         <translation>匯入作品</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="289"/>
+        <location filename="../tasks/step_labels.py" line="291"/>
         <source>Separate instruments</source>
         <translation>分離樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="290"/>
+        <location filename="../tasks/step_labels.py" line="292"/>
         <source>Generate score</source>
         <translation>產生樂譜</translation>
     </message>
@@ -12121,92 +12131,92 @@ Existing works are not moved.</source>
 <context>
     <name>StageDescriptions</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="127"/>
+        <location filename="../tasks/step_labels.py" line="128"/>
         <source>Each piece of the kit in its own track</source>
         <translation>鼓組的每個部件各占一條音軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="128"/>
+        <location filename="../tasks/step_labels.py" line="129"/>
         <source>Each percussion instrument in its own track</source>
         <translation>每件打擊樂器各占一條音軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="253"/>
+        <location filename="../tasks/step_labels.py" line="255"/>
         <source>The audio and video of the work</source>
         <translation>作品的音訊與影片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="254"/>
+        <location filename="../tasks/step_labels.py" line="256"/>
         <source>So it plays smoothly at any speed</source>
         <translation>以便在任何速度下都能流暢播放</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="255"/>
+        <location filename="../tasks/step_labels.py" line="257"/>
         <source>The vocals, the drums and each group of instruments</source>
         <translation>人聲、鼓與每組樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="256"/>
+        <location filename="../tasks/step_labels.py" line="258"/>
         <source>What plays in each track</source>
         <translation>每條音軌上播放的內容</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="257"/>
+        <location filename="../tasks/step_labels.py" line="259"/>
         <source>Lead vocals and backing vocals apart</source>
         <translation>主唱與和聲分開</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="258"/>
+        <location filename="../tasks/step_labels.py" line="260"/>
         <source>Each piece of the kit, or each percussion instrument, in its own track</source>
         <translation>鼓組的每個部分，或每件打擊樂器，各自一條音軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="260"/>
+        <location filename="../tasks/step_labels.py" line="262"/>
         <source>Winds, keys, accordion and more, each in its own track</source>
         <translation>管樂、鍵盤、手風琴等，各自一條音軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="262"/>
+        <location filename="../tasks/step_labels.py" line="264"/>
         <source>The frequencies of the whole song</source>
         <translation>整首歌的頻率</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="263"/>
+        <location filename="../tasks/step_labels.py" line="265"/>
         <source>They appear as each track is separated</source>
         <translation>隨著每條音軌的分離而出現</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="264"/>
+        <location filename="../tasks/step_labels.py" line="266"/>
         <source>Tempo and bars, for the metronome</source>
         <translation>節拍器用的速度與小節</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="265"/>
+        <location filename="../tasks/step_labels.py" line="267"/>
         <source>The chords of the whole song</source>
         <translation>整首歌的和弦</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="266"/>
+        <location filename="../tasks/step_labels.py" line="268"/>
         <source>The parts of the song</source>
         <translation>歌曲的各個部分</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="267"/>
+        <location filename="../tasks/step_labels.py" line="269"/>
         <source>What each instrument plays</source>
         <translation>每件樂器演奏的內容</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="268"/>
+        <location filename="../tasks/step_labels.py" line="270"/>
         <source>Synchronized word by word</source>
         <translation>逐字同步</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="269"/>
+        <location filename="../tasks/step_labels.py" line="271"/>
         <source>Made on demand, when you export or open it</source>
         <translation>在匯出或開啟時按需產生</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="270"/>
+        <location filename="../tasks/step_labels.py" line="272"/>
         <source>The lead vocals melody with its lyrics, sung by the CHiAKi voice</source>
         <translation>主唱旋律及其歌詞，由 CHiAKi 的聲音演唱</translation>
     </message>
@@ -12214,22 +12224,22 @@ Existing works are not moved.</source>
 <context>
     <name>StageGroups</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="228"/>
+        <location filename="../tasks/step_labels.py" line="230"/>
         <source>Prepare</source>
         <translation>準備</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="229"/>
+        <location filename="../tasks/step_labels.py" line="231"/>
         <source>Separate</source>
         <translation>分離</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="230"/>
+        <location filename="../tasks/step_labels.py" line="232"/>
         <source>Listen</source>
         <translation>聆聽</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="231"/>
+        <location filename="../tasks/step_labels.py" line="233"/>
         <source>Transcribe</source>
         <translation>轉錄</translation>
     </message>
@@ -12518,26 +12528,26 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../tasks/step_labels.py" line="73"/>
-        <source>Transcribes each track with the engine that suits it.</source>
-        <translation>用合適的引擎轉錄每條音軌。</translation>
+        <source>Tries several engines on each track and keeps the one whose notes best match its audio; a higher sensitivity finds more notes.</source>
+        <translation>在每條音軌上嘗試多個引擎,保留音符與其音訊最吻合的那個;靈敏度越高,找到的音符越多。</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="75"/>
+        <location filename="../tasks/step_labels.py" line="76"/>
         <source>Keeps one meter for the whole song and names each percussion staff.</source>
         <translation>整首歌保持同一拍號，並為每個打擊樂譜表標上名稱。</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="77"/>
+        <location filename="../tasks/step_labels.py" line="78"/>
         <source>Reads the general chords and their expanded colors from the audio and the notes of the accompaniment and the bass.</source>
         <translation>從音訊以及伴奏和貝斯的音符中讀取基本和弦及其延伸色彩。</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="80"/>
+        <location filename="../tasks/step_labels.py" line="81"/>
         <source>Finds the sections of the song.</source>
         <translation>找出歌曲的各個部分。</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="81"/>
+        <location filename="../tasks/step_labels.py" line="82"/>
         <source>Sings the lyrics over the lead vocals notes with the CHiAKi voice.</source>
         <translation>用 CHiAKi 的聲音依主唱的音符演唱歌詞。</translation>
     </message>
@@ -12545,422 +12555,427 @@ Existing works are not moved.</source>
 <context>
     <name>Steps</name>
     <message>
-        <location filename="../tasks/step_labels.py" line="132"/>
+        <location filename="../tasks/step_labels.py" line="133"/>
         <source>Read the video information</source>
         <translation>讀取影片資訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="133"/>
+        <location filename="../tasks/step_labels.py" line="134"/>
         <source>Download the video</source>
         <translation>下載影片</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="134"/>
+        <location filename="../tasks/step_labels.py" line="135"/>
         <source>Download the audio</source>
         <translation>下載音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="135"/>
+        <location filename="../tasks/step_labels.py" line="136"/>
         <source>Merge video and audio</source>
         <translation>合併影片和音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="136"/>
+        <location filename="../tasks/step_labels.py" line="137"/>
         <source>Read the file</source>
         <translation>讀取檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="137"/>
+        <location filename="../tasks/step_labels.py" line="138"/>
         <source>Copy the file into the work</source>
         <translation>將檔案複製到作品中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="138"/>
+        <location filename="../tasks/step_labels.py" line="139"/>
         <source>Read the MIDI notes</source>
         <translation>讀取 MIDI 音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="139"/>
+        <location filename="../tasks/step_labels.py" line="140"/>
         <source>Write the work package</source>
         <translation>寫入作品封裝</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="140"/>
+        <location filename="../tasks/step_labels.py" line="141"/>
         <source>Render the MIDI to audio</source>
         <translation>將 MIDI 算繪為音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="141"/>
+        <location filename="../tasks/step_labels.py" line="142"/>
         <source>Read the Spotify track</source>
         <translation>讀取 Spotify 單曲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="142"/>
+        <location filename="../tasks/step_labels.py" line="143"/>
         <source>Find the song on YouTube</source>
         <translation>在 YouTube 上尋找這首歌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="143"/>
+        <location filename="../tasks/step_labels.py" line="144"/>
         <source>Copy the video into the work</source>
         <translation>將影片複製到作品中</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="144"/>
+        <location filename="../tasks/step_labels.py" line="145"/>
         <source>Create the playback proxy</source>
         <translation>建立播放代理檔</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="145"/>
+        <location filename="../tasks/step_labels.py" line="146"/>
         <source>Extract the audio</source>
         <translation>擷取音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="146"/>
+        <location filename="../tasks/step_labels.py" line="147"/>
         <source>Make the thumbnail</source>
         <translation>製作縮圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="147"/>
+        <location filename="../tasks/step_labels.py" line="148"/>
         <source>Save the work file</source>
         <translation>儲存作品檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="148"/>
+        <location filename="../tasks/step_labels.py" line="149"/>
         <source>Load the model</source>
         <translation>載入模型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="149"/>
+        <location filename="../tasks/step_labels.py" line="150"/>
         <source>Read the audio</source>
         <translation>讀取音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="150"/>
+        <location filename="../tasks/step_labels.py" line="151"/>
         <source>Transcribe the notes</source>
         <translation>轉寫音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="151"/>
+        <location filename="../tasks/step_labels.py" line="152"/>
         <source>Save the notes</source>
         <translation>儲存音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="152"/>
+        <location filename="../tasks/step_labels.py" line="153"/>
         <source>Save the MIDI</source>
         <translation>儲存 MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="153"/>
+        <location filename="../tasks/step_labels.py" line="154"/>
         <source>Save the score</source>
         <translation>儲存樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="154"/>
+        <location filename="../tasks/step_labels.py" line="155"/>
         <source>Download the AI engine</source>
         <translation>下載 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="155"/>
+        <location filename="../tasks/step_labels.py" line="156"/>
         <source>Prepare the new AI engine</source>
         <translation>準備新的 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="156"/>
+        <location filename="../tasks/step_labels.py" line="157"/>
         <source>Install the AI engine</source>
         <translation>安裝 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="157"/>
+        <location filename="../tasks/step_labels.py" line="158"/>
         <source>Check the AI engine</source>
         <translation>檢查 AI 引擎</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="158"/>
+        <location filename="../tasks/step_labels.py" line="159"/>
         <source>Download the models and programs</source>
         <translation>下載模型和程式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="159"/>
+        <location filename="../tasks/step_labels.py" line="160"/>
         <source>Download the program</source>
         <translation>下載程式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="160"/>
+        <location filename="../tasks/step_labels.py" line="161"/>
         <source>Install the program</source>
         <translation>安裝程式</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="161"/>
+        <location filename="../tasks/step_labels.py" line="162"/>
         <source>Download instrument sounds</source>
         <translation>下載樂器音色</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="162"/>
+        <location filename="../tasks/step_labels.py" line="163"/>
         <source>Compute the spectrogram</source>
         <translation>計算頻譜圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="163"/>
+        <location filename="../tasks/step_labels.py" line="164"/>
         <source>Save the spectrogram tiles</source>
         <translation>儲存頻譜圖圖塊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="164"/>
+        <location filename="../tasks/step_labels.py" line="165"/>
         <source>Read the notes</source>
         <translation>讀取音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="165"/>
+        <location filename="../tasks/step_labels.py" line="166"/>
         <source>Build the tempo map</source>
         <translation>建立速度圖</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="166"/>
+        <location filename="../tasks/step_labels.py" line="167"/>
         <source>Quantize the notes</source>
         <translation>量化音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="167"/>
+        <location filename="../tasks/step_labels.py" line="168"/>
         <source>Build the score</source>
         <translation>建立樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="168"/>
+        <location filename="../tasks/step_labels.py" line="169"/>
         <source>Save the MusicXML</source>
         <translation>儲存 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="169"/>
+        <location filename="../tasks/step_labels.py" line="170"/>
         <source>Engrave the PDF (MuseScore)</source>
         <translation>排版 PDF（MuseScore）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="170"/>
+        <location filename="../tasks/step_labels.py" line="171"/>
         <source>Read the score (Audiveris)</source>
         <translation>讀取樂譜（Audiveris）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="171"/>
+        <location filename="../tasks/step_labels.py" line="172"/>
         <source>Extract the MusicXML</source>
         <translation>擷取 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="172"/>
+        <location filename="../tasks/step_labels.py" line="173"/>
         <source>Repair the MusicXML</source>
         <translation>修復 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="173"/>
+        <location filename="../tasks/step_labels.py" line="174"/>
         <source>Convert the score to MusicXML</source>
         <translation>將樂譜轉換為 MusicXML</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="174"/>
+        <location filename="../tasks/step_labels.py" line="175"/>
         <source>Listen to the audio</source>
         <translation>聆聽音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="175"/>
+        <location filename="../tasks/step_labels.py" line="176"/>
         <source>Check the piano in a short excerpt</source>
         <translation>在一小段中檢查鋼琴</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="176"/>
+        <location filename="../tasks/step_labels.py" line="177"/>
         <source>Decide the kind of work</source>
         <translation>判定作品類型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="177"/>
+        <location filename="../tasks/step_labels.py" line="178"/>
         <source>Check the graphics memory</source>
         <translation>檢查顯示記憶體</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="178"/>
+        <location filename="../tasks/step_labels.py" line="179"/>
         <source>Separate the instruments</source>
         <translation>分離樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="179"/>
+        <location filename="../tasks/step_labels.py" line="180"/>
         <source>Separate the lead and backing vocals</source>
         <translation>分離主唱和和聲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="180"/>
+        <location filename="../tasks/step_labels.py" line="181"/>
         <source>Separate the drum kit</source>
         <translation>分離鼓組</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="181"/>
+        <location filename="../tasks/step_labels.py" line="182"/>
         <source>Separate the percussion instruments</source>
         <translation>分離打擊樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="182"/>
+        <location filename="../tasks/step_labels.py" line="183"/>
         <source>Name each percussion track by its sound</source>
         <translation>依聲音為每條打擊樂音軌命名</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="183"/>
+        <location filename="../tasks/step_labels.py" line="184"/>
         <source>Save the stems</source>
         <translation>儲存分軌</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="184"/>
+        <location filename="../tasks/step_labels.py" line="185"/>
         <source>Download the model (first time only)</source>
         <translation>下載模型（僅第一次）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="185"/>
+        <location filename="../tasks/step_labels.py" line="186"/>
         <source>Separate the instruments of the background mix</source>
         <translation>分離混音的背景中的樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="186"/>
+        <location filename="../tasks/step_labels.py" line="187"/>
         <source>Sort and save the found instruments</source>
         <translation>整理並儲存找到的樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="187"/>
+        <location filename="../tasks/step_labels.py" line="188"/>
         <source>Measure each track against the mix</source>
         <translation>將每條音軌與混音比對測量</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="188"/>
+        <location filename="../tasks/step_labels.py" line="189"/>
         <source>Tell a drum kit from percussion, and its style</source>
         <translation>區分爵士鼓與打擊樂及其風格</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="189"/>
+        <location filename="../tasks/step_labels.py" line="190"/>
         <source>Listen to what instrument each track holds</source>
         <translation>聽辨每條音軌裡的樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="190"/>
+        <location filename="../tasks/step_labels.py" line="191"/>
         <source>Load the lyrics models</source>
         <translation>載入歌詞模型</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="191"/>
+        <location filename="../tasks/step_labels.py" line="192"/>
         <source>Transcribe the vocals</source>
         <translation>轉寫人聲</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="192"/>
+        <location filename="../tasks/step_labels.py" line="193"/>
         <source>Align the words and syllables</source>
         <translation>對齊詞和音節</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="193"/>
+        <location filename="../tasks/step_labels.py" line="194"/>
         <source>Write the lyrics file</source>
         <translation>寫入歌詞檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="194"/>
+        <location filename="../tasks/step_labels.py" line="195"/>
         <source>Render the mix</source>
         <translation>算繪混音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="195"/>
+        <location filename="../tasks/step_labels.py" line="196"/>
         <source>Check the track and the instrument</source>
         <translation>檢查音軌和樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="196"/>
+        <location filename="../tasks/step_labels.py" line="197"/>
         <source>Find the notes</source>
         <translation>尋找音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="197"/>
+        <location filename="../tasks/step_labels.py" line="198"/>
         <source>Drop ghost notes (silence, bleed and noise)</source>
         <translation>捨去幽靈音（靜音、串音和雜訊）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="198"/>
+        <location filename="../tasks/step_labels.py" line="199"/>
+        <source>Choose the engine whose notes match the audio best</source>
+        <translation>選擇音符與音訊最吻合的引擎</translation>
+    </message>
+    <message>
+        <location filename="../tasks/step_labels.py" line="200"/>
         <source>Detect the drum hits</source>
         <translation>偵測鼓點</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="199"/>
+        <location filename="../tasks/step_labels.py" line="201"/>
         <source>Find each percussion sound and its hits</source>
         <translation>找出每種打擊樂聲音及其擊打</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="200"/>
+        <location filename="../tasks/step_labels.py" line="202"/>
         <source>Prepare the viewers and the encoder</source>
         <translation>準備檢視器和編碼器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="201"/>
+        <location filename="../tasks/step_labels.py" line="203"/>
         <source>Render the audio of the video</source>
         <translation>算繪影片的音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="202"/>
+        <location filename="../tasks/step_labels.py" line="204"/>
         <source>Write the audio files</source>
         <translation>寫入音訊檔案</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="203"/>
+        <location filename="../tasks/step_labels.py" line="205"/>
         <source>Draw and encode the frames</source>
         <translation>繪製並編碼影格</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="204"/>
+        <location filename="../tasks/step_labels.py" line="206"/>
         <source>Join the image and the audio</source>
         <translation>合併影像和音訊</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="205"/>
+        <location filename="../tasks/step_labels.py" line="207"/>
         <source>Read the harmony (NNLS Chroma)</source>
         <translation>讀取和聲（NNLS Chroma）</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="206"/>
+        <location filename="../tasks/step_labels.py" line="208"/>
         <source>Choose the chords</source>
         <translation>選擇和弦</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="207"/>
+        <location filename="../tasks/step_labels.py" line="209"/>
         <source>Measure the sound of each bar</source>
         <translation>測量每個小節的聲音</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="208"/>
+        <location filename="../tasks/step_labels.py" line="210"/>
         <source>Find where the sections change</source>
         <translation>尋找段落變換的位置</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="209"/>
+        <location filename="../tasks/step_labels.py" line="211"/>
         <source>Name the sections by their repetitions</source>
         <translation>依重複情形為段落命名</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="210"/>
+        <location filename="../tasks/step_labels.py" line="212"/>
         <source>Find the beats (Beat This)</source>
         <translation>尋找節拍 (Beat This)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="211"/>
+        <location filename="../tasks/step_labels.py" line="213"/>
         <source>Save the beats</source>
         <translation>儲存節拍</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="212"/>
+        <location filename="../tasks/step_labels.py" line="214"/>
         <source>Fit the syllables to the lead vocals notes</source>
         <translation>將音節對齊到主唱的音符</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="213"/>
+        <location filename="../tasks/step_labels.py" line="215"/>
         <source>Read the lyrics as the voice pronounces them</source>
         <translation>依該聲音的發音讀取歌詞</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="214"/>
+        <location filename="../tasks/step_labels.py" line="216"/>
         <source>Sing the lyrics (CHiAKi)</source>
         <translation>演唱歌詞 (CHiAKi)</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="215"/>
+        <location filename="../tasks/step_labels.py" line="217"/>
         <source>Save the sung track</source>
         <translation>儲存演唱的音軌</translation>
     </message>
@@ -13653,22 +13668,22 @@ Details: {error}</source>
         <translation>正在分離樂器</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="481"/>
+        <location filename="../tasks/step_labels.py" line="483"/>
         <source>Redoing: {step}</source>
         <translation>正在重做：{step}</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="483"/>
+        <location filename="../tasks/step_labels.py" line="485"/>
         <source>Generating score</source>
         <translation>正在產生樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="485"/>
+        <location filename="../tasks/step_labels.py" line="487"/>
         <source>Importing score</source>
         <translation>正在匯入樂譜</translation>
     </message>
     <message>
-        <location filename="../tasks/step_labels.py" line="486"/>
+        <location filename="../tasks/step_labels.py" line="488"/>
         <source>Running: {step}</source>
         <translation>執行中：{step}</translation>
     </message>
@@ -13679,13 +13694,13 @@ Details: {error}</source>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="198"/>
-        <location filename="../tasks/step_labels.py" line="585"/>
+        <location filename="../tasks/step_labels.py" line="587"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>正在等待你的回答：爵士鼓還是打擊樂？</translation>
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="197"/>
-        <location filename="../tasks/step_labels.py" line="587"/>
+        <location filename="../tasks/step_labels.py" line="589"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>已略過：鼓軌在「已捨棄」中</translation>
     </message>

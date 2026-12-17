@@ -30,7 +30,7 @@ from zapada.audio.track_tree import GroupKind
 from zapada.instruments.catalog import InstrumentNotFoundError, load_catalog
 from zapada.instruments.model import Instrument
 from zapada.separation.stems import PIANO_STEM
-from zapada.works.parts import MIX_PART, REASON_DERIVED, REASON_GROUP, Part
+from zapada.works.parts import MIX_PART, REASON_DERIVED, REASON_GROUP, Part, is_piano_stem
 from zapada.works.view_state import DEFAULT_STAGE_SLOTS, STRING_VIEWERS, VIEWERS, StageSlot
 
 PIANO_VIEWER, STAFF_VIEWER, ROLL_VIEWER, TABLATURE_VIEWER = VIEWERS[:4]
@@ -287,9 +287,9 @@ def default_slots(parts: list[Part]) -> tuple[StageSlot, ...]:
 
 
 def is_main_part(part: Part | None) -> bool:
-    """The piano or mix part is read from the note sources of the work (piano Source and Compare); the others, from
-    their per track transcription."""
-    return part is None or part.track in (PIANO_STEM, MIX_PART)
+    """The piano or mix part is read from the note sources of the work (piano Source and Compare); the others, a piano
+    track heard as another instrument among them (parts.is_piano_stem), from their per track transcription."""
+    return part is None or part.track == MIX_PART or is_piano_stem(part.track, part.suggested_instrument)
 
 
 def split_viewer(slots: tuple[StageSlot, ...], instrument_id: str = "piano") -> str:

@@ -9,13 +9,15 @@ from pathlib import Path
 
 import pytest
 from curated_work import write_curation, write_stem_curation
+from test_stem_questions import piano_heard_as_bandoneon
 from test_track_transcription import FakeEngine, make_work, raw
 
 from zapada.errors import CodedError
 from zapada.progress import PREFIX, ProgressReporter
 from zapada.separation import recuration, stems
 from zapada.transcription import tracks_transcription
-from zapada.transcription.track_transcription import transcribe_track
+from zapada.transcription.track_notes import engine_candidates, read_tracks_manifest
+from zapada.transcription.track_transcription import transcribe_track, transcription_profile
 from zapada.works import pipeline
 from zapada.works.stages import Resource
 from zapada.works.work import update_work_document
@@ -53,6 +55,11 @@ def make_separated_work(root: Path, tracks: dict[str, float], pending: tuple[str
 
 def events_of(stream: io.StringIO) -> list[dict]:
     return [json.loads(line.removeprefix(PREFIX)) for line in stream.getvalue().splitlines() if line.startswith(PREFIX)]
+
+
+def transcribed_tracks(engine: FakeEngine) -> set[str]:
+    """The tracks the fake engine transcribed (each track runs every candidate engine of its sheet)."""
+    return {audio.stem for audio, _ in engine.calls}
 
 
 @pytest.fixture
@@ -106,7 +113,7 @@ def test_after_the_curation_only_the_parts_already_final_are_transcribed(tmp_pat
     assert pipeline.pending_separation_stages(paths) == {"separate-vocals", "separate-others"}
     assert [job.key for job in tracks_transcription.select_ready_jobs(paths)] == ["bass", "piano"]
     assert tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO())) == {}
-    assert len(engine.calls) == 1 and len(piano_runs) == 1
+    assert transcribed_tracks(engine) == {"bass"} and len(piano_runs) == 1
     # The vocals and "other" are still coming: the step is not done and a new run has parts to transcribe later.
     assert pipeline.derive_stage_state(paths, "transcribe-tracks").status == pipeline.StageStatus.MISSING
     assert not tracks_transcription.has_parts_to_transcribe(paths)
@@ -115,13 +122,15 @@ def test_after_the_curation_only_the_parts_already_final_are_transcribed(tmp_pat
     assert tracks_transcription.has_parts_to_transcribe(paths)
     assert tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO())) == {}
     # Only the vocals are new; the bass and the piano keep their notes.
-    assert len(engine.calls) == 2 and len(piano_runs) == 1
+    runs = len(engine.calls)
+    assert transcribed_tracks(engine) == {"bass", "vocals"} and len(piano_runs) == 1
     assert pipeline.derive_stage_state(paths, "transcribe-tracks").status == pipeline.StageStatus.MISSING
 
     finish_separation(paths)
     assert pipeline.needs_follow_up(paths, "transcribe-tracks")
     assert tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO())) == {}
-    assert len(engine.calls) == 3 and len(piano_runs) == 1
+    assert transcribed_tracks(engine) == {"bass", "vocals", "other"} and len(piano_runs) == 1
+    assert all(audio.stem == "other" for audio, _ in engine.calls[runs:])
     assert pipeline.derive_stage_state(paths, "transcribe-tracks").status == pipeline.StageStatus.DONE
     assert not pipeline.needs_follow_up(paths, "transcribe-tracks")
 
@@ -195,6 +204,33 @@ def test_the_piano_keeps_its_usual_notes_file_and_the_rest_their_track_files(tmp
                                                                paths.midi_file("piano-stem")]
 
 
+def answer_piano_as_bandoneon(paths) -> None:
+    """The classifier heard a bandoneon in the piano track and the person answered so (feat/bandoneon-naming)."""
+    payload = json.loads(paths.curation_file.read_text(encoding="utf-8"))
+    payload["mix"]["naming"] = {"model": "fake", "tracks": piano_heard_as_bandoneon()}
+    payload["user_decisions"].append({"key": "mix/piano", "action": "answer", "choice": "Bandoneon",
+                                      "instrument": "bandoneon", "at": "x"})
+    paths.curation_file.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_a_piano_track_answered_as_a_bandoneon_is_transcribed_with_the_bandoneons_engines(tmp_path, fake_engines):
+    engine, piano_runs = fake_engines
+    paths = make_separated_work(tmp_path / "work", {"piano": AUDIBLE, "bass": AUDIBLE})
+    answer_piano_as_bandoneon(paths)
+    bandoneon_engines = engine_candidates(transcription_profile("bandoneon"))
+    jobs = {job.key: job for job in tracks_transcription.select_jobs(paths.root)}
+    piano = jobs["piano"]
+    assert piano.part.instrument == "bandoneon" and not piano.is_piano and not piano.is_gpu
+    assert piano.engine == bandoneon_engines[0] != "transkun"
+    assert paths.notes_file("track-piano") in tracks_transcription.expected_notes_files(paths)
+    assert tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO())) == {}
+    assert piano_runs == []
+    asked = [request.engine for request in engine.requests if request.audio.name == "piano.flac"]
+    assert asked == list(bandoneon_engines)
+    entry = read_tracks_manifest(paths)["tracks"]["piano"]
+    assert entry["instrument"] == "bandoneon" and entry["engine"] in bandoneon_engines
+
+
 def test_curated_units_replace_the_other_track(tmp_path):
     paths = make_separated_work(tmp_path / "work", {"bass": AUDIBLE, "other": AUDIBLE})
     write_curation(paths, seconds=0.2, with_question=False)
@@ -228,7 +264,7 @@ def test_all_parts_are_transcribed_and_each_one_says_its_instrument_and_engine(t
     stream = io.StringIO()
     errors = tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(stream), cpu_parallel_parts=3)
     assert errors == {}
-    assert piano_runs == [(paths.root, False)] and len(engine.calls) == 3
+    assert piano_runs == [(paths.root, False)] and transcribed_tracks(engine) == {"bass", "lead_vocals", "other"}
     assert all(path.is_file() for path in tracks_transcription.expected_notes_files(paths))
     events = events_of(stream)
     assert events[0]["event"] == "plan"
@@ -245,14 +281,15 @@ def test_parts_that_already_have_notes_are_skipped_unless_redone(tmp_path, fake_
     paths = make_separated_work(tmp_path / "work", {"piano": AUDIBLE, "bass": AUDIBLE})
     assert not tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO()))
     stream = io.StringIO()
+    runs = len(engine.calls)
     assert tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(stream)) == {}
-    assert len(engine.calls) == 1 and len(piano_runs) == 1
+    assert len(engine.calls) == runs and transcribed_tracks(engine) == {"bass"} and len(piano_runs) == 1
     skips = [event for event in events_of(stream) if event["event"] == "skip"]
     assert {event["step"] for event in skips} >= {"bass:transcribe", "piano:transcribe"}
     # Up to date, not a skip that does not apply: the interface reads them as done.
     assert all(event["up_to_date"] for event in skips)
     tracks_transcription.transcribe_tracks(paths.root, ProgressReporter(io.StringIO()), is_redo=True)
-    assert len(engine.calls) == 2 and len(piano_runs) == 2
+    assert len(engine.calls) == 2 * runs and len(piano_runs) == 2
 
 
 def test_a_part_up_to_date_reports_the_seconds_of_its_earlier_run(tmp_path, fake_engines):

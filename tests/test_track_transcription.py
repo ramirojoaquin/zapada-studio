@@ -104,14 +104,16 @@ ENGINE_VERSIONS = {"basic-pitch": "0.4.0", "swift-f0": "0.3.0", "transkun": "2.0
 
 
 class FakeEngine:
-    """Stands in for a notes engine: it reports its steps and returns fixed events. With `polyphony`, when asked to
-    measure whether
-    the track is a section, it reports it and, if it is, answers like Basic Pitch."""
+    """Stands in for a notes engine: it reports its steps and returns fixed events (those of `events_by_engine` for
+    the engines it names). With `polyphony`, when asked to measure whether the track is a section, it reports it and,
+    if it is, answers like Basic Pitch."""
 
-    def __init__(self, events: list[dict], curve: dict | None = None, polyphony: float | None = None) -> None:
+    def __init__(self, events: list[dict], curve: dict | None = None, polyphony: float | None = None,
+                 events_by_engine: dict[str, list[dict]] | None = None) -> None:
         self.events = events
         self.curve = curve
         self.polyphony = polyphony
+        self.events_by_engine = events_by_engine or {}
         self.calls: list[tuple[Path, bool]] = []
         self.requests: list[EngineRequest] = []
 
@@ -126,7 +128,8 @@ class FakeEngine:
         if request.checks_section and self.polyphony is not None:
             engine = "basic-pitch" if self.polyphony >= SECTION_POLYPHONY else engine
             payload["polyphony"] = self.polyphony
-        payload |= {"engine": engine, "engine_version": ENGINE_VERSIONS[engine], "events": self.events}
+        payload |= {"engine": engine, "engine_version": ENGINE_VERSIONS[engine],
+                    "events": self.events_by_engine.get(engine, self.events)}
         if request.has_curve:
             payload["pitch_curve"] = self.curve
         return payload
@@ -250,12 +253,17 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     write_played(paths.stems_dir / "bass.flac", engine.events)
     stream = io.StringIO()
     entry = transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(stream), engine)
-    assert engine.calls == [(paths.stems_dir / "bass.flac", False)]
+    assert engine.calls == [(paths.stems_dir / "bass.flac", False)] * 2
+    assert [request.engine for request in engine.requests] == ["swift-f0", "basic-pitch"]
     document = json.loads(paths.notes_file("track-bass").read_text(encoding="utf-8"))
     assert document["source"] == "track-bass" and document["pedal"] == [] and "pitch_curve" not in document
     assert [(entry_["pitch"], entry_["velocity"]) for entry_ in document["notes"]] == [(40, 102), (43, 76)]
     assert entry["mode"] == "monophonic" and entry["dropped_out_of_range"] == 1 and entry["notes"] == 2
     assert entry["engine"] == "swift-f0" and entry["engine_version"] == "0.3.0" and entry["stems"] == ["bass"]
+    # Both engines gave the same notes: the scores tie and the family's prior keeps the track.
+    assert entry["recommended_engine"] == "swift-f0" and entry["engine_choice"] == "automatic"
+    assert set(entry["engine_scores"]) == {"swift-f0", "basic-pitch"}
+    assert entry["engine_scores"]["swift-f0"]["score"] == entry["engine_scores"]["basic-pitch"]["score"]
     assert (engine.requests[0].range_low, engine.requests[0].range_high) == (26, 63)
     assert read_tracks_manifest(paths)["tracks"]["bass"] == entry
     assert entry["file"] == "Transcription/midi/track-bass.notes.json"
@@ -266,8 +274,8 @@ def test_a_bass_track_keeps_one_voice_in_range_and_records_where_it_came_from(tm
     events = events_of(stream)
     assert events[0]["event"] == "plan"
     assert [step["id"] for step in events[0]["steps"]] == [
-        "check-track", "load-model", "read-audio", "transcribe", "find-notes", "check-presence", "write-notes",
-        "split-lines"]
+        "check-track", "load-model", "read-audio", "transcribe", "find-notes", "check-presence", "choose-engine",
+        "write-notes", "split-lines"]
     assert {step["group"] for step in events[0]["steps"]} == {"transcribe-track"}
     assert events[-1] == {"event": "done", "step": "split-lines"}
 
@@ -538,7 +546,9 @@ def test_a_curated_unit_of_other_is_transcribed_from_its_file_and_keeps_its_orig
     write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", engine.events, seconds=1.0)
     entry = transcribe_track(paths.root, "other/saxophone", "alto-sax", ProgressReporter(io.StringIO()), engine)
     unit_file = paths.stems_dir / "heads" / "other" / "saxophone.flac"
-    assert engine.calls == [(unit_file, False)]
+    assert engine.calls == [(unit_file, False)] * 2
+    assert [(request.engine, request.checks_section) for request in engine.requests] == [("basic-pitch", True),
+                                                                                         ("swift-f0", False)]
     assert entry["source"] == "track-other-saxophone"
     assert entry["file"] == "Transcription/midi/track-other-saxophone.notes.json"
     assert entry["mode"] == "monophonic" and entry["notes"] == 1 and entry["dropped_out_of_range"] == 1
@@ -568,7 +578,7 @@ def transcribe_section_unit(tmp_path, polyphony: float, engine: str | None = Non
 
 def test_a_curated_head_measured_as_a_section_keeps_its_voices_with_basic_pitch(tmp_path):
     _, engine, entry = transcribe_section_unit(tmp_path, 0.8)
-    assert engine.requests[0].engine == "swift-f0" and engine.requests[0].checks_section
+    assert [(request.engine, request.checks_section) for request in engine.requests] == [("basic-pitch", True)]
     assert entry["mode"] == "polyphonic" and entry["engine"] == "basic-pitch"
     assert entry["recommended_engine"] == "basic-pitch" and entry["polyphony"] == 0.8
     assert entry["notes"] == 4
@@ -607,11 +617,11 @@ def test_a_violin_head_measured_as_a_solo_line_goes_to_yourmt3_after_the_section
     fake = FakeEngine([raw(62, 0.0, 0.8), raw(64, 1.0, 1.8)], polyphony=0.1)
     write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", fake.events, seconds=2.0)
     entry = transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake)
-    assert [(request.engine, request.checks_section) for request in fake.requests] == [("swift-f0", True),
-                                                                                       ("yourmt3", False)]
+    assert [(request.engine, request.checks_section) for request in fake.requests] == [
+        ("basic-pitch", True), ("yourmt3", False), ("swift-f0", False)]
     assert entry["mode"] == "monophonic" and entry["engine"] == "yourmt3" and entry["notes"] == 2
     assert entry["recommended_engine"] == "yourmt3" and entry["polyphony"] == 0.1
-    assert set(entry["candidates"]) == {"yourmt3"}
+    assert set(entry["candidates"]) == set(entry["engine_scores"]) == {"basic-pitch", "yourmt3", "swift-f0"}
 
 
 def test_a_violin_head_measured_as_a_section_stays_with_basic_pitch_and_never_runs_yourmt3(tmp_path):
@@ -620,8 +630,9 @@ def test_a_violin_head_measured_as_a_section_stays_with_basic_pitch_and_never_ru
     fake = FakeEngine([raw(62, 0.0, 0.8), raw(66, 0.0, 0.8), raw(64, 1.0, 1.8), raw(69, 1.0, 1.8)], polyphony=0.8)
     write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", fake.events, seconds=2.0)
     entry = transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake)
-    assert [request.engine for request in fake.requests] == ["swift-f0"]
+    assert [request.engine for request in fake.requests] == ["basic-pitch"]
     assert entry["mode"] == "polyphonic" and entry["engine"] == "basic-pitch" and entry["notes"] == 4
+    assert "engine_scores" not in entry
     assert entry["recommended_engine"] == "basic-pitch" and entry["polyphony"] == 0.8
 
 
@@ -632,18 +643,20 @@ def test_asking_for_yourmt3_on_a_section_skips_the_check_and_keeps_the_measure(t
     write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", fake.events, seconds=2.0)
     transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake)
     entry = transcribe_track(paths.root, "other/saxophone", "violin", ProgressReporter(io.StringIO()), fake, "yourmt3")
-    assert [request.engine for request in fake.requests] == ["swift-f0", "yourmt3"]
+    assert [request.engine for request in fake.requests] == ["basic-pitch", "yourmt3"]
     assert entry["mode"] == "polyphonic" and entry["engine"] == "yourmt3" and entry["notes"] == 4
+    assert entry["engine_choice"] == "user"
     assert entry["recommended_engine"] == "basic-pitch" and entry["polyphony"] == 0.8
     assert set(entry["candidates"]) == {"basic-pitch", "yourmt3"}
 
 
-def test_a_violin_stem_goes_straight_to_yourmt3_without_a_section_check(tmp_path):
+def test_a_violin_stem_runs_its_candidates_without_a_section_check(tmp_path):
     paths = make_work(tmp_path / "work", {"other": -20.0})
     fake = FakeEngine([raw(62, 0.0, 0.8), raw(64, 1.0, 1.8)], polyphony=0.9)
     write_played(paths.stems_dir / "other.flac", fake.events, seconds=2.0)
     entry = transcribe_track(paths.root, "other", "violin", ProgressReporter(io.StringIO()), fake)
-    assert [(request.engine, request.checks_section) for request in fake.requests] == [("yourmt3", False)]
+    assert [(request.engine, request.checks_section) for request in fake.requests] == [
+        ("yourmt3", False), ("swift-f0", False), ("basic-pitch", False)]
     assert entry["engine"] == "yourmt3" and "polyphony" not in entry
 
 

@@ -43,22 +43,26 @@ NOTE_FIELDS = ("pitch", "start", "end", "velocity", "hand")
 
 @dataclass(frozen=True)
 class PresenceScores:
-    """The highest level at which a note passes each threshold test: active spans, bleed and noise."""
+    """The highest level at which a note passes each threshold test: active spans, bleed, noise and the engine's own
+    thresholds (zapada.transcription.engine_levels: MAX_LEVEL for a note of its usual thresholds, negative for one
+    only its permissive pass gives)."""
 
     silent: int
     bleed: int
     noise: int
+    engine: int = MAX_LEVEL
 
     def failed_check(self, strictness: int) -> str | None:
-        """The first test the note does not pass at that level (in the presence threshold's order),
-        or None if it passes all 3."""
-        for check, level in (("silent", self.silent), ("bleed", self.bleed), ("noise", self.noise)):
+        """The first test the note does not pass at that level (in the presence threshold's order, the engine's
+        last), or None if it passes all 4."""
+        for check, level in (("silent", self.silent), ("bleed", self.bleed), ("noise", self.noise),
+                             ("engine", self.engine)):
             if level < strictness:
                 return check
         return None
 
     def to_list(self) -> list[int]:
-        return [self.silent, self.bleed, self.noise]
+        return [self.silent, self.bleed, self.noise, self.engine]
 
 
 @dataclass(frozen=True)
@@ -87,6 +91,7 @@ class NoteChoice:
     dropped_silent: int
     dropped_bleed: int
     dropped_noise: int
+    dropped_engine: int = 0
 
 
 def clamp_sensitivity(value: object) -> int:
@@ -145,7 +150,7 @@ def choose_notes(candidates: NoteCandidates, sensitivity: int) -> NoteChoice:
     """The notes that pass the threshold with that sensitivity (and a single voice in the monophonic ones, afterwards)
     and those that do not."""
     strictness = -clamp_sensitivity(sensitivity)
-    counts = {"silent": 0, "bleed": 0, "noise": 0}
+    counts = {"silent": 0, "bleed": 0, "noise": 0, "engine": 0}
     kept = []
     for note in candidates.notes:
         reason = scores_of(note).failed_check(strictness)
@@ -156,7 +161,7 @@ def choose_notes(candidates: NoteCandidates, sensitivity: int) -> NoteChoice:
     for score in candidates.discarded:
         counts[score.failed_check(strictness)] += 1
     notes = reduce_to_one_voice(kept) if candidates.mode == MONOPHONIC else kept
-    return NoteChoice(notes, counts["silent"], counts["bleed"], counts["noise"])
+    return NoteChoice(notes, counts["silent"], counts["bleed"], counts["noise"], counts["engine"])
 
 
 def write_candidates(path: Path, candidates: NoteCandidates) -> None:
@@ -173,7 +178,8 @@ def write_candidates(path: Path, candidates: NoteCandidates) -> None:
 
 
 def is_valid_scores(value: object) -> bool:
-    return (isinstance(value, list) and len(value) == 3
+    """3 scores (candidates written before the engine test, which then passes at every level) or 4."""
+    return (isinstance(value, list) and len(value) in (3, 4)
             and all(isinstance(level, int) and DISCARDED_LEVEL <= level <= MAX_LEVEL for level in value))
 
 
@@ -221,7 +227,8 @@ def chosen_fields(candidates: NoteCandidates, choice: NoteChoice, sensitivity: i
     return {"engine": candidates.engine, "engine_version": candidates.engine_version, "mode": candidates.mode,
             "notes": len(choice.notes), "dropped_out_of_range": candidates.dropped_out_of_range,
             "dropped_silent": choice.dropped_silent, "dropped_bleed": choice.dropped_bleed,
-            "dropped_noise": choice.dropped_noise, "sensitivity": clamp_sensitivity(sensitivity)}
+            "dropped_noise": choice.dropped_noise, "dropped_engine": choice.dropped_engine,
+            "sensitivity": clamp_sensitivity(sensitivity)}
 
 
 def has_candidates(entry: dict | None) -> bool:
@@ -240,12 +247,15 @@ def read_track_candidates(paths: WorkPaths, track: str, engine: str) -> NoteCand
     return read_candidates(resolve_work_path(paths.root, record["file"]))
 
 
-def apply_note_choice(paths: WorkPaths, track: str, engine: str, sensitivity: int) -> dict:
+def apply_note_choice(paths: WorkPaths, track: str, engine: str, sensitivity: int,
+                      engine_choice: str | None = None) -> dict:
     """Leaves an already transcribed engine active with a sensitivity: rewrites the track's notes and its entry in
-    tracks.json, without models. Returns the new entry."""
+    tracks.json, without models. `engine_choice` (track_notes.ENGINE_CHOICES) records who chose the engine; None keeps
+    the entry's. Returns the new entry."""
     candidates = read_track_candidates(paths, track, engine)
     choice = write_note_choice(paths, track, candidates, sensitivity)
     entry = read_tracks_manifest(paths)["tracks"][track]
-    updated = {**entry, **chosen_fields(candidates, choice, sensitivity)}
+    updated = {**entry, **chosen_fields(candidates, choice, sensitivity),
+               **({"engine_choice": engine_choice} if engine_choice is not None else {})}
     record_track(paths, track, updated)
     return updated

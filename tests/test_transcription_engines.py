@@ -1,6 +1,5 @@
-"""The notes engine of each profile: the table per family, the resource it takes in the queue and the
-command
-with which each engine is run in its environment."""
+"""The notes engines of each profile: the candidates per family and their prior, the resource it takes in the queue
+and the command with which each engine is run in its environment."""
 import re
 from pathlib import Path
 
@@ -11,14 +10,17 @@ from zapada.runtime import engines
 from zapada.transcription.track_notes import (
     BASIC_PITCH,
     DRUM_HITS,
-    ENGINE_BY_FAMILY,
+    ENGINE_CANDIDATES_BY_FAMILY,
+    ENGINE_CANDIDATES_BY_INSTRUMENT,
     MONOPHONIC,
     PERCUSSION_HITS,
+    POLYPHONIC,
     SWIFT_F0,
     TRANSKUN,
     YOURMT3,
     available_engines,
     build_arguments,
+    engine_candidates,
     instrument_argument,
     transcription_engine,
     transcription_family,
@@ -79,8 +81,38 @@ def test_every_sheet_that_can_be_transcribed_has_an_engine_and_swift_f0_only_fol
             assert transcription_mode(instrument) == MONOPHONIC, instrument.id
 
 
-def test_the_table_only_names_known_engines():
-    assert set(ENGINE_BY_FAMILY.values()) <= {BASIC_PITCH, SWIFT_F0, TRANSKUN, YOURMT3}
+def test_the_table_only_names_known_engines_and_never_the_piano_model():
+    named = {engine for table in (ENGINE_CANDIDATES_BY_FAMILY, ENGINE_CANDIDATES_BY_INSTRUMENT)
+             for engines_ in table.values() for engine in engines_}
+    assert named <= {BASIC_PITCH, SWIFT_F0, YOURMT3}
+
+
+@pytest.mark.parametrize("instrument_id, candidates", [
+    ("violin", (YOURMT3, SWIFT_F0, BASIC_PITCH)),
+    ("cello", (SWIFT_F0, BASIC_PITCH)),
+    ("alto-sax", (SWIFT_F0, BASIC_PITCH)),
+    ("flute", (BASIC_PITCH, SWIFT_F0)),
+    ("tenor", (SWIFT_F0, BASIC_PITCH)),
+    ("choir", (BASIC_PITCH,)),
+    ("guitar", (BASIC_PITCH,)),
+    ("drum-kit", ()),
+    ("congas", ()),
+])
+def test_each_sheet_runs_its_candidate_engines_with_the_prior_first(instrument_id, candidates):
+    instrument = load_catalog().get(instrument_id)
+    assert engine_candidates(instrument) == candidates
+    if candidates:
+        assert transcription_engine(instrument) == candidates[0]
+
+
+def test_a_polyphonic_mode_leaves_swift_f0_out_of_the_candidates():
+    assert engine_candidates(load_catalog().get("violin"), POLYPHONIC) == (YOURMT3, BASIC_PITCH)
+    assert engine_candidates(load_catalog().get("tenor"), POLYPHONIC) == (BASIC_PITCH,)
+
+
+def test_every_candidate_is_offered_in_the_engine_selector():
+    for instrument in load_catalog().instruments:
+        assert set(engine_candidates(instrument)) <= set(available_engines(instrument)), instrument.id
 
 
 def test_no_sheet_with_pitch_goes_to_the_piano_model():

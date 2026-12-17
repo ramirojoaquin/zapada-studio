@@ -226,7 +226,7 @@ class WorkActionsMixin(WorkViewHost):
                                 instrument_choice: str) -> None:
         if self.paths is not None:
             self.queue.enqueue_track_transcription(self.paths.root, track, instrument, part_label, self.work_title(),
-                                                   engine=engine, instrument_choice=instrument_choice)
+                                                   engine=engine or None, instrument_choice=instrument_choice)
 
     def _refresh_transcriptions(self, job: Job | None = None) -> None:
         """The notes button of each row of the Tracks panel follows the queue: progress, error or notes ready

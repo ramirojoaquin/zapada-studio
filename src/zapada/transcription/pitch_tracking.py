@@ -19,6 +19,10 @@ VOICED_CONFIDENCE = 0.5
 # in a separated, soft track the pitch comes out fine with a confidence of 0.3 to 0.6 (the cello of a rock work at -38
 # dBFS) and the segmentation discards it: see docs/app.md, "Note coverage".
 NOTE_VOICING_THRESHOLD = 0.3
+# The permissive thresholds, from the least to the most permissive, which let the sensitivity reach the engine
+# (zapada.transcription.engine_levels): a note that only appears at one of them is seen from the level of the first
+# one that gives it (-4, -7 and the maximum, -10).
+PERMISSIVE_VOICING_THRESHOLDS = (0.25, 0.2, 0.15)
 # A note's intensity comes from its strongest frame compared with the track's strongest: 40 dB below (or more) is the
 # minimum intensity, as on the usual MIDI velocity scale.
 DYNAMIC_RANGE_DB = 40.0

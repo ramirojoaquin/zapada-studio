@@ -53,7 +53,7 @@ from zapada.transcription import tracks_transcription
 from zapada.transcription.track_notes import (
     CHOICE_USER,
     backup_track_outputs,
-    requested_engine,
+    requested_engines,
     track_argument,
     transcription_resource,
 )
@@ -715,14 +715,15 @@ class JobQueue(QObject):
     def enqueue_track_transcription(self, work_root: Path, track: str, instrument_id: str, part_name: str,
                                     work_title: str = "", engine: str | None = None,
                                     instrument_choice: str = CHOICE_USER) -> Job:
-        """Queues the transcription of one track (Part menu) with the chosen instrument and, when asked, an
-        engine other than the recommended one (the viewer's Engine); before starting it copies to backups/ the notes it
-        will replace. `part_name` is the name of the part the user sees."""
+        """Queues the transcription of one track (Part menu) with the chosen instrument and, when asked, one engine
+        picked by name (the viewer's Engine; without it, every candidate engine and the automatic choice); before
+        starting it copies to backups/ the notes and candidates it will replace. `part_name` is the name of the part
+        the user sees."""
         label = translate("Jobs", "Transcribe the part: {part}").format(part=part_name)
         arguments = track_arguments(work_root, track, instrument_id, engine, instrument_choice)
-        replaced = requested_engine(arguments)
+        replaced = requested_engines(arguments)
         return self.enqueue(label, arguments, work_root, TRACK_TRANSCRIPTION_STAGE,
-                            lambda _job: backup_track_outputs(WorkPaths(work_root), track, engine=replaced),
+                            lambda _job: backup_track_outputs(WorkPaths(work_root), track, engines=replaced),
                             work_title)
 
     def active_track_job(self, work_root: Path, track: str, stage: str = TRACK_TRANSCRIPTION_STAGE) -> Job | None:

@@ -71,7 +71,8 @@ STEP_IMPROVEMENTS = {
                                "Steadier bars: syncopated accents and off-beats no longer count as beats."),
     "lyrics": QT_TRANSLATE_NOOP("StepImprovements", "Transcribes the lyrics with their words and syllables."),
     "transcribe-tracks": QT_TRANSLATE_NOOP("StepImprovements",
-                                           "Transcribes each track with the engine that suits it."),
+                                           "Tries several engines on each track and keeps the one whose notes best "
+                                           "match its audio; a higher sensitivity finds more notes."),
     "score": QT_TRANSLATE_NOOP("StepImprovements",
                                "Keeps one meter for the whole song and names each percussion staff."),
     "chords": QT_TRANSLATE_NOOP("StepImprovements",
@@ -195,6 +196,7 @@ STEP_LABELS = {
     "check-track": QT_TRANSLATE_NOOP("Steps", "Check the track and the instrument"),
     "find-notes": QT_TRANSLATE_NOOP("Steps", "Find the notes"),
     "check-presence": QT_TRANSLATE_NOOP("Steps", "Drop ghost notes (silence, bleed and noise)"),
+    "choose-engine": QT_TRANSLATE_NOOP("Steps", "Choose the engine whose notes match the audio best"),
     "detect-hits": QT_TRANSLATE_NOOP("Steps", "Detect the drum hits"),
     "find-sounds": QT_TRANSLATE_NOOP("Steps", "Find each percussion sound and its hits"),
     "prepare-export": QT_TRANSLATE_NOOP("Steps", "Prepare the viewers and the encoder"),

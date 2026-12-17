@@ -25,6 +25,7 @@ from itertools import pairwise
 import librosa
 import numpy as np
 
+from zapada.transcription.engine_levels import LEVEL_KEY, event_level
 from zapada.transcription.note_presence import SPECTRUM_RATE
 from zapada.transcription.notes_io import pieces_of
 
@@ -249,7 +250,8 @@ def measure_junctions(junctions: list[Junction], samples: np.ndarray) -> list[Ju
 
 def join_notes(notes: list[dict], joined_pairs: list[tuple[int, int]]) -> list[dict]:
     """The notes with each pair (first, second) joined into the first: its onset, the last end, the greatest velocity
-    and the sum of their pieces. Chains join in order; the joined note stays in the first one's place."""
+    and engine level (zapada.transcription.engine_levels) and the sum of their pieces. Chains join in order; the
+    joined note stays in the first one's place."""
     absorbed_into: dict[int, int] = {}
     result = {index: dict(note) for index, note in enumerate(notes)}
     for first, second in sorted(joined_pairs, key=lambda pair: notes[pair[0]]["start"]):
@@ -259,6 +261,9 @@ def join_notes(notes: list[dict], joined_pairs: list[tuple[int, int]]) -> list[d
         joined["end"] = max(joined["end"], piece["end"])
         joined["velocity"] = max(velocities) if velocities else None
         joined["pieces"] = pieces_of(joined) + pieces_of(piece)
+        if LEVEL_KEY in joined or LEVEL_KEY in piece:
+            # A held note is as sure as its surest piece (a piece only the permissive pass gave joins a usual one).
+            joined[LEVEL_KEY] = max(event_level(joined), event_level(piece))
         absorbed_into[second] = target
     return [result[index] for index in sorted(result)]
 

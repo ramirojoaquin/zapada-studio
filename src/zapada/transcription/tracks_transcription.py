@@ -2,11 +2,11 @@
 
 `zapada-studio transcribe-tracks <work> [--redo]` transcribes each part the Part menu lists (zapada.works.parts) and can
 be transcribed: the piano with Transkun (its usual notes, `piano-stem.notes.json`, the ones the score reads), the drums
-by hits over their 6 pieces and the rest with its family's engine (track_notes.ENGINE_BY_FAMILY), each with the sheet of
-Part.instrument. The curated units of Others replace the `other` track (they already cover it); without curation, the
-whole `other` is transcribed. A work of a solo instrument (parts.solo_part) transcribes only that part, from the
-original mix: the piano with transcribe-piano-stem over audio.wav (`--audio mix`, same notes file), any other with
-transcribe-track over audio.wav.
+by hits over their 6 pieces and the rest with its family's engines (track_notes.engine_candidates, the best one kept),
+each with the sheet of Part.instrument. The curated units of Others replace the `other` track (they already cover it);
+without curation, the whole `other` is transcribed. A work of a solo instrument (parts.solo_part) transcribes only that
+part, from the original mix: the piano with transcribe-piano-stem over audio.wav (`--audio mix`, same notes file), any
+other with transcribe-track over audio.wav.
 
 A part is transcribed once the separation that gives its track is done (`part_separation_stage`): after the curation,
 the bass, the guitar and the piano; after separate-vocals, the lead and backing vocals; after separate-drums, the drum
@@ -39,7 +39,6 @@ from zapada.runtime import engines
 from zapada.runtime.processes import hidden_window_options
 from zapada.separation import stems
 from zapada.separation.percussion_tracks import read_percussion_tracks_or_none
-from zapada.separation.stems import PIANO_STEM
 from zapada.transcription.engine_workers import EngineWorkers
 from zapada.transcription.track_notes import (
     DRUM_HITS,
@@ -53,7 +52,7 @@ from zapada.transcription.track_notes import (
     transcription_engine,
 )
 from zapada.transcription.track_transcription import NoteEngine, build_plan, transcribe_track, transcription_profile
-from zapada.works.parts import MIX_PART, Part, available_parts, mix_stem_of, sounding_parts
+from zapada.works.parts import MIX_PART, Part, available_parts, is_piano_stem, mix_stem_of, sounding_parts
 from zapada.works.pipeline import pending_separation_stages
 from zapada.works.stages import (
     PIANO_STEM_TRANSCRIPTION_STAGE,
@@ -92,7 +91,7 @@ class TrackJob:
 
     @property
     def is_piano(self) -> bool:
-        return self.part.track == PIANO_STEM
+        return is_piano_stem(self.part.track, self.part.suggested_instrument)
 
     @property
     def is_gpu(self) -> bool:
@@ -126,9 +125,9 @@ def part_group(key: str) -> str:
 
 
 def part_engine(part: Part) -> str | None:
-    """The part's engine: Transkun for the piano, hits for the drums, the family's for the rest; None if its sheet
-    cannot be transcribed or does not exist."""
-    if part.track == PIANO_STEM:
+    """The part's engine: Transkun for the piano, hits for the drums, the prior of its instrument's candidates for the
+    rest (`track_notes.engine_candidates`); None if its sheet cannot be transcribed or does not exist."""
+    if is_piano_stem(part.track, part.suggested_instrument):
         return TRANSKUN
     try:
         return transcription_engine(transcription_profile(part.instrument))

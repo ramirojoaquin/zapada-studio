@@ -5,9 +5,22 @@ from __future__ import annotations
 from test_note_choices import bass_work, transcribe
 
 from zapada.app.i18n import install_language
-from zapada.app.viewers.note_choice_options import EngineOption, engine_label, read_note_choice_state, sensitivity_text
+from zapada.app.viewers.note_choice_options import (
+    EngineOption,
+    automatic_label,
+    engine_label,
+    engine_tooltip,
+    read_note_choice_state,
+    sensitivity_text,
+)
 from zapada.transcription.note_choices import apply_note_choice
-from zapada.transcription.track_notes import read_tracks_manifest, record_track, requested_engine
+from zapada.transcription.track_notes import (
+    ENGINE_CHOICE_USER,
+    read_tracks_manifest,
+    record_track,
+    requested_engine,
+    requested_engines,
+)
 from zapada.works.parts import Part
 
 
@@ -16,15 +29,32 @@ def bass_part(instrument: str = "bass-4-string", has_notes: bool = True) -> Part
                 has_notes=has_notes, reason="", stage="transcribe-track")
 
 
-def test_a_transcribed_part_offers_its_engines_with_the_recommended_one_marked(tmp_path):
+def test_a_transcribed_part_offers_its_engines_with_the_automatic_one_marked_and_scored(tmp_path):
     paths = bass_work(tmp_path)
     transcribe(paths)
-    apply_note_choice(paths, "bass", "swift-f0", -3)
     state = read_note_choice_state(paths, bass_part(), is_transcribing=False)
-    assert state.is_adjustable and state.engine == "swift-f0" and state.sensitivity == -3
+    assert state.is_adjustable and state.is_automatic and state.engine == "swift-f0"
     assert state.notes_source == "track-bass"
-    assert state.engines == (EngineOption("swift-f0", True, True), EngineOption("basic-pitch", False, False),
-                             EngineOption("transkun", False, False))
+    assert [(option.engine, option.is_transcribed, option.is_recommended) for option in state.engines] == [
+        ("swift-f0", True, True), ("basic-pitch", True, False), ("transkun", False, False)]
+    assert state.recommended.engine == "swift-f0"
+    assert all(option.score is not None for option in state.engines[:2]) and state.engines[2].score is None
+    apply_note_choice(paths, "bass", "basic-pitch", -3, ENGINE_CHOICE_USER)
+    state = read_note_choice_state(paths, bass_part(), is_transcribing=False)
+    assert state.engine == "basic-pitch" and not state.is_automatic and state.sensitivity == -3
+    assert state.recommended.engine == "swift-f0"
+
+
+def test_an_entry_written_before_the_automatic_choice_is_automatic_when_it_keeps_the_recommended_engine(tmp_path):
+    paths = bass_work(tmp_path)
+    transcribe(paths)
+    entry = {key: value for key, value in read_tracks_manifest(paths)["tracks"]["bass"].items()
+             if key not in ("engine_choice", "engine_scores")}
+    record_track(paths, "bass", entry)
+    assert read_note_choice_state(paths, bass_part(), False).is_automatic
+    record_track(paths, "bass", {**entry, "engine": "basic-pitch"})
+    state = read_note_choice_state(paths, bass_part(), False)
+    assert not state.is_automatic and all(option.score is None for option in state.engines)
 
 
 def test_a_part_without_controls_has_no_state(tmp_path):
@@ -57,20 +87,26 @@ def test_an_entry_without_candidates_or_another_sheet_cannot_be_adjusted(tmp_pat
     assert [option.engine for option in state.engines if option.is_recommended] == ["swift-f0"]
 
 
-def test_engine_labels_and_sensitivity_texts(qapp):
+def test_engine_labels_tooltips_and_sensitivity_texts(qapp):
     install_language("en")
-    assert engine_label(EngineOption("swift-f0", True, True)) == "SwiftF0 (recommended)"
+    assert automatic_label(EngineOption("swift-f0", True, True)) == "Automatic: SwiftF0"
+    assert engine_label(EngineOption("swift-f0", True, True)) == "SwiftF0"
     assert engine_label(EngineOption("transkun", False, False)) == "Transkun (transcribe)"
     assert engine_label(EngineOption("basic-pitch", True, False)) == "Basic Pitch"
+    assert engine_tooltip(EngineOption("basic-pitch", True, True, 0.838)) == \
+        "Scores 84 of 100 against this track's audio"
+    assert engine_tooltip(EngineOption("transkun", False, False)) == ""
     install_language("es")
-    assert engine_label(EngineOption("swift-f0", True, True)) == "SwiftF0 (recomendado)"
+    assert automatic_label(EngineOption("basic-pitch", True, True)) == "Automático: Basic Pitch"
     install_language("en")
     assert [sensitivity_text(value) for value in (-3, 0, 2)] == ["-3", "0", "+2"]
 
 
-def test_the_engine_of_a_job_is_the_requested_one_or_the_recommended_for_its_sheet():
+def test_the_engines_of_a_job_are_the_requested_one_or_the_candidates_of_its_sheet():
     base = ["transcribe-track", "/work", "--track", "bass", "--instrument", "bass-4-string"]
     assert requested_engine(base) == "swift-f0"
+    assert requested_engines(base) == ("swift-f0", "basic-pitch")
+    assert requested_engines([*base, "--engine", "transkun"]) == ("transkun",)
     assert requested_engine([*base, "--engine", "transkun"]) == "transkun"
     assert requested_engine(["transcribe-track", "/work", "--track", "guitar", "--instrument", "guitar"]) == \
         "basic-pitch"

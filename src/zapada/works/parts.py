@@ -198,12 +198,19 @@ def heard_instrument(curation: StemCuration | None, track: str) -> str | None:
     return instrument_for_name(entry.catalog) if entry is not None and entry.catalog else None
 
 
+def is_piano_stem(track: str, suggested_instrument: str | None) -> bool:
+    """The piano track heard as a piano: transcribed by its own stage (transcribe-piano-stem, Transkun) into the work's
+    piano notes. Heard or answered as another instrument (a bandoneon, `heard_instrument`), it is a track like any
+    other, transcribed with that instrument's engines into its own notes."""
+    return track == stems.PIANO_STEM and suggested_instrument == PIANO_INSTRUMENT
+
+
 def track_part(paths: WorkPaths, manifest: stems.StemsManifest, transcribed: dict, track: str,
                curation: StemCuration | None = None) -> Part:
     suggested = (PERCUSSION_INSTRUMENT if is_percussion_track(curation, track)
                  else heard_instrument(curation, track) or SUGGESTED_INSTRUMENTS.get(track))
     reason = transcribe_block_reason(manifest, track, curation)
-    if track == stems.PIANO_STEM:
+    if is_piano_stem(track, suggested):
         has_notes = paths.notes_file(PIANO_STEM_SOURCE).is_file()
         return Part(track=track, suggested_instrument=suggested, instrument=suggested, notes_source=PIANO_STEM_SOURCE,
                     has_notes=has_notes, reason=reason,

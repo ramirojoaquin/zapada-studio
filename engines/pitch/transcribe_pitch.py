@@ -5,10 +5,11 @@ zapada.transcription.track_notes (`transcription_engine`) and arrives with `--en
 
 - `basic-pitch` (default): reads the track, converts it to mono at 22050 Hz, cuts it into the overlapping 2 s windows
   the model expects and processes them in batches. From the model outputs (note onset, note and contour) it builds the
-  events with the Basic Pitch function, in the 2 passes of zapada.transcription.basic_pitch_notes, and, for the voice,
-  the continuous pitch curve (zapada.transcription.pitch_curve).
+  events with the Basic Pitch function, in the 2 passes of zapada.transcription.basic_pitch_notes, plus the notes only
+  its permissive pass gives, with their level (zapada.transcription.engine_levels), and, for the voice, the continuous
+  pitch curve (zapada.transcription.pitch_curve).
 - `swift-f0`: pitch tracker plus its note segmentation, searching the pitch inside `--low` and `--high` (the range of
-  the instrument sheet); see swift_f0_notes.py.
+  the instrument sheet), with the usual voicing threshold and the permissive ones; see swift_f0_notes.py.
 - `--section-check` (the curated heads of bowed strings and winds): it runs the Basic Pitch model first and measures
   the polyphony (zapada.transcription.section_polyphony); if the track is a section it gives the Basic Pitch notes,
   otherwise those of the requested engine, and the measure goes out in `polyphony`.
@@ -43,7 +44,15 @@ from zapada.progress import CPU_DEVICE, PHASE_LOADING_MODEL, ProgressReporter
 from zapada.runtime.engine_options import read_thread_limit
 from zapada.runtime.engine_serving import SERVE_OPTION, serve_requests
 from zapada.runtime.model_downloads import file_sha256
-from zapada.transcription.basic_pitch_notes import MIN_NOTE_SECONDS, NOTE_PASSES, ONSET_THRESHOLD, merge_note_passes
+from zapada.transcription.basic_pitch_notes import (
+    MIN_NOTE_SECONDS,
+    NOTE_PASSES,
+    ONSET_THRESHOLD,
+    PERMISSIVE_NOTE_PASSES,
+    PERMISSIVE_ONSET_THRESHOLD,
+    merge_note_passes,
+)
+from zapada.transcription.engine_levels import add_permissive_events, level_from_value
 from zapada.transcription.notes_io import write_text_atomically
 from zapada.transcription.pitch_curve import build_pitch_curve
 from zapada.transcription.section_polyphony import drop_high_overtones, frame_levels, is_section, measure_polyphony
@@ -53,7 +62,7 @@ logging.getLogger().setLevel(logging.ERROR)
 from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
 from basic_pitch.constants import ANNOTATIONS_FPS, AUDIO_N_SAMPLES, AUDIO_SAMPLE_RATE, FFT_HOP
 from basic_pitch.inference import unwrap_output
-from basic_pitch.note_creation import model_frames_to_time, model_output_to_notes
+from basic_pitch.note_creation import MIDI_OFFSET, model_frames_to_time, model_output_to_notes
 
 BASIC_PITCH = "basic-pitch"
 # The nmp.onnx model of the official basic-pitch 0.4.0 wheel on PyPI.
@@ -120,19 +129,41 @@ def run_model(session: onnxruntime.InferenceSession, windows: np.ndarray, sample
     return {name: unwrap_output(np.concatenate(parts), sample_count, OVERLAP_FRAMES) for name, parts in outputs.items()}
 
 
-def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
-    """The events of the 2 passes of zapada.transcription.basic_pitch_notes (NOTE_PASSES) over the same model output,
-    joined with its rule (merge_note_passes)."""
-    passes = []
-    for frame_threshold, has_melodia in NOTE_PASSES:
-        _, notes = model_output_to_notes(model_output, onset_thresh=ONSET_THRESHOLD, frame_thresh=frame_threshold,
+def note_passes(model_output: dict[str, np.ndarray], onset_threshold: float,
+                passes: tuple[tuple[float, bool], ...]) -> list[dict]:
+    """The events of the 2 passes of zapada.transcription.basic_pitch_notes over the same model output, with these
+    thresholds, joined with its rule (merge_note_passes)."""
+    found = []
+    for frame_threshold, has_melodia in passes:
+        _, notes = model_output_to_notes(model_output, onset_thresh=onset_threshold, frame_thresh=frame_threshold,
                                          min_note_len=max(1, round(MIN_NOTE_SECONDS * ANNOTATIONS_FPS)),
                                          include_pitch_bends=False, melodia_trick=has_melodia)
-        passes.append([{"pitch": int(pitch), "start": float(start), "end": float(end), "amplitude": float(amplitude)}
-                       for start, end, pitch, amplitude, _ in notes])
-    sustained, attack = passes
+        found.append([{"pitch": int(pitch), "start": float(start), "end": float(end), "amplitude": float(amplitude)}
+                      for start, end, pitch, amplitude, _ in notes])
+    sustained, attack = found
+    return merge_note_passes(sustained, attack)
+
+
+def onset_peak(onsets: np.ndarray, frame_times: np.ndarray, event: dict) -> float:
+    """The strongest onset probability of the event's pitch around its start (1 frame on each side)."""
+    frame = int(np.searchsorted(frame_times, event["start"]))
+    column = event["pitch"] - MIDI_OFFSET
+    if not 0 <= column < onsets.shape[1]:
+        return 0.0
+    return float(onsets[max(0, frame - 1):frame + 2, column].max(initial=0.0))
+
+
+def find_events(model_output: dict[str, np.ndarray]) -> list[dict]:
+    """The events of the usual thresholds (NOTE_PASSES), plus those only the permissive pass gives
+    (PERMISSIVE_NOTE_PASSES), each with the level its onset reaches (zapada.transcription.engine_levels)."""
+    usual = note_passes(model_output, ONSET_THRESHOLD, NOTE_PASSES)
+    permissive = note_passes(model_output, PERMISSIVE_ONSET_THRESHOLD, PERMISSIVE_NOTE_PASSES)
+    onsets = model_output["onset"]
+    frame_times = model_frames_to_time(onsets.shape[0])
+    events = add_permissive_events(usual, permissive, lambda event: level_from_value(
+        onset_peak(onsets, frame_times, event), ONSET_THRESHOLD, PERMISSIVE_ONSET_THRESHOLD))
     return [{"pitch": event["pitch"], "start": round(event["start"], 4), "end": round(event["end"], 4),
-             "amplitude": round(event["amplitude"], 4)} for event in merge_note_passes(sustained, attack)]
+             "amplitude": round(event["amplitude"], 4), "level": event["level"]} for event in events]
 
 
 def run_basic_pitch(session: onnxruntime.InferenceSession, audio: np.ndarray,

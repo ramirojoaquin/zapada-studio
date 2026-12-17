@@ -306,7 +306,8 @@ def test_another_sheet_starts_the_choices_again(tmp_path):
     transcribe(paths, engine="basic-pitch")
     apply_note_choice(paths, "bass", "basic-pitch", -4)
     entry = transcribe(paths, instrument="fretless-bass")
-    assert entry["sensitivity"] == 0 and set(entry["candidates"]) == {"swift-f0"}
+    assert entry["sensitivity"] == 0 and set(entry["candidates"]) == {"swift-f0", "basic-pitch"}
+    assert entry["engine_choice"] == "automatic"
 
 
 def test_an_engine_the_sheet_does_not_take_is_refused(tmp_path):
@@ -348,5 +349,5 @@ def test_an_entry_without_candidates_cannot_be_adjusted_but_still_reads(tmp_path
 def test_the_backup_takes_the_candidates_of_the_engine_being_redone(tmp_path):
     paths = bass_work(tmp_path)
     transcribe(paths)
-    target = backup_track_outputs(paths, "bass", engine="swift-f0")
+    target = backup_track_outputs(paths, "bass", engines=("swift-f0",))
     assert (target / "Transcription" / "midi" / "track-bass.swift-f0.candidates.json").is_file()

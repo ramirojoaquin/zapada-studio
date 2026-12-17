@@ -33,6 +33,11 @@ ATTACK_FRAME_THRESHOLD = 0.15
 MIN_NOTE_SECONDS = 0.08
 # The passes: (frame threshold, with melodia).
 NOTE_PASSES = ((FRAME_THRESHOLD, True), (ATTACK_FRAME_THRESHOLD, False))
+# The permissive pass, which lets the sensitivity reach the engine (zapada.transcription.engine_levels): the same 2
+# passes with every threshold lower. A note only it gives is seen from the sensitivity its onset reaches: -1 just below
+# ONSET_THRESHOLD, the maximum at PERMISSIVE_ONSET_THRESHOLD or below.
+PERMISSIVE_ONSET_THRESHOLD = 0.3
+PERMISSIVE_NOTE_PASSES = ((0.2, True), (0.1, False))
 # Semitones of harmonics 2 to 6 above the fundamental: octave, 12th, 2 octaves, 17th and 19th.
 OVERTONE_SEMITONES = frozenset((12, 19, 24, 28, 31))
 

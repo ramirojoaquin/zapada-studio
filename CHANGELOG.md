@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - A track the model hears as neither its own instrument nor its family (a bandoneon in the Keyboards head) is no longer named silently after the family: it asks "Accordion or bandoneon?" or, for any other instrument, which of the closest ones it is. The 6 tracks of the first separation are also judged by the instrument classifier (new `name-stems` step on the CPU) and a bass track heard as a double bass is transcribed as one unless you choose another instrument. When the classifier hears another instrument than a first-pass track's name says (a piano track that is a bandoneon), the Tracks panel asks which instrument it is, and the answer names the track and sets how it is transcribed and shown. `curate-stems` is step version 4: Reprocess adds the naming to older works.
+- Each part is now transcribed with every engine that suits its instrument, and the one whose notes best match the track's own audio is kept: a violin whose YourMT3 notes covered half the melody now gets the engine that covers it. The Engine menu shows the automatic choice first ("Automatic: Basic Pitch") with each engine's score in its tooltip; an engine you pick by name stays when the part is transcribed again. A higher sensitivity now also lowers the engines' own thresholds (Basic Pitch and SwiftF0), so it really finds more notes. `transcribe-tracks` is step version 2.
+- A piano track heard or answered as another instrument (a bandoneon) is transcribed with that instrument's engines instead of the piano model.
 - The synthetic singing voice moved from the import dialog to the voice track's Change sound menu, where it is chosen once the work is processed.
 
 ### Fixed

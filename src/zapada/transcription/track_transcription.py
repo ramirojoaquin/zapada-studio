@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -39,7 +40,7 @@ import tempfile
 import time
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -62,14 +63,18 @@ from zapada.separation.percussion_tracks import (
 )
 from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_stem_curation
 from zapada.transcription import drum_hits, percussion_hits, percussion_outputs, section_split
+from zapada.transcription.engine_choice import EngineScore, analyze_track, choose_engine, score_engine
+from zapada.transcription.engine_levels import LEVEL_KEY, event_level
 from zapada.transcription.held_notes import join_held_notes
 from zapada.transcription.note_choices import (
     DEFAULT_SENSITIVITY,
     NoteCandidates,
     PresenceScores,
     candidate_record,
+    choose_notes,
     chosen_fields,
     clamp_sensitivity,
+    read_candidates,
     split_candidates,
     write_candidates,
     write_note_choice,
@@ -79,6 +84,7 @@ from zapada.transcription.note_presence import (
     BLEED_SOURCES,
     MOTHER_BLEED_BELOW_DB,
     SharedReads,
+    TrackAudio,
     analyze_samples,
     read_levels,
     read_mono,
@@ -90,9 +96,12 @@ from zapada.transcription.percussion_classifier import load_classifier
 from zapada.transcription.pitch_curve import limit_curve
 from zapada.transcription.section_polyphony import is_section
 from zapada.transcription.track_notes import (
+    BASIC_PITCH,
     CHOICE_USER,
     DRUM_HITS,
     DRUM_TRACK,
+    ENGINE_CHOICE_AUTOMATIC,
+    ENGINE_CHOICE_USER,
     HITS_MODES,
     INSTRUMENT_CHOICES,
     MONOPHONIC,
@@ -102,13 +111,14 @@ from zapada.transcription.track_notes import (
     ORIGIN_PERCUSSION_TRACKS,
     ORIGIN_STEM,
     PERCUSSION_HITS,
-    SWIFT_F0,
     TRANSKUN,
     UNKNOWN_INSTRUMENT_PROFILE,
     YOURMT3,
     available_engines,
     can_be_section,
     candidates_file,
+    engine_candidates,
+    engine_choice_of,
     is_curated_unit,
     is_drum_track,
     read_current_tracks_manifest,
@@ -126,7 +136,9 @@ from zapada.transcription.track_notes import (
 )
 from zapada.works.parts import find_solo_part
 from zapada.works.stages import TRACK_TRANSCRIPTION_STAGE
-from zapada.works.work import WorkPaths, load_work, relative_work_path
+from zapada.works.work import WorkPaths, load_work, relative_work_path, resolve_work_path
+
+LOGGER = logging.getLogger(__name__)
 
 # Version of the drum hits rule of zapada.transcription.drum_hits: it changes if what it detects changes (2: the
 # percussion beside the kit).
@@ -178,8 +190,10 @@ def velocity_from_amplitude(amplitude: float) -> int:
 
 
 def events_to_notes(events: list[dict]) -> list[dict]:
+    """The engine's events as notes, with the level of the engine's threshold (zapada.transcription.engine_levels)."""
     return [{"pitch": int(event["pitch"]), "start": float(event["start"]), "end": float(event["end"]),
-             "velocity": velocity_from_amplitude(float(event["amplitude"])), "hand": None}
+             "velocity": velocity_from_amplitude(float(event["amplitude"])), "hand": None,
+             LEVEL_KEY: event_level(event)}
             for event in events if event["end"] > event["start"]]
 
 
@@ -428,27 +442,21 @@ def bleed_source(paths: WorkPaths, track: str, audio: Path) -> tuple[Path, float
     return (source, below_db) if source.is_file() else None
 
 
-def check_presence(paths: WorkPaths, track: str, audio: Path, instrument: Instrument, notes: list[dict],
-                   samples: np.ndarray) -> list[PresenceScores]:
+def check_presence(paths: WorkPaths, track: str, audio: Path, track_audio: TrackAudio, instrument: Instrument,
+                   notes: list[dict]) -> list[PresenceScores]:
     """How much each note passes the threshold tests (zapada.transcription.note_presence): falling where the track
-    sounds (against its own level and the mix's), not being an echo of another track and having its own pitch.
-    `samples`: the track's mono audio (`audio`, read with note_presence.read_mono)."""
-    mix = SHARED_READS.read(paths.audio_file, read_levels) if paths.audio_file.is_file() else None
+    sounds (against its own level and the mix's), not being an echo of another track, having its own pitch and the
+    engine's own threshold."""
     bleed = bleed_source(paths, track, audio)
     source, below_db = ((SHARED_READS.read(bleed[0], read_track_audio), bleed[1]) if bleed is not None
                         else (None, BLEED_BELOW_DB))
-    return score_notes(notes, analyze_samples(samples), mix, source, below_db, transcription_family(instrument))
+    return score_notes(notes, track_audio, mix_levels_of(paths), source, below_db, transcription_family(instrument))
 
 
-def choose_engine(instrument: Instrument, engine: str | None) -> str:
-    """The requested engine (--engine) if the sheet admits it, or the recommended one; CodedError `engine-not-available`
-    otherwise."""
-    recommended = transcription_engine(instrument)
-    if engine is None or engine == recommended:
-        return recommended
-    if engine not in available_engines(instrument):
+def check_engine(instrument: Instrument, engine: str | None) -> None:
+    """CodedError `engine-not-available` if the requested engine (--engine) does not transcribe the sheet."""
+    if engine is not None and engine not in available_engines(instrument):
         raise CodedError("engine-not-available", engine=engine, instrument=instrument.id)
-    return engine
 
 
 def previous_entry(paths: WorkPaths, track: str, instrument_id: str | None) -> dict:
@@ -474,32 +482,32 @@ def build_plan(mode: str | None) -> list[PlannedStep]:
         steps = (("check-track", 1), ("read-audio", 1), ("find-sounds", 10), ("write-notes", 1))
     else:
         steps = (("check-track", 1), ("load-model", 1), ("read-audio", 1), ("transcribe", 10), ("find-notes", 3),
-                 ("check-presence", 1), ("write-notes", 1), (section_split.STEP_ID, 3))
+                 ("check-presence", 1), ("choose-engine", 2), ("write-notes", 1), (section_split.STEP_ID, 3))
     return [PlannedStep(step, weight, TRACK_TRANSCRIPTION_STAGE) for step, weight in steps]
 
 
 def transcribe_track(work_root: Path, track: str, instrument_id: str | None, reporter: ProgressReporter,
                      note_engine: NoteEngine = run_note_engine, engine: str | None = None,
                      instrument_choice: str = CHOICE_USER) -> dict:
-    """Transcribes the track with the requested engine (or the recommended one), writes its tracks.json entry and
-    returns it. `instrument_id` None is an unknown instrument (`UNKNOWN_INSTRUMENT_PROFILE`). `instrument_choice` is
-    `user` if the person chose the instrument or `suggested` if it is the automatic suggestion; it stays in the entry
-    so the Part menu knows whether a new suggestion replaces it."""
+    """Transcribes the track with the requested engine (or with the sheet's candidates, keeping the best one), writes
+    its tracks.json entry and returns it. `instrument_id` None is an unknown instrument (`UNKNOWN_INSTRUMENT_PROFILE`).
+    `instrument_choice` is `user` if the person chose the instrument or `suggested` if it is the automatic suggestion;
+    it stays in the entry so the Part menu knows whether a new suggestion replaces it."""
     started = time.monotonic()
     reporter.plan(build_plan(planned_mode(instrument_id)))
     with reporter.step("check-track"):
         paths, _ = load_work(work_root)
         instrument = transcription_profile(instrument_id)
         mode, stem_files, origin = check_track(paths, track, instrument)
-        requested, engine = engine, choose_engine(instrument, engine)
+        check_engine(instrument, engine)
         previous = previous_entry(paths, track, instrument_id)
     entry = {"source": track_source(track), "file": relative_work_path(paths.root, track_notes_file(paths, track)),
              "instrument": instrument_id, "instrument_choice": instrument_choice, "mode": mode,
              "stems": list(stem_files), "origin": origin}
     if mode in HITS_MODES:
-        return transcribe_drum_track(paths, track, mode, stem_files, engine, entry, started, reporter)
-    return transcribe_pitched_track(paths, track, instrument, mode, stem_files, requested, engine, previous, entry,
-                                    started, reporter, note_engine)
+        return transcribe_drum_track(paths, track, mode, stem_files, entry, started, reporter)
+    return transcribe_pitched_track(paths, track, instrument, mode, stem_files, engine, previous, entry, reporter,
+                                    note_engine)
 
 
 def planned_mode(instrument_id: str | None) -> str | None:
@@ -511,8 +519,8 @@ def planned_mode(instrument_id: str | None) -> str | None:
         return None
 
 
-def transcribe_drum_track(paths: WorkPaths, track: str, mode: str, stem_files: dict[str, Path], engine: str,
-                          entry: dict, started: float, reporter: ProgressReporter) -> dict:
+def transcribe_drum_track(paths: WorkPaths, track: str, mode: str, stem_files: dict[str, Path], entry: dict,
+                          started: float, reporter: ProgressReporter) -> dict:
     """The drum kit (hits per piece over the DrumSep tracks) or the percussion (every sound of the whole track in its
     lane), written as they come (no candidates nor sensitivity)."""
     if mode == DRUM_HITS:
@@ -526,7 +534,7 @@ def transcribe_drum_track(paths: WorkPaths, track: str, mode: str, stem_files: d
     with reporter.step("write-notes"):
         write_track_notes(track_notes_file(paths, track), track_source(track), notes, None)
         write_track_midi(track_midi_file(paths, track), notes, mode)
-        entry |= {"engine": engine, "engine_version": version, "notes": len(notes),
+        entry |= {"engine": mode, "engine_version": version, "notes": len(notes),
                   "dropped_out_of_range": 0, "seconds": round(time.monotonic() - started, 1),
                   "created": datetime.now().replace(microsecond=0).isoformat()}
         if lanes is not None:
@@ -535,73 +543,186 @@ def transcribe_drum_track(paths: WorkPaths, track: str, mode: str, stem_files: d
     return entry
 
 
-def measure_section(instrument: Instrument, track: str, audio: Path, requested: str | None, engine: str,
-                    polyphony: object, has_curve: bool, note_engine: NoteEngine,
-                    reporter: ProgressReporter) -> tuple[dict, str, object]:
-    """Runs the note engine and returns its output, the engine that wrote it and the measured polyphony. A curated
-    head of bowed strings meant for YourMT3 is first measured with the SwiftF0 section check (--section-check):
-    YourMT3 does not separate the voices of a section (docs/app.md, "YourMT3 on the bowed strings"), so a section
-    keeps the SwiftF0 reading. Engines without their own events folder measure it in the same run."""
-    is_candidate_section = can_be_section(instrument, track)
-    checks_section = is_candidate_section and engine not in EVENTS_ENGINE_DIRS and requested != SWIFT_F0
+@dataclass(frozen=True)
+class EngineRun:
+    """What one engine wrote for the track (`raw`, the engine contract), how long it took and its mode (a measured
+    section goes with several voices, except with SwiftF0)."""
+
+    engine: str
+    raw: dict
+    seconds: float
+    mode: str
+
+
+def run_engines(instrument: Instrument, track: str, audio: Path, mode: str, requested: str | None,
+                user_engine: str | None, polyphony: object, has_curve: bool, note_engine: NoteEngine,
+                reporter: ProgressReporter) -> tuple[list[EngineRun], object]:
+    """Runs the requested engine, or the sheet's candidates (`track_notes.engine_candidates`, plus the engine the
+    person chose earlier, `user_engine`), and returns what each one wrote with the measured polyphony. A curated head
+    that can be a section (`track_notes.can_be_section`) is first measured by Basic Pitch with --section-check: a
+    section keeps only Basic Pitch, because SwiftF0 follows one pitch and YourMT3 does not separate the voices of a
+    section (docs/app.md, "YourMT3 on the bowed strings"). Asked for SwiftF0, YourMT3 or Transkun, the track is not
+    measured and the earlier measure stays."""
+    if requested is not None:
+        engines_to_run = [requested]
+    else:
+        engines_to_run = list(engine_candidates(instrument))
+        if user_engine is not None and user_engine not in engines_to_run:
+            engines_to_run.append(user_engine)
+    checks_section = can_be_section(instrument, track) and BASIC_PITCH in engines_to_run
+    runs: list[EngineRun] = []
     with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
-        if is_candidate_section and engine == YOURMT3 and requested is None:
-            check = note_engine(EngineRequest(SWIFT_F0, audio, Path(scratch) / "section.json", instrument.range_low,
-                                              instrument.range_high, False, True), reporter)
-            polyphony = check["polyphony"]
-            if is_section(polyphony):
-                return check, str(check["engine"]), polyphony
-        raw = note_engine(EngineRequest(engine, audio, Path(scratch) / "events.json", instrument.range_low,
-                                        instrument.range_high, has_curve, checks_section), reporter)
-    if checks_section:
-        polyphony, engine = raw.get("polyphony"), str(raw["engine"])
-    return raw, engine, polyphony
+        def run(engine: str, is_check: bool) -> EngineRun:
+            reporter.subject("transcribe", "instrument", [instrument.id], engine=engine)
+            started = time.monotonic()
+            raw = note_engine(EngineRequest(engine, audio, Path(scratch) / f"{engine}.json", instrument.range_low,
+                                            instrument.range_high, has_curve, is_check), reporter)
+            return EngineRun(str(raw.get("engine", engine)), raw, round(time.monotonic() - started, 1), mode)
+
+        pending = engines_to_run
+        if checks_section:
+            check = run(BASIC_PITCH, True)
+            polyphony = check.raw.get("polyphony")
+            runs.append(check)
+            pending = [engine for engine in engines_to_run if engine != BASIC_PITCH]
+            pending = [engine for engine in pending if engine in section_engines(instrument, polyphony)
+                       or engine == user_engine]
+        runs.extend(run(engine, False) for engine in pending)
+    return [replace(found, mode=section_mode(mode, polyphony, found.engine)) for found in runs], polyphony
+
+
+def build_candidates(paths: WorkPaths, track: str, instrument: Instrument, run: EngineRun, audio: Path,
+                     samples: np.ndarray, track_audio: TrackAudio, has_curve: bool) -> NoteCandidates:
+    """An engine's notes inside the instrument range, the pieces of its held notes joined (held_notes, over the
+    track's mono `samples`), scored by the presence check, as candidates."""
+    notes, dropped = filter_range(events_to_notes(run.raw["events"]), instrument.range_low, instrument.range_high)
+    notes = join_held_notes(notes, samples)
+    scores = check_presence(paths, track, audio, track_audio, instrument, notes)
+    pitch_curve = None
+    if has_curve and run.raw.get("pitch_curve") is not None:
+        pitch_curve = limit_curve(run.raw["pitch_curve"], instrument.range_low, instrument.range_high)
+    kept, discarded = split_candidates(notes, scores)
+    return NoteCandidates(track_source(track), run.engine, str(run.raw.get("engine_version", "")), instrument.id,
+                          run.mode, dropped, run.seconds, datetime.now().replace(microsecond=0).isoformat(), kept,
+                          discarded, pitch_curve)
+
+
+def earlier_candidates(paths: WorkPaths, records: dict, fresh: dict[str, NoteCandidates]) -> dict[str, NoteCandidates]:
+    """The candidates of the engines transcribed earlier for the track (its tracks.json records) that did not run now;
+    one whose file cannot be read is left out of the comparison."""
+    found = {}
+    for engine, record in records.items():
+        if engine in fresh or not isinstance(record, dict) or not isinstance(record.get("file"), str):
+            continue
+        try:
+            found[engine] = read_candidates(resolve_work_path(paths.root, record["file"]))
+        except CodedError as error:
+            LOGGER.warning("The earlier %s candidates of %s are left out of the engine choice: %s", engine,
+                           paths.root, error)
+    return found
+
+
+def score_engines(samples: np.ndarray, mix_levels: np.ndarray | None, instrument: Instrument,
+                  candidates: dict[str, NoteCandidates]) -> dict[str, EngineScore]:
+    """Each engine's notes at the default sensitivity scored against the track (zapada.transcription.engine_choice);
+    none with fewer than 2 engines, which have nothing to compare."""
+    if len(candidates) < 2:
+        return {}
+    is_monophonic = all(found.mode == MONOPHONIC for found in candidates.values())
+    reference = analyze_track(samples, mix_levels, transcription_family(instrument), is_monophonic,
+                              instrument.range_low, instrument.range_high)
+    return {engine: score_engine(choose_notes(found, DEFAULT_SENSITIVITY).notes, reference)
+            for engine, found in candidates.items()}
+
+
+def section_engines(instrument: Instrument, polyphony: object) -> tuple[str, ...]:
+    """The engines that run on a sheet by themselves, in the order of its prior: only Basic Pitch on a measured section
+    (SwiftF0 follows one pitch and YourMT3 does not separate the voices, docs/app.md, "YourMT3 on the bowed
+    strings")."""
+    if isinstance(polyphony, int | float) and is_section(polyphony):
+        return (BASIC_PITCH,)
+    return engine_candidates(instrument)
+
+
+def decide_engine(instrument: Instrument, requested: str | None, previous: dict, scores: dict[str, EngineScore],
+                  ran: list[str], polyphony: object) -> tuple[str, str, str]:
+    """The track's automatic engine (the best score, or the only engine that ran, or the earlier one), its active
+    engine and who chose it: the requested one is the person's; otherwise the one the person chose earlier, if it ran
+    again, and the automatic one if not."""
+    if scores:
+        recommended = choose_engine({engine: score.score for engine, score in scores.items()},
+                                    section_engines(instrument, polyphony))
+    elif requested is None:
+        recommended = ran[0]
+    else:
+        recommended = previous.get("recommended_engine") or transcription_engine(instrument)
+    if requested is not None:
+        return recommended, requested, ENGINE_CHOICE_USER
+    user_engine = user_chosen_engine(previous)
+    if user_engine is not None and user_engine in ran:
+        return recommended, user_engine, ENGINE_CHOICE_USER
+    return recommended, recommended, ENGINE_CHOICE_AUTOMATIC
+
+
+def user_chosen_engine(previous: dict) -> str | None:
+    """The engine the person chose for the track earlier (`track_notes.engine_choice_of`), None if it was automatic."""
+    if engine_choice_of(previous) == ENGINE_CHOICE_USER and isinstance(previous.get("engine"), str):
+        return previous["engine"]
+    return None
 
 
 def transcribe_pitched_track(paths: WorkPaths, track: str, instrument: Instrument, mode: str,
-                             stem_files: dict[str, Path], requested: str | None, engine: str, previous: dict,
-                             entry: dict, started: float, reporter: ProgressReporter,
-                             note_engine: NoteEngine) -> dict:
-    """A track with pitch: the engine's notes inside the instrument range, the pieces of its held notes joined, scored
-    by the presence check and kept as candidates; the active notes are those seen with the track's sensitivity. A
-    section instrument is then split into its lines."""
+                             stem_files: dict[str, Path], requested: str | None, previous: dict,
+                             entry: dict, reporter: ProgressReporter, note_engine: NoteEngine) -> dict:
+    """A track with pitch: the notes of each engine that runs (`run_engines`) inside the instrument range, scored by
+    the presence check and kept as candidates; with 2 engines or more, each one scored against the track's audio and
+    the best one chosen (`decide_engine`). The active notes are those of the active engine seen with the track's
+    sensitivity. A section instrument is then split into its lines."""
     has_curve = instrument.family == "voice" and mode == MONOPHONIC
-    raw, engine, polyphony = measure_section(instrument, track, stem_files[track], requested, engine,
-                                             previous.get("polyphony"), has_curve, note_engine, reporter)
-    mode = section_mode(mode, polyphony, engine)
-    # Without a requested engine, the one the measurement chose is the track's recommended engine; with a requested
-    # one, the previous recommendation stays.
-    if requested is None:
-        recommended = engine
-    else:
-        recommended = previous.get("recommended_engine") or transcription_engine(instrument)
-    notes, dropped = filter_range(events_to_notes(raw["events"]), instrument.range_low, instrument.range_high)
+    audio = stem_files[track]
+    runs, polyphony = run_engines(instrument, track, audio, mode, requested, user_chosen_engine(previous),
+                                  previous.get("polyphony"), has_curve, note_engine, reporter)
+    sensitivity, records = previous_choices(previous)
     with reporter.step("check-presence"):
-        samples = read_mono(stem_files[track])
-        notes = join_held_notes(notes, samples)
-        scores = check_presence(paths, track, stem_files[track], instrument, notes, samples)
-    pitch_curve = None
-    if has_curve and raw.get("pitch_curve") is not None:
-        pitch_curve = limit_curve(raw["pitch_curve"], instrument.range_low, instrument.range_high)
+        samples = read_mono(audio)
+        track_audio = analyze_samples(samples)
+        fresh = {run.engine: build_candidates(paths, track, instrument, run, audio, samples, track_audio,
+                                              has_curve)
+                 for run in runs}
+    reporter.device("choose-engine", CPU_DEVICE)
+    with reporter.step("choose-engine"):
+        compared = {**(earlier_candidates(paths, records, fresh) if requested is not None else {}), **fresh}
+        scores = score_engines(samples, mix_levels_of(paths), instrument, compared)
+        recommended, active, engine_choice = decide_engine(instrument, requested, previous, scores, list(fresh),
+                                                           polyphony)
     with reporter.step("write-notes"):
-        kept, discarded = split_candidates(notes, scores)
-        candidates = NoteCandidates(track_source(track), engine, str(raw.get("engine_version", "")), instrument.id,
-                                    mode, dropped, round(time.monotonic() - started, 1),
-                                    datetime.now().replace(microsecond=0).isoformat(), kept, discarded, pitch_curve)
-        candidates_path = candidates_file(paths, track, engine)
-        write_candidates(candidates_path, candidates)
-        sensitivity, records = previous_choices(previous)
+        new_records = {}
+        for engine, found in fresh.items():
+            path = candidates_file(paths, track, engine)
+            write_candidates(path, found)
+            new_records[engine] = candidate_record(paths, path, found)
+        candidates = fresh.get(active) or compared[active]
         choice = write_note_choice(paths, track, candidates, sensitivity)
+        engine_scores = ({**previous.get("engine_scores", {}), **{engine: score.to_dict()
+                                                                  for engine, score in scores.items()}}
+                         if requested is not None and isinstance(previous.get("engine_scores"), dict)
+                         else {engine: score.to_dict() for engine, score in scores.items()})
         entry |= {**chosen_fields(candidates, choice, sensitivity),
                   **({"polyphony": polyphony} if polyphony is not None else {}),
-                  "recommended_engine": recommended,
-                  "candidates": {**records, engine: candidate_record(paths, candidates_path, candidates)},
-                  "seconds": candidates.seconds, "created": candidates.created}
+                  "recommended_engine": recommended, "engine_choice": engine_choice,
+                  **({"engine_scores": engine_scores} if engine_scores else {}),
+                  "candidates": {**records, **new_records},
+                  "seconds": round(sum(run.seconds for run in runs), 1), "created": candidates.created}
         record_track(paths, track, entry)
     with reporter.step(section_split.STEP_ID):
         if section_split.is_section_instrument(instrument, track, has_curated_children(paths, track)):
             section_split.split_section(paths, track)
     return read_tracks_manifest(paths)["tracks"][track]
+
+
+def mix_levels_of(paths: WorkPaths) -> np.ndarray | None:
+    """The mix's level (read once per process), None without a mix."""
+    return SHARED_READS.read(paths.audio_file, read_levels) if paths.audio_file.is_file() else None
 
 
 def has_curated_children(paths: WorkPaths, track: str) -> bool:

@@ -5,8 +5,8 @@ shipped in the swift-f0 wheel) is verified by sha256 and loaded once. The pitch 
 the instrument sheet (with half a semitone of margin): that way the tracker does not jump to an octave the instrument
 does not have. The track is converted to mono at 16 kHz and walked in 30 s windows with the SwiftF0 stream, which gives
 the same as processing it whole (checked frame by frame) and allows reporting progress. `segment_notes` (from the same
-library) splits the frames into notes; zapada.transcription.pitch_tracking turns them into events and builds the curve
-of the voices.
+library) splits the frames into notes, at the usual voicing threshold and at the permissive ones;
+zapada.transcription.pitch_tracking turns them into events and builds the curve of the voices.
 """
 from __future__ import annotations
 
@@ -21,7 +21,10 @@ from swift_f0 import FMAX, FMIN, FRAME_PERIOD, SAMPLE_RATE, PitchResult, SwiftF0
 from zapada.errors import CodedError
 from zapada.progress import ProgressReporter
 from zapada.runtime.model_downloads import file_sha256
+from zapada.transcription.engine_levels import LEVEL_KEY, add_permissive_events, level_from_value
 from zapada.transcription.pitch_tracking import (
+    NOTE_VOICING_THRESHOLD,
+    PERMISSIVE_VOICING_THRESHOLDS,
     build_frame_curve,
     normalize_peak,
     notes_to_events,
@@ -75,12 +78,24 @@ def track_pitch(detector: SwiftF0, audio: np.ndarray, low: int | None, high: int
     return concat(parts)
 
 
-def find_events(frames: PitchResult) -> list[dict]:
-    """The notes of the SwiftF0 segmentation, with the confidence shifted to the voicing threshold of the notes
-    (`pitch_tracking.NOTE_VOICING_THRESHOLD`); the curve of the voices keeps the SwiftF0 calibration."""
-    shifted = PitchResult(frames.timestamps, frames.pitch_hz, shift_voicing(frames.confidence), frames.loudness_db)
+def segment_events(frames: PitchResult, threshold: float) -> list[dict]:
+    """The notes of the SwiftF0 segmentation with the confidence shifted to a voicing threshold."""
+    shifted = PitchResult(frames.timestamps, frames.pitch_hz, shift_voicing(frames.confidence, threshold),
+                          frames.loudness_db)
     notes = [(note.start, note.end, note.pitch_hz) for note in segment_notes(shifted)]
     return notes_to_events(notes, frames.timestamps, frames.loudness_db)
+
+
+def find_events(frames: PitchResult) -> list[dict]:
+    """The notes of the SwiftF0 segmentation at the voicing threshold of the notes
+    (`pitch_tracking.NOTE_VOICING_THRESHOLD`), plus those that only appear at a lower threshold
+    (`pitch_tracking.PERMISSIVE_VOICING_THRESHOLDS`), with the level of the first one that gives them
+    (zapada.transcription.engine_levels); the curve of the voices keeps the SwiftF0 calibration."""
+    loosest = PERMISSIVE_VOICING_THRESHOLDS[-1]
+    permissive = [{**event, LEVEL_KEY: level_from_value(threshold, NOTE_VOICING_THRESHOLD, loosest)}
+                  for threshold in PERMISSIVE_VOICING_THRESHOLDS for event in segment_events(frames, threshold)]
+    return add_permissive_events(segment_events(frames, NOTE_VOICING_THRESHOLD), permissive,
+                                 lambda event: event[LEVEL_KEY])
 
 
 def build_curve(frames: PitchResult) -> dict:

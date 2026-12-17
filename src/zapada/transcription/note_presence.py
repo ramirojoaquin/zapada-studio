@@ -18,15 +18,19 @@ choirs a ghost of the lead voice. This is not fixed in the engine but by looking
    many dB or more of energy, the note is an echo of that track.
 3. Noise and artifacts, per note, in its harmonic bands: the signal-to-noise ratio against the neighboring bins
    (MIN_HARMONIC_SNR_DB), the spectral flatness (artifacts are wideband: MAX_FLATNESS_DB) and the pitch stability (the
-   share of the note's frames where its pitch stands out, MIN_STABLE_SHARE). The engine's confidence does not enter:
-   measured, it does not separate (Basic Pitch's notes in silence have more confidence than the real ones).
+   share of the note's frames where its pitch stands out, MIN_STABLE_SHARE). The engine's confidence does not enter
+   these tests: measured, it does not separate (Basic Pitch's notes in silence have more confidence than the real
+   ones).
+4. The engine's own thresholds (zapada.transcription.engine_levels): a note only the engine's permissive pass gives
+   carries the level from which it is seen, so a higher sensitivity really asks the engine for more notes.
 
 Score: each note is scored instead of discarded, so the person can move the threshold later without transcribing again
 (zapada.transcription.note_choices). A test's score is the highest strictness level the note still passes, from
 note_choices.MIN_LEVEL (much more permissive) to note_choices.MAX_LEVEL (much stricter); level 0 is exactly the cut
 above. Each level shifts its test's numbers one step: the spans threshold and the range against the mix
 ACTIVE_DB_PER_LEVEL, bleed BLEED_DB_PER_LEVEL, signal-to-noise SNR_DB_PER_LEVEL, flatness FLATNESS_DB_PER_LEVEL and
-stability STABLE_SHARE_PER_LEVEL. A note passes at a level if its 3 scores (spans, bleed and noise) reach that level.
+stability STABLE_SHARE_PER_LEVEL; the engine's score comes with the note. A note passes at a level if its 4 scores
+(spans, bleed, noise and engine) reach that level.
 
 All the numbers are here and come from the measurement in docs/app.md ("Presence threshold"), done on 2 works.
 Without Qt or models: it runs in the root environment, inside the transcribe-track stage.
@@ -45,6 +49,7 @@ from typing import TypeVar
 import librosa
 import numpy as np
 
+from zapada.transcription.engine_levels import event_level
 from zapada.transcription.note_choices import DISCARDED_LEVEL, MAX_LEVEL, MIN_LEVEL, PresenceScores
 
 T = TypeVar("T")
@@ -381,12 +386,12 @@ def silent_levels(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray |
 def score_notes(notes: list[dict], track: TrackAudio, mix_levels: np.ndarray | None = None,
                 source: TrackAudio | None = None, bleed_below_db: float = BLEED_BELOW_DB,
                 family: str = "") -> list[PresenceScores]:
-    """The 3 scores of each note (spans, bleed against `source` at `bleed_below_db`, noise). `family` is the sheet's
-    (track_notes.transcription_family), for the minimum span."""
+    """The 4 scores of each note (spans, bleed against `source` at `bleed_below_db`, noise and the engine's level, the
+    note's `level`). `family` is the sheet's (track_notes.transcription_family), for the minimum span."""
     silent = silent_levels(notes, track, mix_levels, family)
     scores = []
     for note, silent_score in zip(notes, silent, strict=True):
         spectrum = note_spectrum(note, track)
         scores.append(PresenceScores(silent_score, bleed_level(note, spectrum, source, bleed_below_db),
-                                     noise_level(spectrum)))
+                                     noise_level(spectrum), event_level(note)))
     return scores

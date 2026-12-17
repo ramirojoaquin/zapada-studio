@@ -1,16 +1,33 @@
 """The Sensitivity slider and the Engine combo of the part viewers, driven with real clicks and key presses; nothing
-transcribes (the controller's reactions are covered in test_note_choices.py and test_note_choice_options.py)."""
+transcribes but a stand-in engine (the controller's other reactions are covered in test_note_choices.py and
+test_note_choice_options.py)."""
 from __future__ import annotations
+
+import io
 
 import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionSlider, QWidget
+from test_note_choice_options import bass_part
+from test_note_choices import bass_work
+from test_track_transcription import FakeEngine, raw
+from ui_clicks import click
 
-from zapada.app.viewers.note_choice_options import EngineOption, NoteChoiceOptions, NoteChoiceState
+from zapada.app.tasks.jobs import JobQueue
+from zapada.app.viewers.note_choice_options import (
+    AUTOMATIC_ENGINE,
+    EngineOption,
+    NoteChoiceController,
+    NoteChoiceOptions,
+    NoteChoiceState,
+)
+from zapada.progress import ProgressReporter
+from zapada.transcription.track_notes import read_tracks_manifest
+from zapada.transcription.track_transcription import transcribe_track
 
-ENGINES = (EngineOption("swift-f0", True, True), EngineOption("basic-pitch", True, False),
+ENGINES = (EngineOption("swift-f0", True, True, 0.84), EngineOption("basic-pitch", True, False, 0.61),
            EngineOption("transkun", False, False))
 
 
@@ -86,18 +103,71 @@ def test_a_right_click_returns_the_sensitivity_to_the_measured_cut(qtbot, option
     assert committed == [0]
 
 
-def test_the_engine_combo_lists_the_engines_and_choosing_one_reports_it(qtbot, options):
+def test_the_engine_combo_lists_the_automatic_choice_first_and_choosing_one_reports_it(qtbot, options):
     chosen: list[str] = []
     options.engine_chosen.connect(chosen.append)
     combo = options.engine_combo
-    assert [combo.itemData(index) for index in range(combo.count())] == ["swift-f0", "basic-pitch", "transkun"]
-    assert combo.itemText(0) == "SwiftF0 (recommended)" and combo.itemText(2) == "Transkun (transcribe)"
-    assert combo.currentData() == "swift-f0"
+    assert [combo.itemData(index) for index in range(combo.count())] == [AUTOMATIC_ENGINE, "swift-f0", "basic-pitch",
+                                                                         "transkun"]
+    assert combo.itemText(0) == "Automatic: SwiftF0" and combo.itemText(1) == "SwiftF0"
+    assert combo.itemText(3) == "Transkun (transcribe)"
+    assert combo.itemData(2, Qt.ItemDataRole.ToolTipRole) == "Scores 61 of 100 against this track's audio"
+    assert combo.currentData() == AUTOMATIC_ENGINE
     combo.setFocus()
     QTest.keyClick(combo, Qt.Key.Key_Down)
-    assert chosen == ["basic-pitch"] and combo.currentData() == "basic-pitch"
+    assert chosen == ["swift-f0"] and combo.currentData() == "swift-f0"
     right_click(combo)
-    assert chosen == ["basic-pitch", "swift-f0"]
+    assert chosen == ["swift-f0", AUTOMATIC_ENGINE]
+
+
+def test_a_chosen_engine_by_name_shows_as_itself_and_not_as_automatic(qtbot, options):
+    options.set_state(NoteChoiceState(track="bass", notes_source="track-bass", engines=ENGINES, engine="swift-f0",
+                                      sensitivity=0, is_adjustable=True, is_transcribing=False, is_automatic=False))
+    assert options.engine_combo.currentData() == "swift-f0"
+
+
+def choose_in_combo(qtbot, combo, data: str) -> None:
+    """Opens the list with a click, moves to the item whose data is `data` with the arrows and chooses it with Enter
+    (as tests/test_track_spectrogram_e2e.py does)."""
+    click(combo)
+    popup = combo.view()
+    qtbot.waitUntil(popup.isVisible)
+    target = combo.findData(data)
+    key = Qt.Key.Key_Down if target > combo.currentIndex() else Qt.Key.Key_Up
+    for _ in range(combo.count()):
+        if popup.currentIndex().row() == target:
+            break
+        QTest.keyClick(popup, key)
+    QTest.keyClick(popup, Qt.Key.Key_Return)
+    qtbot.waitUntil(lambda: not popup.isVisible())
+
+
+def test_clicking_an_engine_keeps_it_as_the_persons_choice_and_automatic_gives_the_choice_back(qtbot, tmp_path):
+    """A transcribed bass whose Basic Pitch notes miss half the melody: the automatic choice is SwiftF0; clicking
+    Basic Pitch makes it the person's choice, and clicking "Automatic: SwiftF0" gives the choice back to the app."""
+    paths = bass_work(tmp_path)
+    fake = FakeEngine([raw(45, 1.0, 3.95)], events_by_engine={"basic-pitch": [raw(45, 1.0, 1.6)]})
+    transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), fake)
+    entry = read_tracks_manifest(paths)["tracks"]["bass"]
+    assert entry["recommended_engine"] == "swift-f0" and entry["engine_choice"] == "automatic"
+    options = NoteChoiceOptions()
+    qtbot.addWidget(options)
+    options.show()
+    queue = JobQueue()
+    controller = NoteChoiceController({"piano": options}, lambda _viewer: bass_part(), lambda: ["piano"], queue,
+                                      lambda _track: None)
+    controller.open_work(paths.root)
+    controller.refresh()
+    combo = options.engine_combo
+    assert combo.currentText() == "Automatic: SwiftF0"
+    choose_in_combo(qtbot, combo, "basic-pitch")
+    entry = read_tracks_manifest(paths)["tracks"]["bass"]
+    assert entry["engine"] == "basic-pitch" and entry["engine_choice"] == "user"
+    assert combo.currentText() == "Basic Pitch"
+    choose_in_combo(qtbot, combo, AUTOMATIC_ENGINE)
+    entry = read_tracks_manifest(paths)["tracks"]["bass"]
+    assert entry["engine"] == "swift-f0" and entry["engine_choice"] == "automatic"
+    assert combo.currentText() == "Automatic: SwiftF0"
 
 
 def test_a_part_that_cannot_be_adjusted_locks_both_controls_and_offers_transcribe_again(qtbot, options):
