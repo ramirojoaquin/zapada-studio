@@ -11,6 +11,7 @@ import numpy as np
 
 from zapada.app.viewers.note_index import HandNoteIndex, NoteArrays
 from zapada.audio.track_tree import TrackNode
+from zapada.transcription.glides import join_glide_paths
 from zapada.transcription.track_notes import (
     DRUM_TRACK,
     PERCUSSION_SET_TRACK,
@@ -78,7 +79,8 @@ def join_indexes(indexes: list[HandNoteIndex]) -> HandNoteIndex | None:
     order = np.lexsort((pitches, starts))
     return HandNoteIndex.from_arrays(NoteArrays(
         starts[order], np.concatenate([a.ends for a in arrays])[order], pitches[order],
-        np.concatenate([a.velocities for a in arrays])[order], np.concatenate([a.hands for a in arrays])[order]))
+        np.concatenate([a.velocities for a in arrays])[order], np.concatenate([a.hands for a in arrays])[order],
+        join_glide_paths([index.glides for index in indexes])))
 
 
 def read_node_notes(part: Part, lookup: SourceLookup) -> NodeNotes:

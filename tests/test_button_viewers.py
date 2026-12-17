@@ -48,6 +48,7 @@ from zapada.app.viewers.winds.fingering_viewers import OffscreenFingering, build
 from zapada.instruments import button_accordion, stradella
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.notes import parse_note
+from zapada.transcription.glides import GlidePaths
 
 CATALOG = load_catalog()
 WIDTH, HEIGHT = 1280, 420
@@ -180,7 +181,7 @@ def test_the_lane_turns_x_into_time_and_a_bar_is_never_narrower_than_its_label()
 
 def test_the_options_set_the_system_and_the_rows():
     starts, ends, pitches = melody("C4", "E4")
-    index = SimpleNamespace(starts=starts, ends=ends, pitches=pitches)
+    index = SimpleNamespace(starts=starts, ends=ends, pitches=pitches, glides=GlidePaths())
     options = {OPTION_SYSTEM: "B", OPTION_ROWS: "3"}
     built = build_fingering(BUTTON_ACCORDION_VIEWER, index, "piano", options, 0, theme.ACCENT)
     assert (built.context.system, built.context.row_count) == ("B", 3)

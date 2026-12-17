@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from zapada.errors import CodedError
+from zapada.transcription.glides import GLIDE_KEY, parse_glide
 
 MIN_DURATION = Fraction(1, 4)  # a sixteenth note, in quarter notes
 DUPLE_DIVISIONS = 4
@@ -23,6 +24,7 @@ class QuantizedNote:
     velocity: int | None
     hand: str | None
     lyric: str | None = None
+    glide: int = 0  # semitones to the note its glide reaches (0 without a glide)
 
 
 def beat_position(time: float, beats: list[float]) -> float:
@@ -74,8 +76,9 @@ def quantize_notes(notes: list[dict], beats: list[float], duple: int = DUPLE_DIV
         shortest = Fraction(1, duple) if divisions == duple else MIN_DURATION
         if end - start < shortest:
             end = start + shortest
+        glide = parse_glide(note.get(GLIDE_KEY))
         quantized.append(QuantizedNote(note["pitch"], start, end, note.get("velocity"), note.get("hand"),
-                                   note.get("lyric")))
+                                       note.get("lyric"), 0 if glide is None else glide.target - glide.source))
     return sorted(quantized, key=lambda quantized_note: (quantized_note.start, quantized_note.pitch))
 
 

@@ -129,3 +129,30 @@ def test_the_score_command_reads_the_draft_texts_after_the_work_folder():
     assert (str(arguments.work_dir), arguments.source) == ("work", "midi")
     assert labels == DraftLabels("Machine draft", "{part}, R", "{part}, L")
     assert parse_arguments(["work"])[1] == DraftLabels()
+
+
+def glissandi_of(part) -> list[tuple[str, str, str]]:
+    """(type, line type, written note) of each glissando mark of a part, in order."""
+    def name(note) -> str:
+        sharps = "#" * int(note.findtext("pitch/alter") or 0)
+        return note.findtext("pitch/step") + sharps + note.findtext("pitch/octave")
+
+    return [(mark.get("type"), mark.get("line-type"), name(note))
+            for note in part.iter("note") for mark in note.findall("notations/glissando")]
+
+
+def test_a_glide_is_a_glissando_line_from_the_note_it_leaves_to_the_one_it_reaches(tmp_path):
+    # B4 held over 2 beats (tied across the bar) glides up to E5; a clarinet in B flat writes both a tone above.
+    violin = [QuantizedNote(71, Fraction(2), Fraction(5), 80, None, None, 5), quantized(76, 5, 2), quantized(74, 7)]
+    clarinet = [QuantizedNote(71, Fraction(0), Fraction(2), 80, None, None, 5), quantized(76, 2, 2)]
+    root, _rows = export([part_input("violin", "violin", violin), part_input("clarinet-bb", "clarinet", clarinet)],
+                         tmp_path)
+    violin_part, clarinet_part = root.findall("part")
+    assert glissandi_of(violin_part) == [("start", "solid", "B4"), ("stop", "solid", "E5")]
+    assert glissandi_of(clarinet_part) == [("start", "solid", "C#5"), ("stop", "solid", "F#5")]
+
+
+def test_a_glide_without_its_arrival_note_writes_no_glissando(tmp_path):
+    root, _rows = export([part_input("violin", "violin", [QuantizedNote(71, Fraction(0), Fraction(2), 80, None,
+                                                                         None, 5), quantized(74, 2)])], tmp_path)
+    assert glissandi_of(root.find("part")) == []

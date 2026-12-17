@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from collections import deque
 from collections.abc import Collection, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 import numpy as np
@@ -33,6 +33,8 @@ from zapada.audio.live_piano import (
     PianoEvents,
     build_piano_events,
 )
+from zapada.transcription.glides import bend_points
+from zapada.transcription.notes_io import bend_value
 
 # What the live voices may use together, as a percentage of one core: the audio thread of their process must keep a wide
 # margin (each block has 5.33 ms) while the mixer, mpv and the interface run on the same machine.
@@ -120,26 +122,34 @@ def plan_midi_playback(tracks: Sequence[PlanTrack], is_live_available: bool,
 
 @dataclass(frozen=True)
 class VoiceNotes:
-    """The notes of a part as the file has them: seconds, MIDI pitch and velocity, and the sustain pedal spans."""
+    """The notes of a part as the file has them: seconds, MIDI pitch and velocity, the sustain pedal spans and the
+    pitch bend of its glides (times and pitch wheel values, as the part's MIDI carries them)."""
 
     starts: np.ndarray
     ends: np.ndarray
     pitches: np.ndarray
     velocities: np.ndarray
     pedal: tuple[dict, ...] = ()
+    bend_times: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    bend_values: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
 
     def is_same(self, other: VoiceNotes) -> bool:
-        """The same notes and pedal (read again from the same file)."""
+        """The same notes, pedal and bends (read again from the same file)."""
         return (self.pedal == other.pedal and np.array_equal(self.starts, other.starts)
                 and np.array_equal(self.ends, other.ends) and np.array_equal(self.pitches, other.pitches)
-                and np.array_equal(self.velocities, other.velocities))
+                and np.array_equal(self.velocities, other.velocities)
+                and np.array_equal(self.bend_times, other.bend_times)
+                and np.array_equal(self.bend_values, other.bend_values))
 
 
 def read_voice_notes(notes: list[dict], pedal: list[dict]) -> VoiceNotes:
+    bends = bend_points(notes)
     return VoiceNotes(np.array([note["start"] for note in notes], dtype=np.float64),
                       np.array([note["end"] for note in notes], dtype=np.float64),
                       np.array([note["pitch"] for note in notes], dtype=np.int16),
-                      np.array([note.get("velocity", 0) for note in notes], dtype=np.int16), tuple(pedal))
+                      np.array([note.get("velocity", 0) for note in notes], dtype=np.int16), tuple(pedal),
+                      np.array([time for time, _ in bends], dtype=np.float64),
+                      np.array([bend_value(semitones) for _, semitones in bends], dtype=np.int16))
 
 
 def voice_pitches(sound: InstrumentSound, pitches: np.ndarray, transpose: int) -> np.ndarray:
@@ -157,8 +167,9 @@ def build_voice_events(notes: VoiceNotes, sound: InstrumentSound, transpose: int
     pitches = voice_pitches(sound, notes.pitches, transpose)
     in_range &= (pitches >= LOWEST_MIDI_NOTE) & (pitches <= HIGHEST_MIDI_NOTE)
     pedal = [] if sound.is_percussion else list(notes.pedal)
+    bends = None if sound.is_percussion else (notes.bend_times, notes.bend_values)
     return build_piano_events(notes.starts[in_range], notes.ends[in_range], pitches[in_range],
-                              notes.velocities[in_range], pedal)
+                              notes.velocities[in_range], pedal, bends)
 
 
 def tuning_frequency(fine_semitones: float) -> float:

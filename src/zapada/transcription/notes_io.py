@@ -13,6 +13,7 @@ import mido
 from zapada.errors import CodedError, run_cli
 from zapada.files import atomic_destination, write_text_atomically
 from zapada.formats import NOTES_VERSION, check_format
+from zapada.transcription.glides import GLIDE_KEY, MAX_INTERVAL, bend_points, parse_glide
 from zapada.transcription.hand_overrides import HandOverride, HandOverrideSet
 
 TICKS_PER_BEAT = 480
@@ -23,6 +24,14 @@ MIN_PITCH = 21
 MAX_PITCH = 108
 # General MIDI percussion channel (10, counting from 1).
 PERCUSSION_CHANNEL = 9
+# Glides go as pitch bend with a range of +-12 semitones (the widest glide, glides.MAX_INTERVAL), set at the start of
+# the track with the registered parameter 0 (pitch bend sensitivity): controllers 101 and 100 select it, 6 and 38 give
+# the semitones and the cents, and 101 and 100 at 127 close it so no later data entry changes it.
+BEND_RANGE_SEMITONES = MAX_INTERVAL
+BEND_LIMIT = 8191
+RPN_MSB, RPN_LSB, DATA_ENTRY_MSB, DATA_ENTRY_LSB = 101, 100, 6, 38
+RPN_PITCH_BEND_SENSITIVITY = (0, 0)
+RPN_NULL = (127, 127)
 
 
 def pieces_of(note: dict) -> int:
@@ -36,8 +45,9 @@ def sort_notes(notes: list[dict]) -> list[dict]:
 
 
 def note_entry(note: dict) -> dict:
-    """A note as it goes in notes.json; `score_id` (the Verovio element id) is only in those of a score and `pieces`
-    (how many engine notes a held note was joined from) only when there are 2 or more."""
+    """A note as it goes in notes.json; `score_id` (the Verovio element id) is only in those of a score, `pieces`
+    (how many engine notes a held note was joined from) only when there are 2 or more and `glide` only in the note a
+    glide leaves from (zapada.transcription.glides)."""
     entry = {
         "pitch": int(note["pitch"]),
         "start": round(float(note["start"]), 4),
@@ -49,6 +59,9 @@ def note_entry(note: dict) -> dict:
         entry["score_id"] = note["score_id"]
     if pieces_of(note) > 1:
         entry["pieces"] = pieces_of(note)
+    glide = parse_glide(note.get(GLIDE_KEY))
+    if glide is not None:
+        entry[GLIDE_KEY] = glide.to_dict()
     return entry
 
 
@@ -114,9 +127,24 @@ def seconds_to_ticks(seconds: float, tempo_map: TempoMap | None = None) -> int:
     return round(quarters * TICKS_PER_BEAT)
 
 
+def bend_value(semitones: float) -> int:
+    """The pitch wheel value of a bend in semitones, with the range BEND_RANGE_SEMITONES."""
+    return max(-BEND_LIMIT - 1, min(BEND_LIMIT, round(semitones / BEND_RANGE_SEMITONES * (BEND_LIMIT + 1))))
+
+
+def bend_range_messages(channel: int) -> list[mido.Message]:
+    """The registered parameter that sets the pitch bend range to BEND_RANGE_SEMITONES."""
+    values = ((RPN_MSB, RPN_PITCH_BEND_SENSITIVITY[0]), (RPN_LSB, RPN_PITCH_BEND_SENSITIVITY[1]),
+              (DATA_ENTRY_MSB, BEND_RANGE_SEMITONES), (DATA_ENTRY_LSB, 0), (RPN_MSB, RPN_NULL[0]),
+              (RPN_LSB, RPN_NULL[1]))
+    return [mido.Message("control_change", channel=channel, control=control, value=value) for control, value in values]
+
+
 def build_note_track(notes: list[dict], pedal: list[dict], tempo_map: TempoMap | None = None,
                      channel: int = 0) -> mido.MidiTrack:
-    events: list[tuple[int, int, mido.Message]] = []
+    """The notes and the sustain pedal; with glides, the pitch bend range at the start and their bends (a bend at the
+    same tick as a note goes after its release and before its attack)."""
+    events: list[tuple[int, float, mido.Message]] = []
     for note in notes:
         start_tick = seconds_to_ticks(note["start"], tempo_map)
         end_tick = max(seconds_to_ticks(note["end"], tempo_map), start_tick + 1)
@@ -128,8 +156,14 @@ def build_note_track(notes: list[dict], pedal: list[dict], tempo_map: TempoMap |
         end_tick = max(seconds_to_ticks(span["end"], tempo_map), start_tick + 1)
         events.append((start_tick, 1, mido.Message("control_change", control=SUSTAIN_CONTROLLER, value=127)))
         events.append((end_tick, 0, mido.Message("control_change", control=SUSTAIN_CONTROLLER, value=0)))
+    bends = bend_points(notes)
+    for seconds, semitones in bends:
+        events.append((seconds_to_ticks(seconds, tempo_map), 0.5,
+                       mido.Message("pitchwheel", channel=channel, pitch=bend_value(semitones))))
     events.sort(key=lambda event: (event[0], event[1]))
     track = mido.MidiTrack()
+    if bends:
+        track.extend(bend_range_messages(channel))
     previous_tick = 0
     for tick, _, message in events:
         track.append(message.copy(time=tick - previous_tick))

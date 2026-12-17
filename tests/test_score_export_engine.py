@@ -186,3 +186,15 @@ def test_chord_symbols_are_spelled_in_the_work_key(band, tmp_path):
     grid = export_cli.bar_grid(band, [{"start": 0.0, "end": 30.0, "pitch": 60}])
     marks = export_cli.chord_marks(band, grid, None, export_cli.find_key("C# minor"))
     assert [symbol for _, symbol in marks] == ["C#m", "G#7/D#"]
+
+
+def test_a_glide_is_exported_as_a_glissando_and_the_score_stays_valid(band, tmp_path, schema):
+    # The bass glides from E2 up to A2 at the end of its first note.
+    glide = {"start": 0.3, "end": 0.5, "from": 40, "to": 45, "step": 0.1, "cents": [0, 250, 500]}
+    write_track(band, "bass", "bass-4-string", [{**note(40, 0, 1), "glide": glide}, note(45, 1, 1), note(43, 2, 1)])
+    written, = export(band, tmp_path / "out", tracks=("bass",))
+    schema.assert_valid(written)
+    marks = [(mark.get("type"), each.findtext("pitch/step") + each.findtext("pitch/octave"))
+             for each in ElementTree.parse(written).getroot().iter("note")
+             for mark in each.findall("notations/glissando")]
+    assert marks == [("start", "E2"), ("stop", "A2")]

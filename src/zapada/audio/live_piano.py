@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import ctypes
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Protocol
 
@@ -22,11 +22,13 @@ BLOCK_FRAMES = 256
 DEFAULT_VELOCITY = 80
 PEDAL_DOWN = 127
 PEDAL_UP = 0
-# Order within the same instant: first notes are released, then the pedal, and last the new notes (a repeated note
-# sounds again and a pedal change on the attack does not eat the note).
+# Order within the same instant: first notes are released, then the pedal, then the pitch bend of a glide, and last
+# the new notes (a repeated note sounds again, a pedal change on the attack does not eat the note and a note a glide
+# arrives at starts with its own bend).
 EVENT_NOTE_OFF = 0
 EVENT_PEDAL = 1
-EVENT_NOTE_ON = 2
+EVENT_BEND = 2
+EVENT_NOTE_ON = 3
 # If the position goes back more than this or forward more than this relative to what was already played, it is a jump
 # (seek, source change): the notes are cut and it continues from there without playing what was skipped. Below that,
 # they are clock corrections.
@@ -44,6 +46,7 @@ class LiveSynth(Protocol):
     def send_note_on(self, delay: int, note: int, velocity: int) -> None: ...
     def send_note_off(self, delay: int, note: int) -> None: ...
     def send_cc(self, delay: int, controller: int, value: int) -> None: ...
+    def send_pitch_wheel(self, delay: int, value: int) -> None: ...
     def render_block(self, channels: ctypes.Array, frames: int) -> None: ...
     def set_tuning_frequency(self, hertz: float) -> None: ...
 
@@ -58,8 +61,9 @@ class ClockSource(Protocol):
 
 @dataclass(frozen=True)
 class PianoEvents:
-    """A source's events sorted by (time, type): EVENT_* type, value (pitch or the pedal's 0/127) and MIDI velocity.
-    The pedal spans are kept apart to know whether it is down at any instant."""
+    """A source's events sorted by (time, type): EVENT_* type, value (pitch, the pedal's 0/127 or the pitch wheel's
+    -8192 to 8191) and MIDI velocity. The pedal spans and the bends are kept apart too, to know whether the pedal is
+    down and how much the pitch is bent at any instant."""
 
     times: np.ndarray
     kinds: np.ndarray
@@ -67,6 +71,8 @@ class PianoEvents:
     velocities: np.ndarray
     pedal_starts: np.ndarray
     pedal_ends: np.ndarray
+    bend_times: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    bend_values: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
 
     def __len__(self) -> int:
         return len(self.times)
@@ -75,10 +81,16 @@ class PianoEvents:
         index = int(np.searchsorted(self.pedal_starts, position, side="right")) - 1
         return index >= 0 and position < float(self.pedal_ends[index])
 
+    def bend_at(self, position: float) -> int:
+        """The pitch wheel value in force at `position` (0 before the first bend)."""
+        index = int(np.searchsorted(self.bend_times, position, side="right")) - 1
+        return int(self.bend_values[index]) if index >= 0 else 0
+
 
 def build_piano_events(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray, velocities: np.ndarray,
-                       pedal: list[dict]) -> PianoEvents:
-    """Events of the notes (velocity 0 is unknown and sounds at DEFAULT_VELOCITY) and of the sustain pedal."""
+                       pedal: list[dict], bends: tuple[np.ndarray, np.ndarray] | None = None) -> PianoEvents:
+    """Events of the notes (velocity 0 is unknown and sounds at DEFAULT_VELOCITY), of the sustain pedal and of the
+    pitch bend of the glides (`bends`: times and pitch wheel values, notes_io.bend_value)."""
     count = len(starts)
     note_velocities = np.where(velocities > 0, np.clip(velocities, 1, 127), DEFAULT_VELOCITY).astype(np.int16)
     spans = sorted((float(span["start"]), float(span["end"])) for span in pedal)
@@ -90,8 +102,17 @@ def build_piano_events(starts: np.ndarray, ends: np.ndarray, pitches: np.ndarray
     values = np.concatenate([pitches, pitches, np.full(len(spans), PEDAL_DOWN),
                              np.full(len(spans), PEDAL_UP)]).astype(np.int16)
     event_velocities = np.concatenate([note_velocities, np.zeros(count + len(spans) * 2)]).astype(np.int16)
+    bend_times, bend_values = (np.zeros(0), np.zeros(0, dtype=np.int16)) if bends is None else bends
+    bend_times = np.asarray(bend_times, dtype=np.float64)
+    bend_values = np.asarray(bend_values, dtype=np.int16)
+    times = np.concatenate([times, bend_times])
+    kinds = np.concatenate([kinds, np.full(len(bend_times), EVENT_BEND, dtype=np.int8)])
+    values = np.concatenate([values, bend_values]).astype(np.int16)
+    event_velocities = np.concatenate([event_velocities, np.zeros(len(bend_times), dtype=np.int16)])
     order = np.lexsort((kinds, times))
-    return PianoEvents(times[order], kinds[order], values[order], event_velocities[order], pedal_starts, pedal_ends)
+    bend_order = np.argsort(bend_times, kind="stable")
+    return PianoEvents(times[order], kinds[order], values[order], event_velocities[order], pedal_starts, pedal_ends,
+                       bend_times[bend_order], bend_values[bend_order])
 
 
 def wrap_into_loop(position: float, loop: tuple[float, float] | None) -> float:
@@ -138,6 +159,7 @@ class LivePianoEngine:
         self._cursor: float | None = None
         self._sounding: dict[int, int] = {}
         self._is_pedal_down = False
+        self._bend = 0
         self._was_playing = False
 
     # Orders from the interface: they are applied on the audio thread at the start of the next block.
@@ -276,6 +298,8 @@ class LivePianoEngine:
                 self._note_on(offset, value, velocity)
             elif kind == EVENT_NOTE_OFF:
                 self._note_off(offset, value)
+            elif kind == EVENT_BEND:
+                self._set_bend(offset, value)
             else:
                 self._set_pedal(offset, value >= 64)
 
@@ -299,6 +323,11 @@ class LivePianoEngine:
             self.synth.send_cc(offset, SUSTAIN_CONTROLLER, PEDAL_DOWN if is_down else PEDAL_UP)
             self._is_pedal_down = is_down
 
+    def _set_bend(self, offset: int, value: int) -> None:
+        if value != self._bend:
+            self.synth.send_pitch_wheel(offset, value)
+            self._bend = value
+
     def _release_notes(self, offset: int) -> None:
         """Releases the notes that are sounding (with their natural release); the pedal decides whether they keep
         resonating."""
@@ -307,14 +336,16 @@ class LivePianoEngine:
         self._sounding.clear()
 
     def _cut_sound(self, offset: int) -> None:
-        """Cuts everything that sounds (jump, loop, another source): notes, pedal and resonance tails."""
+        """Cuts everything that sounds (jump, loop, another source): notes, pedal, bend and resonance tails."""
         self._release_notes(offset)
         self._set_pedal(offset, False)
+        self._set_bend(offset, 0)
         self.synth.send_cc(offset, ALL_SOUND_OFF_CONTROLLER, 0)
 
     def _restart_at(self, position: float) -> None:
         self._cut_sound(0)
         self._set_pedal(0, self._events.is_pedal_down(position))
+        self._set_bend(0, self._events.bend_at(position))
         self._cursor = position
 
     def _write_output(self, output: np.ndarray, frames: int) -> None:

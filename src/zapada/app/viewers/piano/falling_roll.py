@@ -12,6 +12,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, new_layer, outline_rects, premultiplied
 from zapada.app.ui.live_text import bind_tooltip, translate
 from zapada.app.ui.note_gaps import trim_repeated_notes
+from zapada.app.viewers.glide_lines import add_glide_lines, glide_rects
 from zapada.app.viewers.note_index import HAND_UNKNOWN, VisibleNotes, transposed_key_index
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -385,11 +386,27 @@ class FallingRollScene(VisualScene, NoteEditingScene):
         if grown is not None:
             batch.add_shapes(grown, premultiplied(theme.NOTE_OUTLINE), radius=quads.radii + theme.note_outline_width())
         batch.add_shapes(quads.rects, colors, radius=quads.radii)
+        self._add_glides(batch, index, now)
         if len(quads.glow_rects):
             height = float(self.height())
             batch.add_shapes(quads.glow_rects, np.zeros_like(quads.glow_colors), colors1=quads.glow_colors,
                              gradient=np.tile([height - GLOW_HEIGHT, height], (len(quads.glow_rects), 1)))
         self._add_fingers(batch, index, positions[quads.kept], quads.rects)
+
+    def _add_glides(self, batch: QuadBatch, index, now: float) -> None:
+        """The glides of the source: the real curve from the note they leave to the one they reach, across the key
+        columns as it falls."""
+        columns = self._key_columns()
+        centers = columns.x + columns.width / 2.0
+        keys = np.arange(len(centers))
+        height = float(self.height())
+
+        def to_point(times: np.ndarray, pitches: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            xs = np.interp(pitches + self.transpose_semitones - LOWEST_PITCH, keys, centers)
+            return xs, height - (times - now) * height / self._lookahead
+
+        add_glide_lines(batch, glide_rects(index.glides, now, now + self._lookahead, to_point, is_vertical=True),
+                        QRectF(0.0, 0.0, float(self.width()), height))
 
     def _add_fingers(self, batch: QuadBatch, index, positions: np.ndarray, rects: np.ndarray) -> None:
         """The suggested finger at the bottom edge of each note, where it is played."""

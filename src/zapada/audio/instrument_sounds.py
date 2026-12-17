@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import re
 import shutil
 import tempfile
 from dataclasses import dataclass, replace
@@ -32,6 +33,7 @@ from zapada.instruments.model import FAMILIES
 from zapada.instruments.percussion_sounds import playback_note
 from zapada.runtime import locations, sound_downloads
 from zapada.runtime.sound_downloads import SoundPack
+from zapada.transcription.notes_io import BEND_RANGE_SEMITONES
 
 PIANO_SAMPLED_SOUND = "piano/salamander-grand-piano-v3/SalamanderGrandPianoV3.sfz"
 
@@ -312,6 +314,12 @@ def sampled_note(sound: InstrumentSound, pitch: int) -> int:
 
 
 RAM_PRELOAD_HINT = "<control>\nhint_ram_based=1\n"
+# sfizz ignores the MIDI pitch bend range (RPN 0): the SFZ's bend_up and bend_down say how far the pitch wheel bends
+# (200 cents by default). They are set to the range of the glides' MIDI (notes_io.BEND_RANGE_SEMITONES) on every
+# header of the root SFZ, in place of the library's own.
+BEND_RANGE_OPCODES = f"bend_up={BEND_RANGE_SEMITONES * 100} bend_down={-BEND_RANGE_SEMITONES * 100}"
+BEND_OPCODE = re.compile(r"\bbend_(?:up|down)=\S+")
+BEND_HEADER = re.compile(r"<(?:global|master|group|region)>")
 logger = logging.getLogger(__name__)
 
 
@@ -342,12 +350,13 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
               is_ram_based: bool = True) -> Path:
     """The SFZ ready for sfizz, built in `scratch` with the root SFZ, its siblings (files and folders) and the
     neighboring folders of its folder linked, because SFZs include each other by paths relative to the root file and
-    some look for the samples in `../<folder>`. Two changes to the text:
+    some look for the samples in `../<folder>`. Changes to the text:
 
     - `hint_ram_based=1` loads the samples whole into memory. By default sfizz only reads the start of each one (8192
       frames) and the rest in a background thread; `sfizz_render` does not wait for that thread, so with the machine
       loaded a note could be cut at 0.19 s and come out at another pitch. With the whole sample the audio does not
       depend on the clock.
+    - The pitch bend range of the glides on every header (`with_bend_range`): sfizz does not read it from the MIDI.
     - The Karoryfer libraries expect the `$sample_dir` variable that Sforzando provides: it is defined with their
       `samples_dir`.
     - A percussion kit is written from its pieces (zapada.audio.percussion_kits), in place of its anchor SFZ, with the
@@ -403,7 +412,12 @@ def _build_staged_sfz(sound: ResolvedSound, staged_root: Path, is_ram_based: boo
         sounds = sounds_dir(environ)
         link_kit_samples(kit, sounds, staged_root / KIT_SAMPLES_DIR, link_path)
         text = kit_sfz_text(kit, sounds, sound.sfz if kit.has_base else None)
-    root.write_text(preamble + text, encoding="utf-8")
+    root.write_text(preamble + with_bend_range(text), encoding="utf-8")
+
+
+def with_bend_range(text: str) -> str:
+    """The SFZ text with the glides' pitch bend range on each of its headers (BEND_RANGE_OPCODES)."""
+    return BEND_HEADER.sub(lambda header: f"{header.group(0)} {BEND_RANGE_OPCODES}\n", BEND_OPCODE.sub("", text))
 
 
 def sounds_dir(environ: dict[str, str] | None = None) -> Path:

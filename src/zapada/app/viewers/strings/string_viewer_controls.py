@@ -57,6 +57,7 @@ from zapada.instruments.string_notes import (
 )
 from zapada.instruments.tablature import instrument_neck
 from zapada.score.harmony import CapoSuggestion, Key, suggest_capo
+from zapada.transcription.glides import GlidePaths
 from zapada.works.view_state import (
     CAPO_VIEWERS,
     MAX_CAPO_FRET,
@@ -99,15 +100,16 @@ def build_string_scene(viewer: str, instrument: Instrument, settings: StringView
     read with its instrument and its options; `harmony` are the notes of the work that go with the bass. Used by the
     viewer on screen and the video export (`video_frames`)."""
     kind = STRING_VIEWER_KINDS[viewer]
+    glides = GlidePaths() if index is None else index.glides.shifted(transpose)
     if kind == BOWED_KIND:
         notes = StringNotes() if index is None else build_bowed_notes(
             index.starts, index.ends, index.pitches, instrument, transpose, settings.position, index.velocities)
-        return StringScene(notes, instrument.strings, 0, 0, True)
+        return StringScene(notes, instrument.strings, 0, 0, True, glides=glides)
     capo = settings.capo if kind in (GUITAR_KIND, UKULELE_KIND) else 0
     neck = instrument_neck(instrument, tuning_of(instrument, settings.tuning), capo, position_zone(settings.position))
     notes = StringNotes() if index is None else build_fretted_notes(
         index.starts, index.ends, index.pitches, instrument, transpose, neck, index.velocities)
-    scene = StringScene(notes, neck.tuning, neck.capo, neck.frets, not instrument.frets)
+    scene = StringScene(notes, neck.tuning, neck.capo, neck.frets, not instrument.frets, glides=glides)
     if kind == BASS_KIND and harmony is not None and harmony is not index:
         scene.harmony = build_harmony(harmony.starts, harmony.ends, harmony.pitches, transpose)
     if kind == UKULELE_KIND:

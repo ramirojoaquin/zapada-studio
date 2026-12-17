@@ -109,9 +109,11 @@ class FakeEngine:
     if it is, answers like Basic Pitch."""
 
     def __init__(self, events: list[dict], curve: dict | None = None, polyphony: float | None = None,
-                 events_by_engine: dict[str, list[dict]] | None = None) -> None:
+                 events_by_engine: dict[str, list[dict]] | None = None,
+                 curves_by_engine: dict[str, dict] | None = None) -> None:
         self.events = events
         self.curve = curve
+        self.curves_by_engine = curves_by_engine or {}
         self.polyphony = polyphony
         self.events_by_engine = events_by_engine or {}
         self.calls: list[tuple[Path, bool]] = []
@@ -131,7 +133,7 @@ class FakeEngine:
         payload |= {"engine": engine, "engine_version": ENGINE_VERSIONS[engine],
                     "events": self.events_by_engine.get(engine, self.events)}
         if request.has_curve:
-            payload["pitch_curve"] = self.curve
+            payload["pitch_curve"] = self.curves_by_engine.get(engine, self.curve)
         return payload
 
 
@@ -288,6 +290,51 @@ def test_a_voice_track_also_saves_its_pitch_curve_inside_the_range(tmp_path):
     assert engine.calls[0][1] is True
     document = json.loads(paths.notes_file("track-lead_vocals").read_text(encoding="utf-8"))
     assert document["pitch_curve"] == {"start": 0.0, "step": 0.0232, "midi": [None, 60.2, None]}
+
+
+def gliding_curve(source: int, target: int) -> dict:
+    """A SwiftF0 curve: `source` held 0.6 s, a smooth glide of 0.3 s and `target` held 0.6 s."""
+    glide = source + (target - source) * (1 - np.cos(np.linspace(0, np.pi, 21)[1:-1])) / 2
+    values = np.concatenate([np.full(38, float(source)), glide, np.full(38, float(target))])
+    return {"start": 0.0, "step": 0.016, "midi": [round(float(value), 2) for value in values]}
+
+
+def test_a_part_that_can_glide_keeps_swift_f0_curve_and_its_glides_whichever_engine_is_active(tmp_path):
+    paths = make_work(tmp_path / "work", {"bass": -20.0})
+    swift_curve = gliding_curve(40, 45)
+    engine = FakeEngine([raw(40, 0.0, 0.7), raw(45, 0.75, 1.4)],
+                        curves_by_engine={"swift-f0": swift_curve,
+                                          "basic-pitch": {"start": 0.0, "step": 0.0232, "midi": [41.0]}})
+    write_played(paths.stems_dir / "bass.flac", engine.events)
+    transcribe_track(paths.root, "bass", "double-bass", ProgressReporter(io.StringIO()), engine)
+    assert [(request.engine, request.has_curve) for request in engine.requests] == [
+        ("swift-f0", True), ("basic-pitch", True)]
+    entry = transcribe_track(paths.root, "bass", "double-bass", ProgressReporter(io.StringIO()), engine,
+                             "basic-pitch")
+    # The earlier SwiftF0 curve serves: SwiftF0 does not run again.
+    assert entry["engine"] == "basic-pitch"
+    assert [request.engine for request in engine.requests[2:]] == ["basic-pitch"]
+    document = json.loads(paths.notes_file("track-bass").read_text(encoding="utf-8"))
+    assert document["pitch_curve"] == swift_curve
+    glide = document["notes"][0]["glide"]
+    assert (document["notes"][0]["pitch"], glide["from"], glide["to"]) == (40, 40, 45)
+    assert 0.5 < glide["start"] < glide["end"] < 1.0 and "glide" not in document["notes"][1]
+    candidates = json.loads(paths.midi_dir.joinpath("track-bass.basic-pitch.candidates.json").read_text("utf-8"))
+    assert candidates["pitch_curve"] == swift_curve and candidates["glides"] == [glide]
+    messages = list(mido.MidiFile(str(paths.midi_file("track-bass"))).tracks[1])
+    assert [(message.control, message.value) for message in messages[:6]] == [
+        (101, 0), (100, 0), (6, 12), (38, 0), (101, 127), (100, 127)]
+    bends = [message.pitch for message in messages if message.type == "pitchwheel"]
+    assert max(bends) > 0 and bends[-1] == 0
+
+
+def test_a_part_that_cannot_glide_keeps_no_curve_nor_glides(tmp_path):
+    paths = make_work(tmp_path / "work", {"bass": -20.0})
+    engine = FakeEngine([raw(40, 0.0, 0.7), raw(45, 0.75, 1.4)], gliding_curve(40, 45))
+    write_played(paths.stems_dir / "bass.flac", engine.events)
+    transcribe_track(paths.root, "bass", "bass-4-string", ProgressReporter(io.StringIO()), engine)
+    document = json.loads(paths.notes_file("track-bass").read_text(encoding="utf-8"))
+    assert "pitch_curve" not in document and all("glide" not in entry for entry in document["notes"])
 
 
 def test_a_guitar_track_keeps_its_chords(tmp_path):
@@ -546,7 +593,8 @@ def test_a_curated_unit_of_other_is_transcribed_from_its_file_and_keeps_its_orig
     write_played(paths.stems_dir / "heads" / "other" / "saxophone.flac", engine.events, seconds=1.0)
     entry = transcribe_track(paths.root, "other/saxophone", "alto-sax", ProgressReporter(io.StringIO()), engine)
     unit_file = paths.stems_dir / "heads" / "other" / "saxophone.flac"
-    assert engine.calls == [(unit_file, False)] * 2
+    # A saxophone can glide: every engine is asked for the pitch curve.
+    assert engine.calls == [(unit_file, True)] * 2
     assert [(request.engine, request.checks_section) for request in engine.requests] == [("basic-pitch", True),
                                                                                          ("swift-f0", False)]
     assert entry["source"] == "track-other-saxophone"

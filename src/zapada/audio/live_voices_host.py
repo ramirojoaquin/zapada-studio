@@ -23,7 +23,7 @@ import soundfile
 from zapada.audio.audio_output import SAMPLE_RATE, SoundDeviceOutput, limit_realtime_cpu
 from zapada.audio.host_loop import serve_connection
 from zapada.audio.instrument_sounds import PIANO_SAMPLED_SOUND, stage_sfz
-from zapada.audio.live_piano import BLOCK_FRAMES, EVENT_NOTE_OFF, EVENT_NOTE_ON, PianoEvents
+from zapada.audio.live_piano import BLOCK_FRAMES, EVENT_BEND, EVENT_NOTE_OFF, EVENT_NOTE_ON, PianoEvents
 from zapada.audio.live_piano_host import PRELOAD_FRAMES, MirroredClock
 from zapada.audio.live_voices import (
     LIVE_VOICE_POLYPHONY,
@@ -121,6 +121,8 @@ def render_energy(synth, events: PianoEvents, limit_frames: int | None) -> tuple
                 synth.send_note_on(offset, value, int(events.velocities[index]))
             elif kind == EVENT_NOTE_OFF:
                 synth.send_note_off(offset, value)
+            elif kind == EVENT_BEND:
+                synth.send_pitch_wheel(offset, value)
             else:
                 synth.send_cc(offset, SUSTAIN_CONTROLLER, value)
         synth.render_block(channels, count)

@@ -39,6 +39,7 @@ from zapada.app.ui.gpu import (
 )
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.note_gaps import trim_repeated_notes
+from zapada.app.viewers.glide_lines import add_glide_lines, glide_rects
 from zapada.app.viewers.note_index import (
     BLACK_KEY_SHARE,
     HAND_LEFT,
@@ -50,6 +51,7 @@ from zapada.app.viewers.note_index import (
 )
 from zapada.app.viewers.time_window import count_marks, falling_lookahead, window_bounds
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, UNIT_LAYOUT, is_black_key
+from zapada.transcription.glides import GlidePaths
 from zapada.works.view_state import ROLL_MODES
 
 SCROLL, FALLING = ROLL_MODES
@@ -135,7 +137,8 @@ class RollNotes:
     Optional, per note: `labels`, the fingering written inside the block ("1-3", "4", "-4'", a button or a fret);
     `details`, what the tooltip adds to it (the string of a fret); `harmonics`, the harmonic number of a brass note (0
     if unknown); `colors`, an RGBA that replaces the tone of the line (0 keeps it: the bellows direction of the
-    bandoneon). Per line, `titles` names each one in the legend (Trumpet 2)."""
+    bandoneon). Per line, `titles` names each one in the legend (Trumpet 2). `glides`, the glides of the notes
+    (drawn over them as their real curve)."""
 
     starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
@@ -149,6 +152,7 @@ class RollNotes:
     harmonics: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int16))
     colors: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.uint32))
     titles: tuple[str, ...] = ()
+    glides: GlidePaths = field(default_factory=GlidePaths)
 
     def __len__(self) -> int:
         return len(self.starts)
@@ -159,7 +163,8 @@ class RollNotes:
 
 
 def build_roll_lane_notes(starts, ends, pitches, lines, tones: tuple[QColor, ...], velocities=None,
-                          labels=(), details=(), harmonics=None, colors=None, titles=()) -> RollNotes:
+                          labels=(), details=(), harmonics=None, colors=None, titles=(),
+                          glides: GlidePaths | None = None) -> RollNotes:
     """`RollNotes` sorted by start from lists or arrays; the optional per note values follow the same order."""
     starts = np.asarray(starts, dtype=np.float64)
     order = np.argsort(starts, kind="stable")
@@ -172,7 +177,8 @@ def build_roll_lane_notes(starts, ends, pitches, lines, tones: tuple[QColor, ...
                      velocities.astype(np.int16)[order], np.asarray(lines, dtype=np.int32)[order],
                      tuple(QColor(tone) for tone in tones), longest,
                      tuple(labels[index] for index in order) if labels else (),
-                     tuple(details[index] for index in order) if details else (), harmonics, colors, tuple(titles))
+                     tuple(details[index] for index in order) if details else (), harmonics, colors, tuple(titles),
+                     GlidePaths() if glides is None else glides)
 
 
 # Layout of Scroll, without drawing.
@@ -575,6 +581,8 @@ class RollLane:
             self._add_note_outlines(batch, rects, plot, ratio)
             self._add_snapped(batch, rects, self._colors(visible, notes.lines[positions], now, positions), plot,
                               ratio, NOTE_RADIUS)
+            self._paint_scroll_glides(batch, plot, start, start + plot.width() / seconds_to_x, seconds_to_x,
+                                      row_height)
             coming = next_positions(visible.starts, notes.lines[positions], now)
             if len(coming):
                 frames = frame_rects(rects[coming], NEXT_FRAME_GAP, NEXT_FRAME_WIDTH)
@@ -589,6 +597,15 @@ class RollLane:
         if self.show_help:
             self._paint_help(batch, plot, ratio)
         self._paint_side_keys(batch, rect, plot, pitches, tops, row_height, now, positions, ratio)
+
+    def _paint_scroll_glides(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float,
+                             row_height: float) -> None:
+        """The glides over the notes: the real curve from the note they leave to the one they reach."""
+        def to_point(times: np.ndarray, pitches: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            return (time_x(times, start, plot.left(), seconds_to_x),
+                    pitch_top(pitches + self.transpose, self._high, plot.top(), row_height) + row_height / 2.0)
+
+        add_glide_lines(batch, glide_rects(self.notes.glides, start, end, to_point), plot)
 
     def _paint_grid(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float,
                     ratio: float) -> None:
@@ -743,6 +760,14 @@ class RollLane:
             colors = self._colors(visible, lines_of, now)
             self._add_note_outlines(batch, rects[inside], plot, ratio)
             self._add_snapped(batch, rects[inside], colors[inside], plot, ratio, NOTE_RADIUS)
+            centers = xs + widths / 2.0
+
+            def to_point(times: np.ndarray, pitches: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+                return (np.interp(pitches + self.transpose - self._low, np.arange(len(centers)), centers),
+                        plot.bottom() - (times - now) * pixels_per_second)
+
+            add_glide_lines(batch, glide_rects(self.notes.glides, now, now + lookahead, to_point, is_vertical=True),
+                            plot)
         self._add_snapped(batch, np.array([[plot.left(), plot.bottom() - 1.0, plot.width(), 1.0]]),
                           premultiplied(theme.DANGER), plot, ratio)
         self._paint_bottom_keys(batch, rect, plot, pitches, xs, widths, is_black, now, ratio)

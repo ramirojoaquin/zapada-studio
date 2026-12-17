@@ -38,6 +38,9 @@ class FakeSynth:
     def send_cc(self, delay: int, controller: int, value: int) -> None:
         self.messages.append(("cc", self.rendered_frames + delay, controller, value))
 
+    def send_pitch_wheel(self, delay: int, value: int) -> None:
+        self.messages.append(("bend", self.rendered_frames + delay, value, 0))
+
     def render_block(self, channels, frames: int) -> None:
         for channel in range(2):
             np.ctypeslib.as_array(channels[channel], shape=(frames,))[:] = self.level
@@ -203,6 +206,24 @@ def test_without_events_it_plays_nothing():
     engine = LivePianoEngine(synth, clock)
     render_offline(engine, clock, 0.5)
     assert synth.of_kind("on") == []
+
+
+def test_the_bends_of_a_glide_play_at_their_samples_and_a_jump_resumes_at_the_bend_in_force():
+    synth, clock = FakeSynth(), FakeClock()
+    engine = LivePianoEngine(synth, clock)
+    bends = (np.array([0.5, 0.6, 0.7, 1.0]), np.array([0, 2000, 4000, 0]))
+    engine.post_events(build_piano_events(np.array([0.0, 0.7]), np.array([0.7, 1.5]), np.array([60, 65]),
+                                          np.array([80, 80]), [], bends))
+    engine.post_gain(1.0)
+    render_offline(engine, clock, 1.2)
+    assert [(message[2], round(message[1] / SAMPLE_RATE, 2)) for message in synth.of_kind("bend")] == [
+        (2000, 0.6), (4000, 0.7), (0, 1.0)]
+    on_65 = next(index for index, message in enumerate(synth.messages) if message[:1] == ("on",) and message[2] == 65)
+    assert synth.messages[on_65 - 1][0] == "bend"
+    stamp = 1.2
+    clock.set(0.65, stamp)
+    render_offline(engine, clock, 0.02, stamp)
+    assert synth.of_kind("bend")[-1][2] == 2000
 
 
 # Real synthesizer: libsfizz and the open piano installed by zapada-studio install-piano-sound.

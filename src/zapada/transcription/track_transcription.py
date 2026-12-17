@@ -16,8 +16,10 @@ its separated track (docs/app.md, "Solo instrument"). By instrument:
 - With pitch: the engine of the instrument family (`track_notes.transcription_engine`: SwiftF0 with its segmentation,
   Basic Pitch, Transkun or YourMT3), each in its own subprocess (engines/pitch, engines/transkun or engines/yourmt3)
   whose progress events are forwarded; here the notes outside the instrument range are dropped, monophonic
-  instruments keep a single voice and the amplitude becomes MIDI velocity. Voices add the continuous pitch curve
- . Every note the engine gave is scored by the presence check (zapada.transcription.note_presence)
+  instruments keep a single voice and the amplitude becomes MIDI velocity. The one-line parts that can glide (voices,
+  bowed strings, slide trombones..., `Instrument.can_glide`) keep SwiftF0's continuous pitch curve, whichever engine is
+  active (SwiftF0 runs for it if it is not a candidate), and its glides (zapada.transcription.glides). Every note
+  the engine gave is scored by the presence check (zapada.transcription.note_presence)
   instead of being discarded: notes where the track is silent, echoes of another track (backing vocals of the lead,
   a curated unit of its parent Other) and separation noise score low. All of them are kept with their score in
   `track-<track>.<engine>.candidates.json` (zapada.transcription.note_choices), so the person can move the
@@ -65,6 +67,7 @@ from zapada.separation.stem_curation import StemCuration, is_stem_kept, read_ste
 from zapada.transcription import drum_hits, percussion_hits, percussion_outputs, section_split
 from zapada.transcription.engine_choice import EngineScore, analyze_track, choose_engine, score_engine
 from zapada.transcription.engine_levels import LEVEL_KEY, event_level
+from zapada.transcription.glides import Glide, detect_glides
 from zapada.transcription.held_notes import join_held_notes
 from zapada.transcription.note_choices import (
     DEFAULT_SENSITIVITY,
@@ -111,6 +114,7 @@ from zapada.transcription.track_notes import (
     ORIGIN_PERCUSSION_TRACKS,
     ORIGIN_STEM,
     PERCUSSION_HITS,
+    SWIFT_F0,
     TRANSKUN,
     UNKNOWN_INSTRUMENT_PROFILE,
     YOURMT3,
@@ -160,8 +164,8 @@ SHARED_READS = SharedReads()
 @dataclass(frozen=True)
 class EngineRequest:
     """What a note engine needs: which one (`track_notes.transcription_engine`), the track, the output JSON, the sheet's
-    range (SwiftF0 searches the pitch only there), whether the pitch curve is requested (voices) and whether it first
-    measures if the track is a section (`track_notes.can_be_section`)."""
+    range (SwiftF0 searches the pitch only there), whether the pitch curve is requested (the parts that can glide) and
+    whether it first measures if the track is a section (`track_notes.can_be_section`)."""
 
     engine: str
     audio: Path
@@ -556,19 +560,22 @@ class EngineRun:
 
 def run_engines(instrument: Instrument, track: str, audio: Path, mode: str, requested: str | None,
                 user_engine: str | None, polyphony: object, has_curve: bool, note_engine: NoteEngine,
-                reporter: ProgressReporter) -> tuple[list[EngineRun], object]:
+                reporter: ProgressReporter, needs_curve_engine: bool = False) -> tuple[list[EngineRun], object]:
     """Runs the requested engine, or the sheet's candidates (`track_notes.engine_candidates`, plus the engine the
     person chose earlier, `user_engine`), and returns what each one wrote with the measured polyphony. A curated head
     that can be a section (`track_notes.can_be_section`) is first measured by Basic Pitch with --section-check: a
     section keeps only Basic Pitch, because SwiftF0 follows one pitch and YourMT3 does not separate the voices of a
     section (docs/app.md, "YourMT3 on the bowed strings"). Asked for SwiftF0, YourMT3 or Transkun, the track is not
-    measured and the earlier measure stays."""
+    measured and the earlier measure stays. With `needs_curve_engine` (a part that can glide without an earlier SwiftF0
+    curve) SwiftF0 runs too, for its pitch curve."""
     if requested is not None:
         engines_to_run = [requested]
     else:
         engines_to_run = list(engine_candidates(instrument))
         if user_engine is not None and user_engine not in engines_to_run:
             engines_to_run.append(user_engine)
+    if needs_curve_engine and SWIFT_F0 not in engines_to_run and not is_measured_section(polyphony):
+        engines_to_run.append(SWIFT_F0)
     checks_section = can_be_section(instrument, track) and BASIC_PITCH in engines_to_run
     runs: list[EngineRun] = []
     with tempfile.TemporaryDirectory(prefix="zapada-notes-") as scratch:
@@ -592,19 +599,63 @@ def run_engines(instrument: Instrument, track: str, audio: Path, mode: str, requ
 
 
 def build_candidates(paths: WorkPaths, track: str, instrument: Instrument, run: EngineRun, audio: Path,
-                     samples: np.ndarray, track_audio: TrackAudio, has_curve: bool) -> NoteCandidates:
+                     samples: np.ndarray, track_audio: TrackAudio, track_curve: TrackCurve) -> NoteCandidates:
     """An engine's notes inside the instrument range, the pieces of its held notes joined (held_notes, over the
-    track's mono `samples`), scored by the presence check, as candidates."""
+    track's mono `samples`), scored by the presence check, as candidates, with the track's pitch curve and glides (or
+    the engine's own curve, a voice's Basic Pitch contour, when the track has no SwiftF0 curve)."""
     notes, dropped = filter_range(events_to_notes(run.raw["events"]), instrument.range_low, instrument.range_high)
     notes = join_held_notes(notes, samples)
     scores = check_presence(paths, track, audio, track_audio, instrument, notes)
-    pitch_curve = None
-    if has_curve and run.raw.get("pitch_curve") is not None:
-        pitch_curve = limit_curve(run.raw["pitch_curve"], instrument.range_low, instrument.range_high)
+    if track_curve.curve is None and track_curve.is_wanted and run.mode == MONOPHONIC:
+        track_curve = curve_of_track(engine_curve(run, instrument), track_curve.is_wanted)
+    curve = track_curve.curve if run.mode == MONOPHONIC else None
     kept, discarded = split_candidates(notes, scores)
     return NoteCandidates(track_source(track), run.engine, str(run.raw.get("engine_version", "")), instrument.id,
                           run.mode, dropped, run.seconds, datetime.now().replace(microsecond=0).isoformat(), kept,
-                          discarded, pitch_curve)
+                          discarded, curve, track_curve.glides if curve is not None else ())
+
+
+@dataclass(frozen=True)
+class TrackCurve:
+    """The pitch curve a track keeps (SwiftF0's, limited to the sheet's range) and its glides; `is_wanted` says whether
+    the part keeps one at all (a one-line part that can glide)."""
+
+    curve: dict | None
+    glides: tuple[Glide, ...]
+    is_wanted: bool
+
+
+def engine_curve(run: EngineRun, instrument: Instrument) -> dict | None:
+    """The pitch curve an engine wrote, limited to the sheet's range; None if it wrote none."""
+    curve = run.raw.get("pitch_curve")
+    return limit_curve(curve, instrument.range_low, instrument.range_high) if isinstance(curve, dict) else None
+
+
+def curve_of_track(curve: dict | None, is_wanted: bool) -> TrackCurve:
+    return TrackCurve(curve, tuple(detect_glides(curve)), is_wanted)
+
+
+def find_track_curve(paths: WorkPaths, instrument: Instrument, runs: list[EngineRun], records: dict,
+                     is_wanted: bool) -> TrackCurve:
+    """The track's pitch curve: SwiftF0's from this transcription, or from its earlier candidates; without either,
+    none here (each engine may still bring its own, `build_candidates`)."""
+    if not is_wanted:
+        return TrackCurve(None, (), False)
+    swift = next((run for run in runs if run.engine == SWIFT_F0 and run.mode == MONOPHONIC), None)
+    curve = engine_curve(swift, instrument) if swift is not None else earlier_swift_curve(paths, records)
+    return curve_of_track(curve, True)
+
+
+def earlier_swift_curve(paths: WorkPaths, records: dict) -> dict | None:
+    """The pitch curve of the track's earlier SwiftF0 candidates, None if there are none or they have no curve."""
+    record = records.get(SWIFT_F0)
+    if not isinstance(record, dict) or not isinstance(record.get("file"), str):
+        return None
+    try:
+        return read_candidates(resolve_work_path(paths.root, record["file"])).pitch_curve
+    except CodedError as error:
+        LOGGER.warning("The earlier SwiftF0 curve of %s cannot be read: %s", paths.root, error)
+        return None
 
 
 def earlier_candidates(paths: WorkPaths, records: dict, fresh: dict[str, NoteCandidates]) -> dict[str, NoteCandidates]:
@@ -639,9 +690,14 @@ def section_engines(instrument: Instrument, polyphony: object) -> tuple[str, ...
     """The engines that run on a sheet by themselves, in the order of its prior: only Basic Pitch on a measured section
     (SwiftF0 follows one pitch and YourMT3 does not separate the voices, docs/app.md, "YourMT3 on the bowed
     strings")."""
-    if isinstance(polyphony, int | float) and is_section(polyphony):
+    if is_measured_section(polyphony):
         return (BASIC_PITCH,)
     return engine_candidates(instrument)
+
+
+def is_measured_section(polyphony: object) -> bool:
+    """Whether a measured polyphony (None if the track was not measured) says the track is a section."""
+    return isinstance(polyphony, int | float) and is_section(polyphony)
 
 
 def decide_engine(instrument: Instrument, requested: str | None, previous: dict, scores: dict[str, EngineScore],
@@ -678,16 +734,18 @@ def transcribe_pitched_track(paths: WorkPaths, track: str, instrument: Instrumen
     the presence check and kept as candidates; with 2 engines or more, each one scored against the track's audio and
     the best one chosen (`decide_engine`). The active notes are those of the active engine seen with the track's
     sensitivity. A section instrument is then split into its lines."""
-    has_curve = instrument.family == "voice" and mode == MONOPHONIC
+    has_curve = instrument.can_glide and mode == MONOPHONIC
     audio = stem_files[track]
-    runs, polyphony = run_engines(instrument, track, audio, mode, requested, user_chosen_engine(previous),
-                                  previous.get("polyphony"), has_curve, note_engine, reporter)
     sensitivity, records = previous_choices(previous)
+    needs_curve_engine = has_curve and (requested is None or earlier_swift_curve(paths, records) is None)
+    runs, polyphony = run_engines(instrument, track, audio, mode, requested, user_chosen_engine(previous),
+                                  previous.get("polyphony"), has_curve, note_engine, reporter, needs_curve_engine)
     with reporter.step("check-presence"):
         samples = read_mono(audio)
         track_audio = analyze_samples(samples)
+        track_curve = find_track_curve(paths, instrument, runs, records, has_curve)
         fresh = {run.engine: build_candidates(paths, track, instrument, run, audio, samples, track_audio,
-                                              has_curve)
+                                              track_curve)
                  for run in runs}
     reporter.device("choose-engine", CPU_DEVICE)
     with reporter.step("choose-engine"):

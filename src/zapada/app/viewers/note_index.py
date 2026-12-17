@@ -1,12 +1,13 @@
 """Index of notes sorted by start to draw only the visible window, with the hand of each note."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
 from zapada.instruments.keyboard_geometry import KEY_COUNT, LOWEST_PITCH
 from zapada.instruments.piano_fingering import suggest_fingering
+from zapada.transcription.glides import GLIDE_KEY, GlidePaths, build_glide_paths, parse_glide
 
 HAND_UNKNOWN = 0
 HAND_RIGHT = 1
@@ -69,18 +70,20 @@ class VisibleNotes:
 @dataclass(frozen=True)
 class NoteArrays:
     """Notes sorted by (start, pitch) in arrays: built once, in another process if needed, and cheap to send back
-    (numpy copies in one go, without a Python object per note)."""
+    (numpy copies in one go, without a Python object per note), with their glides."""
 
     starts: np.ndarray
     ends: np.ndarray
     pitches: np.ndarray
     velocities: np.ndarray
     hands: np.ndarray
+    glides: GlidePaths = field(default_factory=GlidePaths)
 
 
 def build_note_arrays(notes: list[dict]) -> NoteArrays:
     """velocity 0 means unknown; the hand, HAND_UNKNOWN if the note does not carry it."""
     ordered = sorted(notes, key=lambda note: (note["start"], note["pitch"]))
+    glides = [glide for note in ordered if (glide := parse_glide(note.get(GLIDE_KEY))) is not None]
     return NoteArrays(
         starts=np.array([note["start"] for note in ordered], dtype=np.float64),
         ends=np.array([note["end"] for note in ordered], dtype=np.float64),
@@ -88,11 +91,12 @@ def build_note_arrays(notes: list[dict]) -> NoteArrays:
         velocities=np.array([0 if note.get("velocity") is None else note["velocity"] for note in ordered],
                             dtype=np.int16),
         hands=np.array([HAND_CODES.get(note.get("hand"), HAND_UNKNOWN) for note in ordered], dtype=np.int8),
+        glides=build_glide_paths(glides),
     )
 
 
 class NoteIndex:
-    """Notes in numpy arrays sorted by start; velocity 0 means unknown."""
+    """Notes in numpy arrays sorted by start, with their glides; velocity 0 means unknown."""
 
     def __init__(self, notes: list[dict]) -> None:
         self._assign(build_note_arrays(notes))
@@ -108,6 +112,7 @@ class NoteIndex:
         self.ends = arrays.ends
         self.pitches = arrays.pitches
         self.velocities = arrays.velocities
+        self.glides = arrays.glides
         self.longest_duration = float((self.ends - self.starts).max()) if len(self.starts) else 0.0
 
     def __len__(self) -> int:

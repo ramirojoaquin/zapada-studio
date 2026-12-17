@@ -21,6 +21,7 @@ from zapada.app.ui.gpu import (
     premultiplied,
     snap_rects,
 )
+from zapada.app.viewers.glide_lines import add_glide_lines, glide_rects
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, NoteIndex, pitch_name
 from zapada.app.viewers.piano.finger_labels import (
     DIGIT_WIDTH,
@@ -50,6 +51,7 @@ from zapada.app.viewers.time_window import window_bounds
 from zapada.app.viewers.viewer_engine import OffscreenSurface, RollLaneScene
 from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments.keyboard_geometry import HIGHEST_PITCH, KEY_COUNT, LOWEST_PITCH, is_black_key
+from zapada.transcription.glides import join_glide_paths
 from zapada.works.view_state import DEFAULT_NOTES_VISIBLE, DEFAULT_SPECTROGRAM_OPACITY_PERCENT
 
 # Width of the keyboard column: the whole name of a source ("Separated piano", "Lead guitar") fits at 10 px.
@@ -175,7 +177,8 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
             join([index.starts for index in indexes], np.float64), join([index.ends for index in indexes], np.float64),
             join([index.pitches for index in indexes], np.int16), join(lines, np.int32),
             tuple(layer.color for layer in self.layers), join([index.velocities for index in indexes], np.int16),
-            titles=tuple(layer.name for layer in self.layers) if len(self.layers) > 1 else ()))
+            titles=tuple(layer.name for layer in self.layers) if len(self.layers) > 1 else (),
+            glides=join_glide_paths([index.glides for index in indexes])))
 
     def roll_rect(self) -> QRectF:
         return QRectF(0.0, 0.0, float(self.width()), float(self.height()))
@@ -360,8 +363,18 @@ class PianoRollScene(ScrollingScene, RollLaneScene, NoteEditingScene):
         if grown is not None:
             self._add_snapped(batch, grown, premultiplied(theme.NOTE_OUTLINE), plot)
         self._add_snapped(batch, rects, colors, plot)
+        self._add_glides(batch, layer, plot, start, end, seconds_to_x, row_height)
         if layer.is_hand_colored:
             self._add_fingers(batch, layer, positions, rects, plot)
+
+    def _add_glides(self, batch: QuadBatch, layer: RollLayer, plot: QRectF, start: float, end: float,
+                    seconds_to_x: float, row_height: float) -> None:
+        """The glides of the layer: the real curve from the note they leave to the one they reach, over the rows."""
+        def to_point(times: np.ndarray, pitches: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            rows = HIGHEST_PITCH - pitches - self.transpose_semitones
+            return plot.left() + (times - start) * seconds_to_x, plot.top() + rows * row_height + row_height / 2.0
+
+        add_glide_lines(batch, glide_rects(layer.index.glides, start, end, to_point), plot)
 
     def _add_fingers(self, batch: QuadBatch, layer: RollLayer, positions: np.ndarray, rects: np.ndarray,
                      plot: QRectF) -> None:

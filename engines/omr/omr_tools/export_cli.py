@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from omr_tools.grid import DUPLE_DIVISIONS, QuantizedNote, beat_position, quantize_notes
+from omr_tools.grid import DUPLE_DIVISIONS, beat_position, quantize_notes
 from omr_tools.musicxml_finish import (
     FULL_SCORE_STAFF_MM,
     PAPER_SIZES_MM,
@@ -169,8 +169,7 @@ def export_inputs(planned: list[PlannedPart], loaded: LoadedWork, grid: BarGrid)
             notes = cleaned_notes([dict(note, pitch=entry.fit_pitch(note["pitch"])) for note in notes], grid.beats)
             divisions = grid_divisions(notes, grid.beats)
         quantized = quantize_notes(notes, grid.beats, divisions)
-        inputs.append(ExportInput(entry, [QuantizedNote(each.pitch, each.start, each.end, each.velocity, each.hand,
-                                                        each.lyric) for each in quantized]))
+        inputs.append(ExportInput(entry, list(quantized)))
     return inputs
 
 

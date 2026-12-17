@@ -37,6 +37,7 @@ from zapada.app.ui import theme
 from zapada.app.ui.gpu import ImageSink, QuadBatch, TextAtlas, premultiplied
 from zapada.app.ui.note_gaps import trim_repeated_notes
 from zapada.app.viewers.approach_cues import RingTargets, paint_cues
+from zapada.app.viewers.glide_lines import segment_rects
 from zapada.app.viewers.note_index import BLACK_KEY_SHARE, pitch_name
 from zapada.app.viewers.roll_lane import FALLING, RollLane, build_roll_lane_notes, line_shades
 from zapada.app.viewers.scrolling_scene import ScrollingCanvas, ScrollingScene
@@ -445,15 +446,6 @@ class VoiceScene(ScrollingScene, RollLaneScene):
             batch.add_shapes(glow[None, :], premultiplied(theme.PLAYHEAD), radius=min(6.0, glow[3] / 2))
             batch.add_shapes(rects[row][None, :], premultiplied(self.note_color), radius=min(4.0, bar_height / 2))
 
-    @staticmethod
-    def _segment_rects(xs: np.ndarray, ys: np.ndarray, is_drawn: np.ndarray, thickness: float) -> np.ndarray:
-        """A thin rectangle for each span between 2 points (i and i + 1) that `is_drawn` marks."""
-        x0, x1 = xs[:-1][is_drawn], xs[1:][is_drawn]
-        y0, y1 = ys[:-1][is_drawn], ys[1:][is_drawn]
-        tops = np.minimum(y0, y1) - thickness / 2
-        heights = np.abs(y1 - y0) + thickness
-        return np.column_stack([x0, tops, np.maximum(x1 - x0, 1.0), heights])
-
     def _add_curve(self, batch: QuadBatch, plot: QRectF, start: float, end: float, seconds_to_x: float) -> None:
         """The curve as spans: between 2 voiced points, a thin rectangle going from one to the other."""
         times, values = self.curve.window(start, end)
@@ -465,7 +457,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
         is_drawn = np.isfinite(ys[:-1]) & np.isfinite(ys[1:])
         if not is_drawn.any():
             return
-        batch.add_shapes(self._segment_rects(xs, ys, is_drawn, CURVE_THICKNESS), premultiplied(CURVE_COLOR),
+        batch.add_shapes(segment_rects(xs, ys, CURVE_THICKNESS, is_drawn), premultiplied(CURVE_COLOR),
                          radius=CURVE_THICKNESS / 2)
 
     def my_voice_placement(self, times: np.ndarray, midis: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -503,7 +495,7 @@ class VoiceScene(ScrollingScene, RollLaneScene):
                                 (theme.TEXT, np.isnan(segment_cents))):
             mask = is_drawn & is_color
             if mask.any():
-                batch.add_shapes(self._segment_rects(xs, ys, mask, MY_VOICE_THICKNESS), premultiplied(color),
+                batch.add_shapes(segment_rects(xs, ys, MY_VOICE_THICKNESS, mask), premultiplied(color),
                                  radius=MY_VOICE_THICKNESS / 2)
 
     def _add_lyrics(self, batch: QuadBatch, plot: QRectF, now: float, start: float, end: float, seconds_to_x: float,

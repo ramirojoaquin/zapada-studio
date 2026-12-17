@@ -78,3 +78,10 @@ def test_is_writable_cuts_at_beats_and_needs_one_grid_per_piece():
 def test_a_triplet_note_never_runs_over_the_next_onset():
     start, next_start = Fraction(2, 3), Fraction(5, 4)
     assert start + notatable_length(start, Fraction(4, 3), next_start) == next_start
+
+
+def test_a_glide_keeps_through_the_quantization_as_its_interval():
+    glide = {"start": 0.9, "end": 1.1, "from": 64, "to": 59, "step": 0.1, "cents": [0, -250, -500]}
+    notes = [{"pitch": 64, "start": 0.0, "end": 1.0, "glide": glide}, {"pitch": 59, "start": 1.0, "end": 2.0},
+             {"pitch": 60, "start": 2.0, "end": 2.5, "glide": "not a glide"}]
+    assert [quantized.glide for quantized in quantize_notes(notes, STEADY_BEATS)] == [-5, 0, 0]

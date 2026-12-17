@@ -66,6 +66,7 @@ def load_library(path: Path) -> ctypes.CDLL:
         "sfizz_send_note_on": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_note_off": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
         "sfizz_send_cc": ([synth, ctypes.c_int, ctypes.c_int, ctypes.c_int], None),
+        "sfizz_send_pitch_wheel": ([synth, ctypes.c_int, ctypes.c_int], None),
         "sfizz_set_tuning_frequency": ([synth, ctypes.c_float], None),
         "sfizz_render_block": ([synth, ctypes.POINTER(FLOAT_POINTER), ctypes.c_int, ctypes.c_int], None),
     }
@@ -93,6 +94,7 @@ class SfizzSynth:
         self._note_on = library.sfizz_send_note_on
         self._note_off = library.sfizz_send_note_off
         self._cc = library.sfizz_send_cc
+        self._pitch_wheel = library.sfizz_send_pitch_wheel
         self._render = library.sfizz_render_block
 
     def configure(self, voices: int, preload_frames: int, quality: int) -> None:
@@ -113,6 +115,10 @@ class SfizzSynth:
 
     def send_cc(self, delay: int, controller: int, value: int) -> None:
         self._cc(self._handle, delay, controller, value)
+
+    def send_pitch_wheel(self, delay: int, value: int) -> None:
+        """The pitch wheel, from -8192 to 8191; the SFZ's bend_up and bend_down say how far it bends."""
+        self._pitch_wheel(self._handle, delay, value)
 
     def set_tuning_frequency(self, hertz: float) -> None:
         """The frequency of A4 (440 Hz is the standard): every note sounds as much higher or lower as it differs."""

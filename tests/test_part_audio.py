@@ -221,7 +221,8 @@ def test_a_staged_sfz_loads_its_samples_into_memory_so_the_render_does_not_wait_
     resolved = instrument_sounds.resolve_sound_for(sound, environ=environ)
     staged = instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", environ)
     text = staged.read_text()
-    assert text.startswith(instrument_sounds.RAM_PRELOAD_HINT) and text.endswith("<region> sample=Bassoon_C3.wav\n")
+    assert text.startswith(instrument_sounds.RAM_PRELOAD_HINT)
+    assert text.endswith("<region> bend_up=1200 bend_down=-1200\n sample=Bassoon_C3.wav\n")
     assert (staged.parent / "Bassoon_C3.wav").is_symlink()
 
 
@@ -306,6 +307,55 @@ def test_the_sampled_midi_has_the_adjusted_notes_and_controllers_and_the_fallbac
     assert [message.note for message in fallback.tracks[1] if message.type == "note_on"] == [30]
 
 
+def test_the_staged_sfz_bends_over_the_glides_range_in_place_of_its_own():
+    text = "<control>\ndefault_path=x\n<group>\nbend_up=2400\nbend_down=-3600\n<region> sample=a.wav\n"
+    staged = instrument_sounds.with_bend_range(text)
+    assert "2400" not in staged and "3600" not in staged and "<control>\ndefault_path=x" in staged
+    assert staged.count("bend_up=1200 bend_down=-1200") == 2
+
+
+def glide_part(paths: WorkPaths) -> None:
+    """The bass plays A3 for 2 s and glides 5 semitones up (to D4) from 0.3 to 0.6 s."""
+    cents = [round(500 * (1 - numpy.cos(numpy.pi * index / 18)) / 2) for index in range(19)]
+    glide = {"start": 0.3, "end": 0.588, "from": 57, "to": 62, "step": 0.016, "cents": cents}
+    write_notes_file(track_notes_file(paths, "bass"), track_source("bass"),
+                     [{"pitch": 57, "start": 0.1, "end": 1.9, "velocity": 100, "glide": glide}], [])
+
+
+def dominant_hz(path: Path, start: float, end: float) -> float:
+    samples, rate = soundfile.read(str(path))
+    mono = samples.mean(axis=1) if samples.ndim > 1 else samples
+    piece = mono[int(start * rate):int(end * rate)]
+    spectrum = numpy.abs(numpy.fft.rfft(piece * numpy.hanning(len(piece)), n=1 << 18))
+    low = int(150 * (1 << 18) / rate)
+    return (low + int(numpy.argmax(spectrum[low:int(400 * (1 << 18) / rate)]))) * rate / (1 << 18)
+
+
+@needs_sfizz
+def test_sfizz_renders_the_glide_of_a_part(tmp_path, monkeypatch):
+    paths = make_band(tmp_path)
+    glide_part(paths)
+    library = tmp_path / "sounds/bass/sine"
+    library.mkdir(parents=True)
+    (library / "sine.sfz").write_text("<region> sample=*sine ampeg_release=0.05\n")
+    monkeypatch.setenv(SOUNDS_DIR_ENV, str(tmp_path / "sounds"))
+    monkeypatch.setitem(instrument_sounds.INSTRUMENT_SOUNDS, "bass-4-string", gm(34, "bass/sine/sine.sfz"))
+    rendered = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    assert dominant_hz(rendered, 0.12, 0.28) == pytest.approx(220.0, rel=0.01)
+    assert dominant_hz(rendered, 0.8, 1.8) == pytest.approx(293.66, rel=0.01)
+
+
+@needs_fluidsynth
+def test_fluidsynth_renders_the_glide_of_a_part(tmp_path, monkeypatch):
+    paths = make_band(tmp_path)
+    glide_part(paths)
+    monkeypatch.setitem(instrument_sounds.INSTRUMENT_SOUNDS, "bass-4-string", gm(73))
+    monkeypatch.setattr(part_audio, "find_sfizz_render", lambda: None)
+    rendered = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    assert dominant_hz(rendered, 0.12, 0.28) == pytest.approx(220.0, rel=0.02)
+    assert dominant_hz(rendered, 0.8, 1.8) == pytest.approx(293.66, rel=0.02)
+
+
 def test_a_karoryfer_sfz_is_staged_with_its_sample_directory(tmp_path):
     library = tmp_path / "sounds/guitar/lib"
     (library / "Programs").mkdir(parents=True)
@@ -351,7 +401,7 @@ def test_the_same_sfz_staged_by_several_threads_at_once_is_built_once_and_whole(
         staged = set(pool.map(lambda _index: stage(), range(4)))
     assert len(staged) == 1
     root = staged.pop()
-    assert root.read_text() == "<region> sample=../Samples/a.wav\n"
+    assert root.read_text() == "<region> bend_up=1200 bend_down=-1200\n sample=../Samples/a.wav\n"
     assert (root.parent / "cymbals.sfz").is_symlink() and (root.parent.parent / "Samples").is_symlink()
     assert [path.name for path in (tmp_path / "scratch/sfz").iterdir()] == [root.parent.parent.name]
 

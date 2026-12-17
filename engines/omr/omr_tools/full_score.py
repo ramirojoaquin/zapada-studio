@@ -3,12 +3,13 @@ lyrics (the lead voice) or its percussion staff (the drums). The parts come from
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from music21 import clef, instrument, interval, key, layout, metadata, note, percussion, stream, tempo
 
 from omr_tools.build_score import build_part, tempo_marks
+from omr_tools.glissandi import add_glissandi
 from omr_tools.grid import QuantizedNote, notatable_length
 from omr_tools.lyric_notes import joined_syllables
 from zapada.score.percussion_notation import NORMAL_NOTEHEAD, PercussionStaff, percussion_staves
@@ -123,10 +124,11 @@ def build_pitched_part(part: ScorePart, notes: list[QuantizedNote], measures: li
     pitch."""
     shift = part.transposition
     written_key = tonality.transpose(-shift) if shift else tonality
-    written = [QuantizedNote(q.pitch - shift, q.start, q.end, q.velocity, q.hand, q.lyric) for q in notes]
+    written = [replace(q, pitch=q.pitch - shift) for q in notes]
     built = build_part(written, measures, written_key, clef_object(clef_spec), name,
                        lyrics=lyric_by_start(written) if part.has_lyrics else None,
                        instruments=[transposing_instrument(part)] if shift else None)
+    add_glissandi(built, written, Fraction(measures[0][0]) if measures else Fraction(0))
     if shift:
         built.atSoundingPitch = False
     return built

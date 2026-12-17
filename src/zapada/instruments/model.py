@@ -17,6 +17,14 @@ COVERABLE_FIELDS = (
 )
 HARMONICA_KINDS = ("diatonic", "chromatic")
 ICON_DIRECTORY = "assets/instruments"
+# The sheets that can glide from one note to another without a new attack (a glissando, a portamento, a slide), whose
+# transcription keeps the pitch curve and marks its glides (zapada.transcription.glides): every bowed string and voice,
+# the slide trombones (`slide_positions`), the clarinets (the glissando of the clarinet), the saxophones (their scoops
+# and falls), the fretless bass and the diatonic harmonica (its bends). Never the keyboards (bandoneon and accordions
+# included), the fretted strings, the other winds and brass or the percussion.
+GLIDING_FAMILIES = ("bowed", "voice")
+GLIDING_INSTRUMENTS = ("clarinet-bb", "clarinet-a", "clarinet-eb", "bass-clarinet", "soprano-sax", "alto-sax",
+                       "tenor-sax", "baritone-sax", "fretless-bass", "diatonic-harmonica")
 _ID_PATTERN = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
 
@@ -74,6 +82,12 @@ class Instrument:
     @property
     def strings(self) -> tuple[int, ...]:
         return self.tunings[0].strings if self.tunings else ()
+
+    @property
+    def can_glide(self) -> bool:
+        """Whether it can glide from one note to another (GLIDING_FAMILIES, GLIDING_INSTRUMENTS, a slide)."""
+        return (self.family in GLIDING_FAMILIES or self.id in GLIDING_INSTRUMENTS
+                or self.slide_positions is not None)
 
 
 def _fail(context: str, message: str) -> InstrumentDataError:

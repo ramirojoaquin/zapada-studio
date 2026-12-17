@@ -10,8 +10,14 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from zapada.audio.instrument_sounds import NAKED_DRUMS, PIANO_SAMPLED_SOUND, InstrumentSound, ResolvedSound
-from zapada.audio.live_piano import LivePianoEngine
+from zapada.audio.instrument_sounds import (
+    NAKED_DRUMS,
+    PIANO_SAMPLED_SOUND,
+    InstrumentSound,
+    ResolvedSound,
+    with_bend_range,
+)
+from zapada.audio.live_piano import EVENT_BEND, LivePianoEngine
 from zapada.audio.live_voices import (
     LIVE_LIMIT_PERCENT,
     UNMEASURED_VOICE_GAIN,
@@ -23,11 +29,13 @@ from zapada.audio.live_voices import (
     build_voice_events,
     pan_gains,
     plan_midi_playback,
+    read_voice_notes,
     voice_cost_percent,
 )
 from zapada.audio.live_voices_host import LOADING_WORKERS, VoicesHost
 from zapada.audio.output_devices import OutputSettings
 from zapada.audio.playback_clock import ClockState, PlaybackClock
+from zapada.audio.sfizz_library import FLOAT_POINTER, SfizzSynth, find_libsfizz, load_library
 from zapada.errors import CodedError
 
 BASS = "bass/black-and-blue-basses/Bass.sfz"
@@ -91,6 +99,48 @@ def test_a_voice_transposes_its_notes_and_a_percussion_does_not():
     drums = build_voice_events(notes_of([36, 38]), InstrumentSound(0, is_percussion=True, sampled="d.sfz"), 5)
     assert sorted(pitched.values[pitched.velocities > 0].tolist()) == [62, 66]
     assert sorted(drums.values[drums.velocities > 0].tolist()) == [36, 38]
+
+
+def glide_notes() -> list[dict]:
+    cents = [0, 100, 250, 400, 500]
+    glide = {"start": 0.5, "end": 0.564, "from": 60, "to": 65, "step": 0.016, "cents": cents}
+    return [{"pitch": 60, "start": 0.0, "end": 0.6, "velocity": 90, "glide": glide},
+            {"pitch": 65, "start": 0.6, "end": 1.2, "velocity": 90}]
+
+
+def test_a_voice_plays_the_pitch_bend_of_its_glides_whatever_the_transposition():
+    notes = read_voice_notes(glide_notes(), [])
+    # The glide ends before the note it arrives at: the bend holds its last pitch until the note it left ends.
+    assert notes.bend_times.tolist() == [0.5, 0.516, 0.532, 0.548, 0.564, 0.564, 0.6]
+    assert notes.bend_values.tolist() == [0, 683, 1707, 2731, 3413, 3413, 0]
+    assert not notes.is_same(read_voice_notes([{**glide_notes()[0], "glide": None}, glide_notes()[1]], []))
+    events = build_voice_events(notes, InstrumentSound(0, sampled="x.sfz"), 3)
+    assert events.values[events.kinds == EVENT_BEND].tolist() == notes.bend_values.tolist()
+    assert events.bend_at(0.54) == 1707 and events.bend_at(2.0) == 0
+    drums = build_voice_events(notes, InstrumentSound(0, is_percussion=True, sampled="d.sfz"), 0)
+    assert not (drums.kinds == EVENT_BEND).any()
+
+
+@pytest.mark.skipif(find_libsfizz() is None, reason="needs libsfizz")
+def test_sfizz_bends_a_staged_sfz_over_the_glides_range(tmp_path):
+    sfz = tmp_path / "sine.sfz"
+    sfz.write_text(with_bend_range("<region> sample=*sine bend_up=200 bend_down=-200\n"), encoding="utf-8")
+    synth = SfizzSynth(load_library(find_libsfizz()), 48000, 512)
+    try:
+        synth.load(sfz)
+        synth.send_note_on(0, 60, 100)
+        synth.send_pitch_wheel(0, 8191)
+        left, right = np.zeros(512, dtype=np.float32), np.zeros(512, dtype=np.float32)
+        channels = (FLOAT_POINTER * 2)(left.ctypes.data_as(FLOAT_POINTER), right.ctypes.data_as(FLOAT_POINTER))
+        blocks = []
+        for _ in range(40):
+            synth.render_block(channels, 512)
+            blocks.append(left.copy())
+    finally:
+        synth.close()
+    audio = np.concatenate(blocks)[8192:]
+    spectrum = np.abs(np.fft.rfft(audio * np.hanning(len(audio)), n=1 << 18))
+    assert np.argmax(spectrum) * 48000 / (1 << 18) == pytest.approx(523.25, rel=0.01)
 
 
 def test_a_voice_fits_its_notes_to_the_sampled_range_and_drops_the_ones_outside_midi():

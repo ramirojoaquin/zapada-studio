@@ -107,6 +107,7 @@ from zapada.instruments.string_notes import (
     read_chord_of,
 )
 from zapada.score.harmony import ChordReading, Key, chord_label
+from zapada.transcription.glides import GlidePaths
 
 LOADING_STATUS, FAILED_STATUS, NO_NOTES_STATUS = "loading", "failed", "no-notes"
 
@@ -137,6 +138,7 @@ class StringScene:
     is_fretless: bool = False
     harmony: HarmonyNotes = field(default_factory=HarmonyNotes)
     strums: StrumStrokes = field(default_factory=StrumStrokes)
+    glides: GlidePaths = field(default_factory=GlidePaths)
 
 
 def string_thickness(string: int, count: int) -> float:
@@ -215,7 +217,9 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self.roll_lane.set_notes(build_roll_lane_notes(notes.starts, notes.ends, notes.pitches,
                                                        np.zeros(len(notes), dtype=np.int32), (self.color,),
                                                        notes.velocities if len(notes.velocities) == len(notes)
-                                                       else None, labels=labels, details=details))
+                                                       else None, labels=labels, details=details,
+                                                       glides=self.scene.glides.follow_notes(notes.starts, notes.ends,
+                                                                                      notes.pitches)))
 
     def set_labels(self, labels: str) -> None:
         self.labels = labels
@@ -469,7 +473,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         self._paint_board(batch, board, ratio, now, sounding, chord)
         self._paint_alternatives(batch, board, state.alternatives)
         for index in sounding:
-            self._paint_dot(batch, board, int(index), chord, ratio)
+            self._paint_dot(batch, board, int(index), chord, ratio, self.glide_bend(int(index), now))
         # A coming note has no mark of its own on the neck: only its closing ring, within the Upcoming window.
         paint_cues(batch, self._cue_targets, lambda place: self._cue_place(board, place), now)
         self._paint_legend(batch, board, now, chord, ratio)
@@ -601,11 +605,29 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
             self._paint_vibration(batch, board, int(index), now, end + 6,
                                   string_thickness(int(notes.strings[index]), strings))
 
-    def vibration_start(self, board: Board, index: int) -> float:
+    def glide_bend(self, index: int, now: float) -> float:
+        """How many semitones a glide under way moves the finger of a sounding note (0 without a glide)."""
+        notes = self.scene.notes
+        return self.scene.glides.bend_at(now, float(notes.starts[index]), float(notes.ends[index]),
+                                         int(notes.pitches[index]))
+
+    def bent_x(self, board: Board, fret: float) -> float:
+        """Where the finger is on a fret with decimals, while it slides along the string in a glide: on the wire of
+        a bowed string, between the wires of a fretted one; never before the nut."""
+        fret = max(0.0, fret)
+        if self.is_bowed:
+            return board.fret_line_x(fret)
+        middle = (board.fret_line_x(max(0.0, fret - 1)) + board.fret_line_x(fret)) / 2
+        return board.nut + (middle - board.nut) * fret if fret < 1 else middle
+
+    def vibration_start(self, board: Board, index: int, bend: float = 0.0) -> float:
         """The x where the vibrating span of a note starts: the nut if open, the pressed fret (its wire; the finger
-        on the bowed ones) or the capo; if the fret is before what is visible, the nut."""
+        on the bowed ones) or the capo; if the fret is before what is visible, the nut. In a glide, the finger as it
+        slides (`bend` semitones from the note)."""
         notes = self.scene.notes
         fret = int(notes.frets[index])
+        if bend:
+            return max(board.nut, self.bent_x(board, fret + bend))
         capo = self.scene.capo
         if self.is_bowed:
             return board.nut if fret <= 0 else board.fret_line_x(fret)
@@ -629,7 +651,7 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         strength = self.vibration_strength(index, now)
         if strength <= 0.0:
             return
-        start = self.vibration_start(board, index)
+        start = self.vibration_start(board, index, self.glide_bend(index, now))
         y = board.string_ys[int(self.scene.notes.strings[index])]
         color = QColor(self.color)
         color.setAlpha(round(255 * strength))
@@ -737,10 +759,14 @@ class StringViewerScene(ScrollingScene, RollLaneScene, PartSplitScene, StringPan
         """An open string lights in its chip left of the nut (with a capo, on the capo)."""
         return int(self.scene.notes.fingers[index]) == 0 and (self.is_bowed or not self.scene.capo)
 
-    def _paint_dot(self, batch: QuadBatch, board: Board, index: int, chord: ChordReading | None, ratio: float) -> None:
+    def _paint_dot(self, batch: QuadBatch, board: Board, index: int, chord: ChordReading | None, ratio: float,
+                   bend: float = 0.0) -> None:
+        """The finger of a sounding note; in a glide it slides along the string, `bend` semitones from the note."""
         x, y = self._note_point(board, index)
+        if bend:
+            x = self.bent_x(board, int(self.scene.notes.frets[index]) + bend)
         label = self._label(index, chord)
-        if int(self.scene.notes.fingers[index]) == 0:
+        if int(self.scene.notes.fingers[index]) == 0 and not bend:
             if self._is_on_chip(index):
                 return
             batch.add_rect(x - OPEN_DOT_RADIUS - 1, y - OPEN_DOT_RADIUS - 1, 2 * OPEN_DOT_RADIUS + 2,

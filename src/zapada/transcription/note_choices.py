@@ -14,6 +14,7 @@ from pathlib import Path
 from zapada.errors import CodedError
 from zapada.files import write_text_atomically
 from zapada.formats import CANDIDATES_VERSION, check_format
+from zapada.transcription.glides import Glide, attach_glides, parse_glide
 from zapada.transcription.notes_io import pieces_of
 from zapada.transcription.track_notes import (
     MONOPHONIC,
@@ -81,6 +82,8 @@ class NoteCandidates:
     notes: list[dict]
     discarded: list[PresenceScores]
     pitch_curve: dict | None = None
+    # The glides of the track's pitch curve (zapada.transcription.glides), attached to the notes seen.
+    glides: tuple[Glide, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -147,8 +150,8 @@ def reduce_to_one_voice(notes: list[dict]) -> list[dict]:
 
 
 def choose_notes(candidates: NoteCandidates, sensitivity: int) -> NoteChoice:
-    """The notes that pass the threshold with that sensitivity (and a single voice in the monophonic ones, afterwards)
-    and those that do not."""
+    """The notes that pass the threshold with that sensitivity (and a single voice in the monophonic ones, afterwards,
+    with the track's glides attached) and those that do not."""
     strictness = -clamp_sensitivity(sensitivity)
     counts = {"silent": 0, "bleed": 0, "noise": 0, "engine": 0}
     kept = []
@@ -161,6 +164,8 @@ def choose_notes(candidates: NoteCandidates, sensitivity: int) -> NoteChoice:
     for score in candidates.discarded:
         counts[score.failed_check(strictness)] += 1
     notes = reduce_to_one_voice(kept) if candidates.mode == MONOPHONIC else kept
+    if candidates.glides:
+        notes = attach_glides(notes, list(candidates.glides))
     return NoteChoice(notes, counts["silent"], counts["bleed"], counts["noise"], counts["engine"])
 
 
@@ -174,6 +179,8 @@ def write_candidates(path: Path, candidates: NoteCandidates) -> None:
                "discarded": [score.to_list() for score in candidates.discarded]}
     if candidates.pitch_curve is not None:
         payload["pitch_curve"] = candidates.pitch_curve
+    if candidates.glides:
+        payload["glides"] = [glide.to_dict() for glide in candidates.glides]
     write_text_atomically(path, json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 
 
@@ -202,9 +209,20 @@ def read_candidates(path: Path) -> NoteCandidates:
                               str(payload["instrument"]), str(payload["mode"]),
                               int(payload.get("dropped_out_of_range", 0)), float(payload.get("seconds", 0.0)),
                               str(payload.get("created", "")), notes,
-                              [PresenceScores(*score) for score in discarded], payload.get("pitch_curve"))
+                              [PresenceScores(*score) for score in discarded], payload.get("pitch_curve"),
+                              read_glides(payload.get("glides", [])))
     except (AttributeError, KeyError, TypeError, ValueError) as error:
         raise CodedError("note-candidates-unreadable", str(error), path=str(path)) from error
+
+
+def read_glides(raw: object) -> tuple[Glide, ...]:
+    """The `glides` of a candidates file; ValueError if it is not a list of glides."""
+    if not isinstance(raw, list):
+        raise ValueError("glides is not a list")
+    glides = tuple(parse_glide(entry) for entry in raw)
+    if any(glide is None for glide in glides):
+        raise ValueError("an invalid glide")
+    return glides
 
 
 def candidate_record(paths: WorkPaths, path: Path, candidates: NoteCandidates) -> dict:

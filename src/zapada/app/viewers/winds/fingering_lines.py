@@ -39,6 +39,7 @@ from zapada.instruments.model import Instrument
 from zapada.instruments.range_rule import RangeAdjustment, fit_to_range
 from zapada.instruments.stradella import StradellaButton
 from zapada.separation.curated_tracks import HEAD_INSTRUMENTS
+from zapada.transcription.glides import GlidePaths
 
 WOODWIND_VIEWER = "woodwind"
 VALVES_VIEWER = "valves"
@@ -215,6 +216,7 @@ class FingeringLine:
     note_starts: np.ndarray = field(default_factory=lambda: np.zeros(0))
     note_ends: np.ndarray = field(default_factory=lambda: np.zeros(0))
     note_steps: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.int32))
+    glides: GlidePaths = field(default_factory=GlidePaths)
 
     def __len__(self) -> int:
         return len(self.steps)

@@ -15,7 +15,7 @@ and the notice of its bar.
 from __future__ import annotations
 
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -100,6 +100,7 @@ from zapada.audio.playback_clock import PlaybackClock
 from zapada.instruments import button_accordion
 from zapada.instruments.harmonica import KEY_NAMES
 from zapada.instruments.notes import format_note
+from zapada.transcription.glides import GlidePaths, join_glide_paths
 from zapada.works.view_state import NOTES_OPTION
 
 DEFAULT_WINDOW_SECONDS = 6.0
@@ -235,6 +236,7 @@ def build_fingering_roll_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> R
     the pitch the viewer shows and with the fingering of each note; the chords of the button viewers add one note per
     button, with its number and, on the bandoneon, the color of the bellows direction."""
     starts, ends, pitches, lines, labels, harmonics, colors = [], [], [], [], [], [], []
+    glides: list[GlidePaths] = []
     for row_index, row in enumerate(rows):
         line = row.line
         if viewer in BUTTON_VIEWERS:
@@ -255,16 +257,20 @@ def build_fingering_roll_notes(viewer: str, rows: tuple[FingeringRow, ...]) -> R
                 colors.extend([0] * len(notes))
             harmonics.extend([0] * len(notes))
         else:
+            row_pitches = [roll_pitch(row.context, step) for step in line.steps]
             starts.extend(line.starts)
             ends.extend(line.ends)
-            pitches.extend(roll_pitch(row.context, step) for step in line.steps)
+            pitches.extend(row_pitches)
             lines.extend([row_index] * len(line.steps))
+            if len(line.glides):
+                glides.append(line.glides.follow_notes(line.starts, line.ends, np.asarray(row_pitches)))
             labels.extend(roll_label(viewer, row.context, step) for step in line.steps)
             harmonics.extend(roll_harmonic(step) for step in line.steps)
             colors.extend([0] * len(line.steps))
     tones = line_shades(rows[0].context.note_color, len(rows)) if rows else ()
     return build_roll_lane_notes(starts, ends, pitches, lines, tones, labels=labels, harmonics=harmonics,
-                                 colors=colors, titles=tuple(row.name for row in rows))
+                                 colors=colors, titles=tuple(row.name for row in rows),
+                                 glides=join_glide_paths(glides))
 
 
 def describe_fingering(viewer: str, label: str, _detail: str) -> str:
@@ -694,6 +700,8 @@ def build_fingering(viewer: str, index: HandNoteIndex | None, part_instrument: s
         line = build_piano_accordion_line(starts, ends, pitches, instrument, hands, transpose)
     else:
         line = build_bandoneon_line(starts, ends, pitches, instrument, transpose)
+    if index is not None and len(index.glides):
+        line = replace(line, glides=index.glides)
     pitch_mode = options.get(OPTION_PITCH, "")
     pitch_mode = pitch_mode if pitch_mode in PITCH_MODES else PITCH_WRITTEN
     is_buttons = viewer == BUTTON_ACCORDION_VIEWER

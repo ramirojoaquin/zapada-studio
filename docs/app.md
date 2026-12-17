@@ -909,6 +909,69 @@ The re-attacks it loses are the soft ones: the flute's legato tonguing on URMP (
 
 **In the viewers** (`app/ui/note_gaps.py`): where a note ends at or after the start of the next note on the same row (the same pitch; on the time lane bars, the same row and fingering), the piano roll, the Falling view, the roll of the instrument viewers (Roll and Falling), the time lane bars, the voice bars and the multitrack lanes draw it 2 px shorter, so 2 repeated notes never read as 1 long note (`tests/test_note_gaps.py` checks each one pixel by pixel).
 
+## Glides
+
+A glissando or slide (a finger sliding along a string, a voice or a trombone bending from one note to the next, a
+clarinet's smear) is a change of pitch without a new attack. A transcription engine writes it as 2 notes, or as a
+staircase of short ones, so it was never heard nor seen. Now a part whose instrument can glide (`Instrument.can_glide`:
+bowed strings, voices, trombones, clarinets, saxophones, the fretless bass and the harmonica; never a keyboard, a
+bandoneon, an accordion or a fretted guitar) keeps SwiftF0's pitch curve whichever engine is active, and its glides go
+with the notes (docs/formats.md, `glide`).
+
+**Rule** (`zapada.transcription.glides`, on the curve with pitch from confidence 0.5, 16 ms frames): the curve is cut
+into plateaus (at least 80 ms within 0.35 semitones of their median, vibrato included up to 1 semitone around it), and
+between 2 consecutive plateaus a glide is a stretch of 0.1 to 0.6 s that changes 1 to 12 semitones, with a pitch on
+every frame (a gap is a new attack), that moves gradually (at least 1.25 semitones of its change made in steps of 0.75
+or less), with at most 1 jump of more than 1 semitone, that never goes back more than 0.5 semitones and that does not
+stop on the way (4 frames within 0.15 semitones at least 0.6 semitones from both ends: a slurred scale). The target is
+the nearest semitone of where it arrives. A held vibrato never counts (its plateau keeps it), nor does a re-attacked
+step (a gap or a jump).
+
+The audio measures of the held notes (above, "Held notes cut in pieces") do not decide here: on a separated track
+the glides of the violin gave a flux of 1.8 to 3.6 times its median and level dips of 4 to 27 dB, the same as its plain
+note changes, so the shape of the curve decides alone.
+
+**Notes**: each glide goes to the note it leaves (the one sounding at its first pitch when it starts) if a note at its
+second pitch sounds when it ends, or if the same note covers it. The notes in between are the engine reading the slide
+and are dropped, and the note it leaves lasts until the one it reaches starts.
+
+**Sound**: the MIDI carries the glide as pitch bend with a range of 12 semitones set by RPN 0, back to 0 after each one
+(docs/formats.md, `<source>.mid`). FluidSynth follows the RPN; sfizz ignores it and bends by its SFZ opcodes (200 cents
+by default), so the staged SFZ of each sound gets `bend_up=1200 bend_down=-1200` on every header in place of the
+library's (`instrument_sounds.with_bend_range`). The live voices send the same bends through sfizz's pitch wheel and,
+after a jump, resume at the bend in force.
+
+**Viewers**: the piano roll, the falling roll and the roll of the instrument viewers (Scroll and Falling) draw each
+glide as its real curve from the note it leaves to the one it reaches, with the ink and thickness of the voice viewer's
+pitch curve (`app/viewers/glide_lines.py`); where a viewer moves the notes (an octave into the instrument's range, the
+written pitch of a clarinet or a saxophone in the wind viewers) the glide moves with the note it leaves
+(`GlidePaths.follow_notes`). The strings viewer slides the finger and the sounding span of the string along it while
+the glide lasts. They are always shown: a glide is part of the note, not an option.
+
+**Score**: the quantized notes keep the interval of their glide (`grid.QuantizedNote.glide`), and the draft score and
+the exported score write a `<glissando line-type="solid">` from the last head of the note it leaves (its last tied
+piece) to the first attack of the note it reaches, if that one starts at most 1 quarter note after it ends
+(`omr_tools/glissandi.py`); Verovio and MuseScore draw it as a straight line between the 2 heads. The fixed staff
+(Notes) shows only the chord that sounds now, never the 2 notes of a glide at once, so it has no line to draw.
+
+**Calibration** (`scripts/calibrate-glides.py`, SwiftF0 on CPU over separated tracks of a tango work, checked by eye on
+a constant-Q spectrum):
+
+| Track | Can glide | Glides |
+|---|---|---|
+| Violin head | yes | 8 |
+| Viola head | yes | 2 (the same 2 as the violin's at 156.8 and 219.3 s: its bleed) |
+| Cello head | yes | 0 |
+| Bass stem (a double bass) | yes | 3 |
+| Bandoneon head | no | 0 |
+| Accordion head | no | 0 |
+| Piano stem | no | 0 |
+
+The 8 of the violin are its real slides, of 112 to 320 ms and 2 to 7 semitones; fast chromatic runs and slurred scales
+of the same passages are left out. The instruments that cannot glide are listed for the check only: they never get a
+curve nor glides. On the violin, the SwiftF0 notes carry all 8 and those of Basic Pitch at sensitivity 8, 5 (the other
+3 have no Basic Pitch note at one of their 2 pitches).
+
 ## Winds and violin of a funk work
 
 Case: in a copy of a funk work, a generic polyphonic engine on the Winds and the violin gives notes that do not match what sounds: by ear one note at a time is heard in the winds and the viewer shows many more, and the Sensitivity barely changes anything. Measured without listening against the heads (`Transcription/stems/heads/other/*.flac`): "hit rate" is the share of each note's time with the pitch that pyin (librosa, 23 ms frames) gives on the head, "covers" is the coverage of the active time of "Presence threshold" and "in silence" are the notes with the head below -50 dBFS.

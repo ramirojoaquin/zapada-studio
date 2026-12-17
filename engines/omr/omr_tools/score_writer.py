@@ -8,7 +8,7 @@ zapada.score.rhythm_spelling."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from statistics import median
 
@@ -16,6 +16,7 @@ from music21 import chord, expressions, key, layout, metadata, meter, note, pitc
 
 from omr_tools.build_score import _tied, _writable_segments, chords_for_hand, decompose, with_lyric
 from omr_tools.full_score import clef_object, drum_events, lyric_by_start, percussion_factory, staff_notes
+from omr_tools.glissandi import add_glissandi
 from omr_tools.grid import QuantizedNote
 from omr_tools.voices import split_voices
 from zapada.score.harmony import Key, preferred_spelling
@@ -244,8 +245,7 @@ def bar_runs(indices: list[int]) -> list[tuple[int, int]]:
 def written_notes(entry: ExportInput) -> list[QuantizedNote]:
     """The notes at written pitch: a transposing instrument (clarinet, trumpet) reads them shifted."""
     shift = entry.planned.part.transposition
-    return [QuantizedNote(each.pitch - shift, each.start, each.end, each.velocity, each.hand, each.lyric)
-            for each in entry.notes]
+    return [replace(each, pitch=each.pitch - shift) for each in entry.notes]
 
 
 def build_pitched(entry: ExportInput, bars: list[tuple[int, int]], beats_per_bar: int, work_key: Key,
@@ -271,6 +271,7 @@ def build_pitched(entry: ExportInput, bars: list[tuple[int, int]], beats_per_bar
             staves.append(build_staff(staff, chords_for_hand(moving), bars, beats_per_bar, clef_spec, factory,
                                       key_signature=part_key.sharps, bar_marks=marks if staff_number == 1 else None,
                                       held_events=chords_for_hand(held)))
+            add_glissandi(staff, hand_notes, Fraction(bars[0][0]))
         return staves, ottavas
     staff = stream.Part()
     staff.partName = planned.part.name
@@ -279,6 +280,7 @@ def build_pitched(entry: ExportInput, bars: list[tuple[int, int]], beats_per_bar
     built = build_staff(staff, chords_for_hand(moving), bars, beats_per_bar, planned.part.clef, factory,
                         key_signature=part_key.sharps, lyrics=lyrics, bar_marks=marks,
                         held_events=chords_for_hand(held))
+    add_glissandi(built, written, Fraction(bars[0][0]))
     return [built], ottavas
 
 

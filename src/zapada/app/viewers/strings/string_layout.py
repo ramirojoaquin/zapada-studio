@@ -126,7 +126,7 @@ class Board:
         gaps = [abs(lower - upper) for upper, lower in zip(self.string_ys, self.string_ys[1:], strict=False)]
         return min(gaps) if gaps else self.bottom - self.top
 
-    def fret_line_x(self, fret: int) -> float:
+    def fret_line_x(self, fret: float) -> float:
         return fret_x(fret - self.first_fret, self.nut, self.right - self.nut, self.count)
 
     def note_x(self, fret: int, is_bowed: bool) -> float:
