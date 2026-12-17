@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-17
+
+### Fixed
+
+- Opening Zapada Studio a second time on Windows hands its files to the open window and closes reliably.
+- Opening a part no longer reloads the whole work 2 s later, and the viewers no longer jump or stall while a control bar refits itself, for example when you solo or mute a drum.
+
 ## [0.3.8] - 2026-12-16
 
 ### Added
