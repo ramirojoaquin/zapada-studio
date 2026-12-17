@@ -3,6 +3,7 @@ Nothing refits or moves the viewer (its geometry and the rows are the same befor
 returns within a frame-sized time (the timing is its own `realtime` test: it measures the machine)."""
 from __future__ import annotations
 
+import os
 import time
 
 import pytest
@@ -14,6 +15,7 @@ from test_stage_e2e import open_lane_part
 from ui_clicks import reveal
 
 from zapada.app.viewers.approach_cues import UPCOMING, CueMode
+from zapada.app.viewers.viewer_catalog import DRUM_VIEWER
 from zapada.transcription.notes_io import write_notes_file
 from zapada.transcription.track_notes import track_notes_file
 from zapada.works.work import WorkPaths
@@ -33,18 +35,35 @@ def dense_kit_notes() -> list[dict]:
 
 
 class GeometryWatch(QObject):
-    """Records every resize or move of the stage and its widgets while a click is handled."""
+    """Records every resize or move of the stage and its widgets while a click is handled; with `ignored`, not those
+    of the widgets inside it (a bar that places its own controls)."""
 
-    def __init__(self, area) -> None:
+    def __init__(self, area, ignored: QWidget | None = None) -> None:
         super().__init__()
         self.area = area
+        self.ignored = ignored
         self.events: list[str] = []
 
     def eventFilter(self, watched, event) -> bool:
         is_inside = isinstance(watched, QWidget) and (watched is self.area or self.area.isAncestorOf(watched))
+        if self.ignored is not None and is_inside and self.ignored.isAncestorOf(watched):
+            return False
         if is_inside and event.type() in GEOMETRY_EVENTS:
-            self.events.append(f"{type(watched).__name__}:{event.type().name}")
+            self.events.append(describe_geometry_event(watched, event))
         return False
+
+
+def describe_geometry_event(widget: QWidget, event) -> str:
+    """Which widget moved or resized (the viewer of a pane), from where to where: a failure explains itself."""
+    name = type(widget).__name__
+    viewer = getattr(widget, "viewer", None)
+    if isinstance(viewer, str):
+        name = f"{name}[{viewer}]"
+    if event.type() == QEvent.Type.Move:
+        change = f"{event.oldPos().toTuple()}->{event.pos().toTuple()}"
+    else:
+        change = f"{event.oldSize().toTuple()}->{event.size().toTuple()}"
+    return f"{name}:{event.type().name} {change} visible={widget.isVisible()}"
 
 
 def layout_of(drums) -> tuple:
@@ -108,6 +127,48 @@ def test_solo_mute_and_upcoming_change_only_what_they_own_without_moving_the_vie
         assert UPCOMING.cue == mode
     QApplication.processEvents()
     assert layout_of(drums) == before
+
+
+def test_the_viewer_bar_fits_itself_again_without_moving_the_viewer(qtbot, window, band_work):
+    """A bar that fits itself again (a file the work view reloads, a part, the language) tries its levels and layouts
+    out of sight: the canvas below it, the pane and the stage never take the sizes it tries, only the one it keeps."""
+    stage, drums, _headers = open_settled_kit(qtbot, window, band_work)
+    bar = stage.panes[DRUM_VIEWER].bar
+    before = layout_of(drums)
+    watch = GeometryWatch(stage, ignored=bar)
+    QApplication.instance().installEventFilter(watch)
+    try:
+        bar.refresh_compact_minimum()
+        assert not watch.events, watch.events
+        QApplication.processEvents()
+        assert not watch.events, watch.events
+    finally:
+        QApplication.instance().removeEventFilter(watch)
+    assert layout_of(drums) == before
+
+
+def test_the_file_poll_reads_again_only_what_changed_after_the_kit_opened(qtbot, window, band_work):
+    """The notes the drum kit read when it opened are watched from how they were then: the poll of the work's files
+    (every 2 seconds) does not take them for a change, so it reads and refits nothing while the person uses the kit.
+    A notes file that changes afterwards is read again."""
+    stage, drums, _headers = open_settled_kit(qtbot, window, band_work)
+    view = window.work_view
+    watch = GeometryWatch(stage)
+    QApplication.instance().installEventFilter(watch)
+    try:
+        view.poll_timer.timeout.emit()
+        QApplication.processEvents()
+        assert not watch.events, watch.events
+    finally:
+        QApplication.instance().removeEventFilter(watch)
+
+    shown = len(drums.hits)
+    notes_file = track_notes_file(WorkPaths(band_work), "drums")
+    write_notes_file(notes_file, "track-drums", dense_kit_notes()[:500], [])
+    later = notes_file.stat().st_mtime + 2
+    os.utime(notes_file, (later, later))
+    view.poll_timer.timeout.emit()
+    qtbot.waitUntil(lambda: 0 < len(drums.hits) < shown, timeout=15000)
 
 
 @pytest.mark.realtime

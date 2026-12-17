@@ -9,9 +9,11 @@ most compact level: so a bar never imposes width on the window, and no control i
 when there is room again they go back to their place in the bar."""
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
-from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
+from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer
 from PySide6.QtWidgets import QBoxLayout, QFrame, QLayout, QVBoxLayout, QWidget
 
 from zapada.app.ui import theme
@@ -42,6 +44,9 @@ class CompactBar(QFrame):
         self._fitted_width = -1
         self._is_fitting = False
         self._is_refresh_pending = False
+        self._minimum_width = 0
+        self._held_limits: tuple[QSize, QSize] | None = None
+        self._is_showing = False
 
     def compact_level_count(self) -> int:
         raise NotImplementedError
@@ -56,14 +61,49 @@ class CompactBar(QFrame):
         """The bar's minimum is that of its most compact level; afterwards it returns to the level that fits its
         width."""
         self._is_refresh_pending = False
-        self.setMinimumWidth(self.width_at_level(self.compact_level_count() - 1))
-        self.compact_level_for(self.width())
-        # The controls stay in place now, without waiting for the next relayout.
-        self.layout().activate()
-        # What was measured is what the row asks for once settled: the relayout that follows this one does not ask for
-        # it again (without this, a row that asks for a different width than the last level tried was refreshed one pass
-        # after another, endlessly).
-        self._fitted_width = self.compact_row().minimumSize().width()
+        with self.keeping_outer_size():
+            self._minimum_width = self.width_at_level(self.compact_level_count() - 1)
+            # The minimum widens the bar if it does not fit (once the size is released): it fits that width.
+            self.compact_level_for(max(self.width(), self._minimum_width))
+            # The controls stay in place now, without waiting for the next relayout.
+            self.layout().activate()
+            # What was measured is what the row asks for once settled: the relayout that follows this one does not ask
+            # for it again (without this, a row that asks for a different width than the last level tried was
+            # refreshed one pass after another, endlessly).
+            self._fitted_width = self.compact_row().minimumSize().width()
+        if self._held_limits is None:
+            self.setMinimumWidth(self._minimum_width)
+
+    @contextmanager
+    def keeping_outer_size(self) -> Iterator[None]:
+        """While the bar tries levels and layouts, everything around it sees it at the size it has. Showing a control
+        makes Qt lay out every ancestor of the bar right away (`QWidget::setVisible`), so each level tried would
+        resize the viewer below the bar and move it, and the level chosen would put it back: the viewer jumped and
+        was resized several times in a single fit (on a file the work view reloads, a part, the language). Released,
+        the layouts around it take the fitted size at once. Nested calls keep the outermost one; a hidden bar has
+        nothing around it to move, and one that is being shown has no size of its own yet."""
+        if self._held_limits is not None or self._is_showing or not self.isVisible():
+            yield
+            return
+        self._held_limits = (self.minimumSize(), self.maximumSize())
+        self.setFixedSize(self.size())
+        try:
+            yield
+        finally:
+            minimum, maximum = self._held_limits
+            self._held_limits = None
+            self.setMaximumSize(maximum)
+            self.setMinimumSize(self._minimum_width, minimum.height())
+            self._lay_out_ancestors()
+
+    def _lay_out_ancestors(self) -> None:
+        """The layouts around the bar take its fitted size right away, once, as Qt does when a control is shown."""
+        parent = self.parentWidget()
+        while parent is not None and parent.isVisible() and parent.layout() is not None:
+            parent.layout().activate()
+            if parent.isWindow():
+                break
+            parent = parent.parentWidget()
 
     def compact_level_for(self, width: int) -> int:
         """Applies and returns the first level at which the row fits in `width`. While it tries levels, Qt may resize
@@ -71,14 +111,15 @@ class CompactBar(QFrame):
         it compacts again as soon as the event loop returns."""
         self._is_fitting = True
         try:
-            available = width - self._outer_margins()
-            last = self.compact_level_count() - 1
-            for level in range(last + 1):
-                self._apply_level(level)
-                self._fitted_width = self._row_minimum_width()
-                if self._fitted_width <= available:
-                    return level
-            return last
+            with self.keeping_outer_size():
+                available = width - self._outer_margins()
+                last = self.compact_level_count() - 1
+                for level in range(last + 1):
+                    self._apply_level(level)
+                    self._fitted_width = self._row_minimum_width()
+                    if self._fitted_width <= available:
+                        return level
+                return last
         finally:
             self._is_fitting = False
 
@@ -86,14 +127,16 @@ class CompactBar(QFrame):
         """The width the bar asks for at `level`. It leaves the bar at that level: the caller fits it again."""
         self._is_fitting = True
         try:
-            self._apply_level(level)
-            return self._row_minimum_width() + self._outer_margins()
+            with self.keeping_outer_size():
+                self._apply_level(level)
+                return self._row_minimum_width() + self._outer_margins()
         finally:
             self._is_fitting = False
 
     def _apply_level(self, level: int) -> None:
         self.compact_level = level
-        self.apply_compact_level(level)
+        with self.keeping_outer_size():
+            self.apply_compact_level(level)
 
     def _outer_margins(self) -> int:
         """Margins outside the measured row (those of the bar's layout, if the row is another one)."""
@@ -133,7 +176,11 @@ class CompactBar(QFrame):
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
-        self.refresh_compact_minimum()
+        self._is_showing = True
+        try:
+            self.refresh_compact_minimum()
+        finally:
+            self._is_showing = False
 
     def event(self, event) -> bool:
         """When the layout is rebuilt (already with the children's new sizes) and the row asks for a different width

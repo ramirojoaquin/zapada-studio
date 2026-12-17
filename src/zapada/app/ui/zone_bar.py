@@ -390,15 +390,16 @@ class ZoneBar(CompactBar):
         if self._thresholds is None:
             current, level = self.bar_layout, self.compact_level
             widths = {}
-            for layout in (BarLayout.TWO_ROWS, BarLayout.CHIPS):
-                self.bar_layout = layout
-                widths[layout] = self.width_at_level(WHOLE_LEVEL)
-            self.bar_layout = current
-            self._is_fitting = True
-            try:
-                self._apply_level(level)
-            finally:
-                self._is_fitting = False
+            with self.keeping_outer_size():
+                for layout in (BarLayout.TWO_ROWS, BarLayout.CHIPS):
+                    self.bar_layout = layout
+                    widths[layout] = self.width_at_level(WHOLE_LEVEL)
+                self.bar_layout = current
+                self._is_fitting = True
+                try:
+                    self._apply_level(level)
+                finally:
+                    self._is_fitting = False
             self._thresholds = LayoutThresholds(widths[BarLayout.TWO_ROWS], DEFAULT_THRESHOLDS.two_rows_height,
                                                 widths[BarLayout.CHIPS])
         return self._thresholds
@@ -412,23 +413,25 @@ class ZoneBar(CompactBar):
         if layout == self.bar_layout:
             return
         self.bar_layout = layout
-        self._arrange(layout, frozenset())
-        self.refresh_compact_minimum()
+        with self.keeping_outer_size():
+            self._arrange(layout, frozenset())
+            self.refresh_compact_minimum()
 
     def refresh_compact_minimum(self) -> None:
         """What the bar holds changed (a control, a text, the language): the widths of Automatic are measured again
         and, if the viewer now calls for another layout, the bar takes it before fitting its level."""
         self._thresholds = None
-        if self.layout_setting == BarLayout.AUTOMATIC and self._viewer_size is not None and not self._is_choosing:
-            self._is_choosing = True
-            try:
-                layout = self._chosen_layout()
-                if layout != self.bar_layout:
-                    self.bar_layout = layout
-                    self._arrange(layout, frozenset())
-            finally:
-                self._is_choosing = False
-        super().refresh_compact_minimum()
+        with self.keeping_outer_size():
+            if self.layout_setting == BarLayout.AUTOMATIC and self._viewer_size is not None and not self._is_choosing:
+                self._is_choosing = True
+                try:
+                    layout = self._chosen_layout()
+                    if layout != self.bar_layout:
+                        self.bar_layout = layout
+                        self._arrange(layout, frozenset())
+                finally:
+                    self._is_choosing = False
+            super().refresh_compact_minimum()
 
     def _row_widgets(self, layout: BarLayout, folded: frozenset[Zone]) -> tuple[list[QWidget], list[QWidget]]:
         """What goes in the top row and in the second row of a layout, in order."""

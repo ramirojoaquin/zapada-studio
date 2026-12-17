@@ -74,6 +74,17 @@ logger = logging.getLogger(__name__)
 SPECTROGRAM_FILE_NAME = "cqt.json"
 
 
+def path_state(paths: list[Path]) -> dict[Path, int | None]:
+    """The modification time of each file, None while it does not exist."""
+    state: dict[Path, int | None] = {}
+    for path in paths:
+        try:
+            state[path] = path.stat().st_mtime_ns
+        except FileNotFoundError:
+            state[path] = None
+    return state
+
+
 @dataclass(frozen=True)
 class LoadedSource:
     """A note source ready to draw, with the modification time of the file it came from."""
@@ -101,7 +112,8 @@ class WorkSourcesMixin(WorkViewHost):
         self._beat_bars_inputs: tuple | None = None
         self._beat_bars: list[float] = []
         self._is_sources_load_failed = False
-        self._signature: tuple = ()
+        # The modification time of every watched file (None while it does not exist), by path.
+        self._signature: dict[Path, int | None] = {}
         self._spectrogram_key: tuple[Path, int | None] | None = None
         # The track whose spectrogram the piano notes show ("" is the mix) and the tracks it can show, by id.
         self._spectrogram_track = ""
@@ -147,7 +159,7 @@ class WorkSourcesMixin(WorkViewHost):
         self._node_cache.clear()
         self._failed_sources.clear()
         self._is_sources_load_failed = False
-        self._signature = ()
+        self._signature = {}
         self._spectrogram_key = None
         self._spectrogram_track = ""
         self._spectrogram_nodes = {}
@@ -200,26 +212,38 @@ class WorkSourcesMixin(WorkViewHost):
         self.stage.set_measure_times(loaded.measure_times)
         self.multitrack.set_measures(loaded.measure_times, loaded.measure_numbers)
 
-    def _source_path_state(self) -> tuple:
+    def _source_path_state(self) -> dict[Path, int | None]:
         if self.paths is None:
-            return ()
+            return {}
         files = [self.paths.analysis_dir / SPECTROGRAM_FILE_NAME, self.paths.stems_manifest_file,
                  self.paths.curation_file]
         if self._spectrogram_track:
             files.append(track_spectrogram_dir(self.paths, self._spectrogram_track) / SPECTROGRAM_FILE_NAME)
         files += [self.paths.notes_file(name) for name in library.NOTE_SOURCES]
-        files += [self.paths.notes_file(name) for part in self._shown_track_parts()
-                  for name in (node_sources(part) if is_node_part(part) else (part.notes_source,))]
-        state = []
-        for path in files:
-            try:
-                state.append((path.name, path.stat().st_mtime_ns))
-            except FileNotFoundError:
-                continue
-        return tuple(state)
+        return path_state([*files, *self._shown_part_files()])
+
+    def _shown_part_files(self) -> list[Path]:
+        """The notes files of the parts the stage viewers read from their per-track transcription."""
+        return [self.paths.notes_file(name) for part in self._shown_track_parts()
+                for name in (node_sources(part) if is_node_part(part) else (part.notes_source,))]
+
+    def _have_source_files_changed(self, state: dict[Path, int | None]) -> bool:
+        """A watched file changed, appeared or disappeared, or a file is not watched yet. Files no longer watched (a
+        viewer closed its part) change nothing."""
+        return any(path not in self._signature or self._signature[path] != modified
+                   for path, modified in state.items())
+
+    def _watch_shown_part_files(self) -> None:
+        """The notes of a part a viewer just opened are watched from how they are now: the viewer reads them itself
+        (`_rebuild_layers`), so the next poll does not take them for a change and read and refit everything again
+        (that reload came 2 seconds after opening a part, while the person was already using it)."""
+        if self.paths is None:
+            return
+        for path, modified in path_state(self._shown_part_files()).items():
+            self._signature.setdefault(path, modified)
 
     def _poll_files(self) -> None:
-        if self._source_path_state() != self._signature:
+        if self._have_source_files_changed(self._source_path_state()):
             self.stage_slots.refresh_parts()
             self.stage_slots.refresh_bars()
             self.reload_sources()
@@ -229,7 +253,7 @@ class WorkSourcesMixin(WorkViewHost):
         if self.paths is None:
             return
         state = self._source_path_state()
-        if state == self._signature and not is_forced:
+        if not is_forced and not self._have_source_files_changed(state):
             return
         self._signature = state
         self.available_sources = library.list_available_sources(self.paths)
@@ -479,6 +503,7 @@ class WorkSourcesMixin(WorkViewHost):
         if self.paths is None:
             return
         self._sync_source_combos()
+        self._watch_shown_part_files()
         missing = [name for name in self._wanted_sources() if not self._is_source_current(name)]
         if not missing:
             self._apply_layers()
