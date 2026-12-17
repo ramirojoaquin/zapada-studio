@@ -1,6 +1,6 @@
 """Interacting with the drum kit with real clicks: S and M of a row and the Upcoming group change only what they own.
 Nothing refits or moves the viewer (its geometry and the rows are the same before, during and after) and each click
-returns within a frame-sized time."""
+returns within a frame-sized time (the timing is its own `realtime` test: it measures the machine)."""
 from __future__ import annotations
 
 import time
@@ -62,7 +62,11 @@ def timed_click(widget) -> float:
     return time.perf_counter() - started
 
 
-def test_solo_mute_and_upcoming_change_only_what_they_own_without_moving_the_viewer(qtbot, window, band_work):
+def open_settled_kit(qtbot, window, band_work):
+    """The drum kit open on a dense work, with the first layout of the viewer finished.
+
+    The bar of a freshly opened viewer finishes its first layout in a posted event, which moves the viewer by a
+    couple of pixels once: the baseline is taken at the geometry the viewer settles on, not while it is still moving."""
     write_notes_file(track_notes_file(WorkPaths(band_work), "drums"), "track-drums", dense_kit_notes(), [])
     open_band_work(qtbot, window, band_work)
     open_lane_part(qtbot, window, "drums")
@@ -72,7 +76,15 @@ def test_solo_mute_and_upcoming_change_only_what_they_own_without_moving_the_vie
     headers = drums.row_headers
     qtbot.waitUntil(lambda: headers.isVisible() and headers.solo_button("snare").isEnabled(), timeout=15000)
     window.work_view.controller.seek(30.0)
-    QApplication.processEvents()
+    size = None
+    while drums.size() != size:
+        size = drums.size()
+        QApplication.processEvents()
+    return stage, drums, headers
+
+
+def test_solo_mute_and_upcoming_change_only_what_they_own_without_moving_the_viewer(qtbot, window, band_work):
+    stage, drums, headers = open_settled_kit(qtbot, window, band_work)
     before = layout_of(drums)
     watch = GeometryWatch(stage)
     QApplication.instance().installEventFilter(watch)
@@ -80,8 +92,8 @@ def test_solo_mute_and_upcoming_change_only_what_they_own_without_moving_the_vie
         for button in (headers.solo_button("snare"), headers.mute_button("snare"), headers.solo_button("snare"),
                        headers.mute_button("snare")):
             watch.events.clear()
-            seconds = timed_click(button)
-            assert seconds < FRAME_SECONDS, (button, seconds)
+            QApplication.processEvents()
+            click(button)
             assert layout_of(drums) == before
             QApplication.processEvents()
             assert layout_of(drums) == before
@@ -92,10 +104,24 @@ def test_solo_mute_and_upcoming_change_only_what_they_own_without_moving_the_vie
     reveal(group.choice)
     for mode in (CueMode.OFF, CueMode.RING, CueMode.FADE, CueMode.RING):
         reveal(group.choice)
-        assert timed_click(group.choice.button(mode.value)) < FRAME_SECONDS / 2, mode
+        click(group.choice.button(mode.value))
         assert UPCOMING.cue == mode
     QApplication.processEvents()
     assert layout_of(drums) == before
+
+
+@pytest.mark.realtime
+def test_solo_mute_and_upcoming_clicks_return_within_a_frame(qtbot, window, band_work):
+    stage, _drums, headers = open_settled_kit(qtbot, window, band_work)
+    for button in (headers.solo_button("snare"), headers.mute_button("snare"), headers.solo_button("snare"),
+                   headers.mute_button("snare")):
+        seconds = timed_click(button)
+        assert seconds < FRAME_SECONDS, (button, seconds)
+    group = stage.upcoming_controls["drum-kit"]
+    reveal(group.choice)
+    for mode in (CueMode.OFF, CueMode.RING, CueMode.FADE, CueMode.RING):
+        reveal(group.choice)
+        assert timed_click(group.choice.button(mode.value)) < FRAME_SECONDS / 2, mode
 
 
 def test_the_cue_window_setting_moves_the_cue_in_the_drum_kit(qtbot, window, band_work):

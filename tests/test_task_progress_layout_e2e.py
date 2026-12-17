@@ -24,7 +24,9 @@ SHARED_ADDRESS = "https://www.youtube.com/watch?v=a1B2c3D4e5F&list=RDa1B2c3D4e5F
 # Two fetch rows plus the 12 of the separation and what follows it: 14 steps.
 FETCH_PLAN = ["metadata", "merge"]
 TALL_SCREEN = QRect(0, 0, 1600, 1000)
-SHORT_SCREEN = QRect(0, 0, 1600, 280)
+# Too short for the 14 steps, so the list scrolls, but taller than the smallest the dialog can be (its header, a few
+# rows and its buttons, 283 px with the font metrics of macOS): a screen shorter than that cannot hold the dialog.
+SHORT_SCREEN = QRect(0, 0, 1600, 400)
 # The Mega's passes: the heads each one tries and what was found once it was measured (the running last pass, not yet).
 MEGA_PASSES = ((["accordion", "acoustic-guitar", "banjo"], ["acoustic-guitar", "organ", "violin", "cello", "harp",
                                                           "mandolin", "sitar", "ukulele"]),

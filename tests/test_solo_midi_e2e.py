@@ -29,6 +29,7 @@ from zapada.audio.live_voices import plan_midi_playback
 from zapada.audio.mix_state import TrackSource
 from zapada.audio.track_tree import find_node, read_work_tracks
 from zapada.instruments.percussion_sounds import lane_of_note
+from zapada.runtime.resource_budget import RAM_MARGIN_MB
 from zapada.separation.percussion_tracks import write_percussion_tracks
 from zapada.separation.stems import StemsManifest, read_manifest_or_none, write_manifest
 from zapada.transcription.notes_io import write_notes_file
@@ -102,6 +103,11 @@ def make_band_work(root: Path, drums: str) -> Path:
     return paths.root
 
 
+def ram_for_voices(count: int) -> int:
+    """The free memory (MB) that lets `count` voices load ahead of their use."""
+    return RAM_MARGIN_MB + count * work_listening.PRELOAD_VOICE_RAM_MB
+
+
 def fake_sound(part) -> ResolvedSound:
     """The sound the part would have, with a stand-in SFZ path so every part can sound live."""
     sound = instrument_sound(part.sound_id or part.instrument, part.family)
@@ -112,6 +118,8 @@ def fake_sound(part) -> ResolvedSound:
 def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     monkeypatch.setattr(work_listening, "resolve_part_sound", fake_sound)
+    # Every voice of the work loads ahead, whatever memory the machine has free (a 7 GB runner had room for 3).
+    monkeypatch.setattr(work_listening, "read_available_ram_mb", lambda: ram_for_voices(len(MELODIES) + 10))
     monkeypatch.setattr(work_listening, "plan_midi_playback",
                         lambda tracks, is_live_available, current_live, wanted: plan_midi_playback(
                             tracks, is_live_available, current_live, limit_percent=1000.0, wanted=wanted))
@@ -136,7 +144,7 @@ def open_work(qtbot, window, root: Path) -> None:
     qtbot.waitUntil(lambda: controller._is_mix_loaded, timeout=TIMEOUT_MS)
     open_tracks_panel(window)
     # Every voice of the work loads ahead, while the tracks play their recording.
-    qtbot.waitUntil(lambda: controller.live_tracks() and all(
+    qtbot.waitUntil(lambda: bool(controller.live_tracks()) and all(
         controller.live_voices.is_voice_ready(track) for track in controller.live_tracks()), timeout=TIMEOUT_MS)
 
 
@@ -185,6 +193,14 @@ KINDS = [("percussion", "drums/hand-drums", {"drums/hand-drums"}),
          ("percussion", "lead_vocals", {"lead_vocals"})]
 PERCUSSION_TRACKS = {"drums", "drums/hand-drums", "drums/cowbell-agogo", "drums/shakers", "toms", "snare", "hi_hat",
                      *KIT_PIECES}
+
+
+def test_only_the_voices_the_free_memory_allows_load_ahead(qtbot, window, tmp_path, monkeypatch):
+    """While the tracks play their recording the voices load ahead only while the free memory keeps its margin: with
+    room for 2, 2 load and the others wait until their track plays its MIDI."""
+    monkeypatch.setattr(work_listening, "read_available_ram_mb", lambda: ram_for_voices(2))
+    open_work(qtbot, window, make_band_work(tmp_path / "band", "percussion"))
+    assert len(window.work_view.controller.live_tracks()) == 2
 
 
 @pytest.mark.parametrize("drums,track,soloed_voices", KINDS, ids=[track for _, track, _ in KINDS])

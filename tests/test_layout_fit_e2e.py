@@ -112,7 +112,11 @@ def assert_fits(qtbot, window, where: str, top=None) -> None:
 
 
 def choose_viewer(qtbot, window, viewer: str) -> None:
-    click(window.header.part_buttons[HEADER_VIEWER_BUTTON])
+    # The pointer reaches the button before clicking it, as a person's does: the menu opens where the pointer is and
+    # takes as a move only one that leaves that point (QTest's click does not move the pointer, a move does).
+    button = window.header.part_buttons[HEADER_VIEWER_BUTTON]
+    QTest.mouseMove(button, button.rect().center())
+    click(button)
     menu = window.work_view.stage_slots.viewer_menu
     qtbot.waitUntil(menu.isVisible)
     action = menu.action_for(viewer)

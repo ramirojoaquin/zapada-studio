@@ -21,7 +21,7 @@ from test_live_voices import StubSynth
 from test_live_voices_e2e import FakeVoicesHost
 from test_mix_integration_e2e import click, play
 from test_part_midi_e2e import choose_listening
-from test_solo_midi_e2e import fake_sound, make_band_work, open_work, solo_button
+from test_solo_midi_e2e import MELODIES, fake_sound, make_band_work, open_work, ram_for_voices, solo_button
 
 from zapada.app import main_window
 from zapada.app.i18n import install_language
@@ -150,6 +150,7 @@ class AudioTaps:
 def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setenv("ZAPADA_PROXY_ROOT", str(tmp_path / "proxies"))
     monkeypatch.setattr(work_listening, "resolve_part_sound", fake_sound)
+    monkeypatch.setattr(work_listening, "read_available_ram_mb", lambda: ram_for_voices(len(MELODIES) + 10))
     monkeypatch.setattr(work_listening, "plan_midi_playback",
                         lambda tracks, is_live_available, current_live, wanted: plan_midi_playback(
                             tracks, is_live_available, current_live, limit_percent=1000.0, wanted=wanted))

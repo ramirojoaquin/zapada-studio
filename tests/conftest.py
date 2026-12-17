@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import types
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -128,15 +129,57 @@ def cancel_jobs_of_open_windows() -> None:
         raise RuntimeError("Jobs still active after cancelling them at teardown: " + ", ".join(left))
 
 
+@contextmanager
+def quitting_when_asked():
+    """Answers Yes when a main window asks whether to quit with jobs in progress, as the user closing it would.
+    pytest-qt processes the pending events before it closes the windows, after the jobs were cancelled: a step queued
+    there made the close ask, and the question, a modal no one answered, blocked the test until the job's timeout."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from zapada.app.main_window import MainWindow
+
+    original = QMessageBox.question
+
+    def answer(parent, *arguments, **keywords):
+        if isinstance(parent, MainWindow):
+            return QMessageBox.StandardButton.Yes
+        return original(parent, *arguments, **keywords)
+
+    QMessageBox.question = answer
+    try:
+        yield
+    finally:
+        # A test that replaced the question itself had monkeypatch put the real one back meanwhile.
+        if QMessageBox.question is answer:
+            QMessageBox.question = original
+
+
+def delete_closed_widgets() -> None:
+    """Carries out the pending deleteLater calls, as returning to the event loop would."""
+    if "PySide6.QtWidgets" not in sys.modules:
+        return
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    if QCoreApplication.instance() is not None:
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
 @pytest.hookimpl(wrapper=True, tryfirst=True)
 def pytest_runtest_teardown(item: pytest.Item, nextitem: pytest.Item | None):
     """A test ends with every child process it started already ended: one still alive after a short grace is killed
     with its descendants and the test fails. Checked after every fixture is torn down (the ones that cancel jobs and
     close windows, and monkeypatch, which some tests use on psutil itself). Before that, the jobs of the windows still
-    open are cancelled, so closing them never asks whether to quit."""
+    open are cancelled, and a step queued after that is cancelled by the close itself, which never waits for an
+    answer. Last, the widgets the test closed are deleted: pytest-qt asks for it with deleteLater, which only an event
+    loop carries out, so a whole main window (4000 widgets) stayed alive into the next test and every theme change of
+    that test polished it again (15 s each)."""
     if "zapada.app.main_window" in sys.modules:
         cancel_jobs_of_open_windows()
-    result = yield
+        with quitting_when_asked():
+            result = yield
+    else:
+        result = yield
+    delete_closed_widgets()
     left = stop_left_children(psutil.Process(), item.stash.get(CHILDREN_BEFORE, set()))
     if left:
         pytest.fail("The test left child processes alive (now killed): " + "; ".join(left), pytrace=False)
@@ -217,6 +260,16 @@ def restore_application_style_sheet(qapp):
     yield
     if qapp.styleSheet() != previous:
         qapp.setStyleSheet(previous)
+
+
+@pytest.fixture(autouse=True)
+def park_the_pointer(qapp):
+    """Every test starts with the pointer away from every window: the pointer is shared by the tests of a worker, and
+    one left where a previous test moved it would hover (and show what shows on hover) whatever opens under it."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QCursor
+
+    QCursor.setPos(QPoint(-10000, -10000))
 
 
 @pytest.fixture(autouse=True)

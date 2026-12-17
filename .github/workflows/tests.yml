@@ -26,7 +26,10 @@ jobs:
   tests:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # Measured on 2026-12-16: the whole job takes 26 to 46 minutes depending on the runner (Windows the slowest, its
+    # 4 cores giving 34 to 44 minutes of tests alone). 90 leaves room for a slow runner; a test that hangs is reported
+    # by faulthandler_timeout after 15 minutes.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +38,9 @@ jobs:
             extras: --extra engines --extra cpu
           - os: windows-latest
             extras: --extra engines --extra cpu
-          - os: macos-latest
+          # The image the macOS installer is built on (Apple silicon, as it ships). macos-latest (arm64 too) was often
+          # left without a runner ("not acquired" after 15 minutes) while macos-15 jobs of the same minute started.
+          - os: macos-15
             extras: --extra engines
     env:
       QT_QPA_PLATFORM: offscreen

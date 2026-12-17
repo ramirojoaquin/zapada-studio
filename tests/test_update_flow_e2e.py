@@ -407,7 +407,10 @@ def test_an_installer_that_fails_the_check_is_explained_and_nothing_is_closed(qt
     window.update_controller.pending[1].package.write_bytes(b"corrupted")
     click(panel.restart_button)
     dialog = window.update_controller.dialog
-    wait_for(qtbot, lambda: dialog.close_button.isVisible())
+    # Shown is not yet clickable: the dialog fits its height to the new content in two layout passes, and in between
+    # the button row has no height (on macOS the click landed there and the button took it as a miss).
+    wait_for(qtbot, lambda: dialog.close_button.isVisible()
+             and dialog.close_button.height() == dialog.close_button.sizeHint().height())
     assert "did not pass the check" in dialog.message_label.text() and window.update_controller.pending is None
     click(dialog.close_button)
     wait_for(qtbot, lambda: not dialog.isVisible())

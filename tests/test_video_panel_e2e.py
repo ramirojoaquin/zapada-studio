@@ -416,6 +416,10 @@ def choose_viewer_from_the_bar(qtbot, window, viewer: str) -> None:
     action = next(action for action in menu.actions() if action.data() == viewer and action.isEnabled())
     click(menu, menu.actionGeometry(action).center())
     qtbot.waitUntil(lambda: view.stage.slots[0].viewer == viewer, timeout=3000)
+    # A closed menu gives the keyboard back to its window on a desktop; the offscreen platform of macOS leaves no
+    # window active instead, and the window's shortcuts (Esc) would then reach nothing.
+    window.activateWindow()
+    assert QTest.qWaitForWindowActive(window)
     QApplication.processEvents()
 
 
