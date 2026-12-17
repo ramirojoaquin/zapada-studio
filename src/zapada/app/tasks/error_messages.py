@@ -93,6 +93,9 @@ MESSAGES: dict[str, Callable[[], str]] = {
                                            "The computer ran out of memory (RAM), also after waiting for free memory "
                                            "and trying again: close the programs that use a lot of it (browsers, "
                                            "video editors) and press Retry"),
+    "disk-full": lambda: translate("Errors",
+                                   "There is no free space left in {path}: free some space on that disk and press "
+                                   "Retry"),
     "lyrics-no-gpu": lambda: translate("Errors",
                                        "Transcribing the lyrics needs a GPU that reports its free memory, and none is "
                                        "available"),

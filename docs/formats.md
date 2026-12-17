@@ -39,7 +39,18 @@ Only the `[paths]` table exists; each key is a location and its value an absolut
 | `engines` | `ZAPADA_ENGINES_DIR` | `<data>/engines` | AI engine of the installed app (see "AI engine of the installed app") |
 | `logs` | `ZAPADA_LOGS_DIR` | `<data>/logs` | Readable logs of every job of the queue (see "AI engine of the installed app") |
 | `vendor` | `ZAPADA_VENDOR_DIR` | `<data>/vendor` | Third-party programs installed with 1 click: `audiveris/`, `tessdata/`, `musescore/`, and on demand `openutau/` |
+| `temp` | `ZAPADA_TEMP_DIR` | `<cache>/tmp` | Temporary files of a step when the system's temporary folder has no room (see "Temporary files of a step") |
 | `omr_state` | `ZAPADA_OMR_STATE_DIR` | `<cache>/omr-state` | What Audiveris, the JVM, Qt and MuseScore write while the score engine runs |
+
+Temporary files of a step: the engines write large temporary audio (ffmpeg through pydub) in the system's temporary
+folder, which is often RAM-backed and small, or has a quota per user. Before starting a step the queue checks that
+folder (`zapada.runtime.step_temp`): free space of at least 4 times the size of the work's `audio.wav` (2 GB at the
+least), and a write test of 32 MB, which also catches a quota that `shutil.disk_usage` does not show. If it has room
+nothing changes. If not, the step gets its own subfolder `step-<app pid>-<random>` in the `temp` location and receives
+`TMPDIR`, `TEMP` and `TMP` pointing to it (only that child and its descendants). A step that fails with `disk-full`
+while it used the system folder runs once more on the `temp` location before the error is shown. The queue removes the
+subfolder when the step ends, whatever way (done, failed or cancelled); at app start and at each fallback it also
+removes the subfolders older than 3 hours whose app process is gone.
 
 Other environment variables (not locations):
 
@@ -1511,6 +1522,7 @@ Codes (the sentences are the English ones of the catalog; `command-failed` uses 
 | `separation-low-memory` | `free_mb`, `needed_mb` | The GPU has {free_mb} MB free and separating instruments needs {needed_mb} MB even in its lightest way: close other programs that use it, or run this step on the CPU |
 | `gpu-out-of-memory` | - | The GPU ran out of memory: close the programs that use it (browsers, games, video editors) and press Retry, or run this step on the CPU |
 | `ram-out-of-memory` | - | The computer ran out of memory (RAM) |
+| `disk-full` | `path` | There is no free space left in {path}: free some space on that disk and press Retry |
 | `separation-failed` | - | The separation did not produce all the instrument tracks |
 | `separation-bad-source` | - | An extra separation source is not written as track=file |
 | `discarded-vocals` | - | Skipped: the vocals track is in Discarded (a `skip` of `separate-vocals`) |

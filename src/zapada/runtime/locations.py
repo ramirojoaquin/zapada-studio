@@ -52,6 +52,7 @@ ENGINES = "engines"
 LOGS = "logs"
 VENDOR = "vendor"
 OMR_STATE = "omr_state"
+TEMP = "temp"
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,8 @@ LOCATIONS: tuple[Location, ...] = (
     Location(VENDOR, "ZAPADA_VENDOR_DIR", lambda resolve: resolve(DATA) / "vendor"),
     # What Audiveris, the JVM, Qt and MuseScore write while the score engine runs (outside the read-only install).
     Location(OMR_STATE, "ZAPADA_OMR_STATE_DIR", lambda resolve: resolve(CACHE) / "omr-state"),
+    # Where a step puts its temporary files when the system's temporary folder is too small (zapada.runtime.step_temp).
+    Location(TEMP, "ZAPADA_TEMP_DIR", lambda resolve: resolve(CACHE) / "tmp"),
 )
 LOCATIONS_BY_KEY = {location.key: location for location in LOCATIONS}
 
@@ -289,6 +292,10 @@ def logs_dir(environ: Mapping[str, str] | None = None) -> Path:
 
 def vendor_dir(environ: Mapping[str, str] | None = None) -> Path:
     return resolve(VENDOR, environ)
+
+
+def temp_dir(environ: Mapping[str, str] | None = None) -> Path:
+    return resolve(TEMP, environ)
 
 
 def omr_state_dir(environ: Mapping[str, str] | None = None) -> Path:

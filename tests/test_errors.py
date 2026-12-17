@@ -1,6 +1,7 @@
 """Exit handling of background-process CLIs: cancellation by signal and GPU and RAM memory detection."""
 from __future__ import annotations
 
+import errno
 import os
 import signal
 import sys
@@ -8,6 +9,7 @@ import sys
 import pytest
 
 from zapada.errors import (
+    DISK_FULL,
     EXIT_OUT_OF_MEMORY,
     GPU_OUT_OF_MEMORY,
     RAM_OUT_OF_MEMORY,
@@ -116,3 +118,40 @@ def test_both_memory_codes_are_out_of_memory_and_only_the_gpu_one_is_a_gpu_error
     assert ErrorInfo(RAM_OUT_OF_MEMORY).is_out_of_memory and not ErrorInfo(RAM_OUT_OF_MEMORY).is_gpu_memory
     assert ErrorInfo(GPU_OUT_OF_MEMORY).is_out_of_memory and ErrorInfo(GPU_OUT_OF_MEMORY).is_gpu_memory
     assert not ErrorInfo("model-download").is_out_of_memory
+
+
+class AudioExportError(Exception):
+    """Like audio-separator's: it wraps what ffmpeg printed."""
+
+
+@pytest.mark.parametrize("number", [errno.ENOSPC, 122])
+def test_an_os_error_of_a_full_disk_or_quota_gets_the_disk_full_code_with_its_folder(number, tmp_path):
+    error = OSError(number, os.strerror(number), str(tmp_path / "work" / "mix.wav"))
+    info = ErrorInfo.from_process_exception(error)
+    assert info.code == DISK_FULL and info.params == {"path": str(tmp_path / "work")}
+    assert not info.is_out_of_memory
+
+
+def test_a_wrapped_tool_error_that_says_the_quota_was_exceeded_is_disk_full_in_the_temporary_location(monkeypatch):
+    monkeypatch.setattr("tempfile.tempdir", "/cache/tmp")
+    try:
+        try:
+            raise RuntimeError("ffmpeg: /tmp/tmp1.wav: Disk quota exceeded")
+        except RuntimeError as inner:
+            raise AudioExportError("Error exporting audio") from inner
+    except AudioExportError as error:
+        info = ErrorInfo.from_process_exception(error)
+    assert info.code == DISK_FULL and info.params == {"path": "/cache/tmp"}
+    assert info.detail.startswith("AudioExportError")
+
+
+def test_a_message_without_the_disk_text_is_not_disk_full():
+    assert ErrorInfo.from_process_exception(OSError(errno.EACCES, "Permission denied", "x")).code == UNEXPECTED_ERROR
+
+
+def test_a_disk_full_step_reports_its_code_and_can_be_retried(capsys):
+    def failing() -> int:
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    assert run_cli(failing) == 1
+    assert read_protocol_events(capsys.readouterr().out)[0]["error"]["code"] == DISK_FULL

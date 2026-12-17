@@ -3339,426 +3339,431 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="96"/>
+        <source>There is no free space left in {path}: free some space on that disk and press Retry</source>
+        <translation>In {path} ist kein freier Speicherplatz mehr vorhanden: Geben Sie Platz auf diesem Datenträger frei und klicken Sie auf Wiederholen</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="99"/>
         <source>Transcribing the lyrics needs a GPU that reports its free memory, and none is available</source>
         <translation>Zum Transkribieren des Liedtexts wird eine GPU benötigt, die ihren freien Speicher meldet; es ist keine verfügbar</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="103"/>
+        <location filename="../tasks/error_messages.py" line="106"/>
         <source>The lyrics language set in the work is not a valid language code</source>
         <translation>Die im Werk eingestellte Liedtextsprache ist kein gültiger Sprachcode</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="105"/>
+        <location filename="../tasks/error_messages.py" line="108"/>
         <source>The lead vocals track is missing, so there are no lyrics to transcribe</source>
         <translation>Die Hauptgesangsspur fehlt, daher gibt es keinen Liedtext zu transkribieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="107"/>
+        <location filename="../tasks/error_messages.py" line="110"/>
         <source>The lead vocals track is silent, so there are no lyrics to transcribe</source>
         <translation>Die Hauptgesangsspur ist stumm, daher gibt es keinen Liedtext zu transkribieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="110"/>
+        <location filename="../tasks/error_messages.py" line="113"/>
         <source>Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again</source>
         <translation>Das Modell, das die Wörter des Liedtexts zeitlich zuordnet, konnte nicht von {url} heruntergeladen werden: Prüfen Sie die Internetverbindung und versuchen Sie es erneut</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="113"/>
+        <location filename="../tasks/error_messages.py" line="116"/>
         <source>The model file {path} is not the official one (its checksum does not match the model at {origin})</source>
         <translation>Die Modelldatei {path} ist nicht die offizielle (ihre Prüfsumme stimmt nicht mit dem Modell unter {origin} überein)</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="116"/>
+        <location filename="../tasks/error_messages.py" line="119"/>
         <source>The lyrics in {path} were corrected by hand and are not replaced unless you ask for it</source>
         <translation>Der Liedtext in {path} wurde von Hand korrigiert und wird nur auf Ihren Wunsch ersetzt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="119"/>
+        <location filename="../tasks/error_messages.py" line="122"/>
         <source>Could not read the chords from the audio</source>
         <translation>Die Akkorde konnten nicht aus dem Audio gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="121"/>
+        <location filename="../tasks/error_messages.py" line="124"/>
         <source>Could not find the song sections</source>
         <translation>Die Songabschnitte konnten nicht gefunden werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="123"/>
+        <location filename="../tasks/error_messages.py" line="126"/>
         <source>The song sections in {path} were corrected by hand and are not replaced unless you ask for it</source>
         <translation>Die Songabschnitte in {path} wurden von Hand korrigiert und werden nur auf Ihren Wunsch ersetzt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="126"/>
+        <location filename="../tasks/error_messages.py" line="129"/>
         <source>Could not read the lyrics file {path}</source>
         <translation>Die Liedtextdatei {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="127"/>
+        <location filename="../tasks/error_messages.py" line="130"/>
         <source>The lyrics text has no lines</source>
         <translation>Der Liedtext hat keine Zeilen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="128"/>
+        <location filename="../tasks/error_messages.py" line="131"/>
         <source>Could not read the lyrics file {path}: it must be a text or .lrc file</source>
         <translation>Die Liedtextdatei {path} konnte nicht gelesen werden: Sie muss eine Text- oder .lrc-Datei sein</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="130"/>
+        <location filename="../tasks/error_messages.py" line="133"/>
         <source>The chosen lyrics are missing or damaged ({path}): choose them again</source>
         <translation>Der gewählte Liedtext fehlt oder ist beschädigt ({path}): Wählen Sie ihn erneut aus</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="133"/>
+        <location filename="../tasks/error_messages.py" line="136"/>
         <source>Could not reach LRCLIB at {url}: check the internet connection and try again</source>
         <translation>LRCLIB unter {url} war nicht erreichbar: Prüfen Sie die Internetverbindung und versuchen Sie es erneut</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="136"/>
+        <location filename="../tasks/error_messages.py" line="139"/>
         <source>LRCLIB answered something that is not a list of lyrics</source>
         <translation>LRCLIB hat etwas geantwortet, das keine Liste von Liedtexten ist</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="137"/>
+        <location filename="../tasks/error_messages.py" line="140"/>
         <source>Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model</source>
         <translation>Liedtext ohne Zeitangaben kann in dieser Sprache ({language}) nicht platziert werden: Verwenden Sie eine .lrc-Datei mit Zeiten oder wählen Sie eine Sprache mit Zeitmodell</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="141"/>
+        <location filename="../tasks/error_messages.py" line="144"/>
         <source>Pick the language of the lyrics before using your own text</source>
         <translation>Wählen Sie die Sprache des Liedtexts, bevor Sie Ihren eigenen Text verwenden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="143"/>
+        <location filename="../tasks/error_messages.py" line="146"/>
         <source>Could not read the pitch of the voice in {path}</source>
         <translation>Die Tonhöhe der Stimme in {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="144"/>
+        <location filename="../tasks/error_messages.py" line="147"/>
         <source>The separation did not produce all the instrument tracks</source>
         <translation>Die Trennung hat nicht alle Instrumentenspuren erzeugt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="145"/>
+        <location filename="../tasks/error_messages.py" line="148"/>
         <source>An extra separation source is not written as track=file</source>
         <translation>Eine zusätzliche Trennungsquelle ist nicht als Spur=Datei angegeben</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="146"/>
+        <location filename="../tasks/error_messages.py" line="149"/>
         <source>The model file {path} is missing (official origin: {origin})</source>
         <translation>Die Modelldatei {path} fehlt (offizielle Quelle: {origin})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="147"/>
+        <location filename="../tasks/error_messages.py" line="150"/>
         <source>The model file {path} is not the official one (its checksum does not match the published one at {origin})</source>
         <translation>Die Modelldatei {path} ist nicht die offizielle (ihre Prüfsumme stimmt nicht mit der veröffentlichten unter {origin} überein)</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="150"/>
+        <location filename="../tasks/error_messages.py" line="153"/>
         <source>Could not download the model file {name} from {url}: check the internet connection and try again</source>
         <translation>Die Modelldatei {name} konnte nicht von {url} heruntergeladen werden: Prüfen Sie die Internetverbindung und versuchen Sie es erneut</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="153"/>
+        <location filename="../tasks/error_messages.py" line="156"/>
         <source>Could not save the model file {name} in {path}: check that the disk has free space and can be written</source>
         <translation>Die Modelldatei {name} konnte nicht in {path} gespeichert werden: Prüfen Sie, ob auf dem Datenträger Platz frei ist und er beschreibbar ist</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="156"/>
+        <location filename="../tasks/error_messages.py" line="159"/>
         <source>There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nicht genug Speicherplatz in {path} für die Modelle: {needed_mb} MB nötig, {free_mb} MB frei</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="160"/>
+        <location filename="../tasks/error_messages.py" line="163"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
         <translation>Die Instrumentenspur {path} konnte nicht gelesen werden: Stattdessen wird das Originalaudio abgespielt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="162"/>
+        <location filename="../tasks/error_messages.py" line="165"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
         <translation>Die Instrumentenspur {path} hat eine andere Abtastrate als die übrigen: Stattdessen wird das Originalaudio abgespielt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="167"/>
+        <location filename="../tasks/error_messages.py" line="170"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
         <translation>Der Audioausgang für den Spurmix konnte nicht geöffnet werden: Stattdessen wird das Originalaudio abgespielt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="169"/>
+        <location filename="../tasks/error_messages.py" line="172"/>
         <source>Could not open that audio output, so the previous one is back. Try another device or a larger buffer</source>
         <translation>Dieser Audioausgang ließ sich nicht öffnen, daher ist der vorherige zurück. Versuche ein anderes Gerät oder einen größeren Puffer</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="172"/>
+        <location filename="../tasks/error_messages.py" line="175"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
         <translation>Der Spurmixer wurde unerwartet beendet: Stattdessen wird das Originalaudio abgespielt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="174"/>
+        <location filename="../tasks/error_messages.py" line="177"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
         <translation>Der gespeicherte Spurmix dieses Werks ist ungültig: Es wird mit dem Standardmix begonnen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="179"/>
         <source>Could not save the optimized mix in {path}</source>
         <translation>Der optimierte Mix konnte nicht in {path} gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="178"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>This work has no audio to put in the video</source>
         <translation>Dieses Werk hat kein Audio für das Video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="179"/>
+        <location filename="../tasks/error_messages.py" line="182"/>
         <source>This work has no original video to show above the viewers</source>
         <translation>Dieses Werk hat kein Originalvideo, das über den Ansichten angezeigt werden könnte</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
         <translation>Der Bereich von {start} s bis {end} s liegt nicht innerhalb des Werks</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="184"/>
         <source>Choose at least one viewer or the original video for the video</source>
         <translation>Wählen Sie mindestens eine Ansicht oder das Originalvideo für das Video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="186"/>
         <source>There is no viewer called {viewer}</source>
         <translation>Es gibt keine Ansicht namens {viewer}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="187"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Die Ansicht {viewer} kann die Stimme {part} nicht anzeigen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="185"/>
+        <location filename="../tasks/error_messages.py" line="188"/>
         <source>This work has no part {part}</source>
         <translation>Dieses Werk hat keine Stimme {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
+        <location filename="../tasks/error_messages.py" line="189"/>
         <source>The video encoder ({encoder}) failed</source>
         <translation>Der Videoencoder ({encoder}) ist fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>The playback proxy could not be made: playing the original video</source>
         <translation>Der Wiedergabe-Proxy konnte nicht erstellt werden: Es wird das Originalvideo abgespielt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>Drawing the video frames failed</source>
         <translation>Das Zeichnen der Videobilder ist fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="200"/>
         <source>Could not save the video in {path}</source>
         <translation>Das Video konnte nicht in {path} gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>Wählen Sie den Mix oder mindestens eine Spur zum Exportieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
+        <location filename="../tasks/error_messages.py" line="202"/>
         <source>This work has no track {track}</source>
         <translation>Dieses Werk hat keine Spur {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>The audio format {format} is not supported</source>
         <translation>Das Audioformat {format} wird nicht unterstützt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="201"/>
+        <location filename="../tasks/error_messages.py" line="204"/>
         <source>Could not save the audio in {path}</source>
         <translation>Das Audio konnte nicht in {path} gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>Could not read the instruments found in the background mix: showing the separated tracks only</source>
         <translation>Die im Hintergrund des Mixes gefundenen Instrumente konnten nicht gelesen werden: Es werden nur die getrennten Spuren angezeigt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>Das Tempo muss zwischen {minimum} und {maximum} Schlägen pro Minute liegen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>Die Partitur hat noch keine MusicXML-Datei: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>Could not read the score {name}</source>
         <translation>Die Partitur {name} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>The score {name} has no piano notes</source>
         <translation>Die Partitur {name} enthält keine Klaviernoten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>The score format {suffix} is not supported</source>
         <translation>Das Partiturformat {suffix} wird nicht unterstützt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>Der Partiturimport ist fehlgeschlagen (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>Could not draw the score {name}</source>
         <translation>Die Partitur {name} konnte nicht gezeichnet werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>Das Vorschaubild der Partitur {name} konnte nicht erstellt werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>Die Bildkachel {tile} konnte nicht kodiert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>This work has no audio for the track {track}</source>
         <translation>Dieses Werk hat kein Audio für die Spur {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>Die Händedatei {path} hat eine nicht unterstützte Version ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Could not read the hands file {path}</source>
         <translation>Die Händedatei {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>Die Taktanfänge in {path} sind keine Liste</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>The tempo map times do not increase</source>
         <translation>Die Zeiten der Tempokarte steigen nicht an</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Es gibt zu wenige Taktanfänge, um eine Tempokarte zu erstellen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>The beats file is missing</source>
         <translation>Die Beat-Datei fehlt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>There are too few beats to build the grid</source>
         <translation>Es gibt zu wenige Beats, um das Raster zu erstellen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Es gibt keine Noten, um das Tempo zu messen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>Could not read the beats file {path}</source>
         <translation>Die Beat-Datei {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Dieses Werk hat kein Audio, in dem sich der Beat finden lässt: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Im Audio dieses Werks wurde kein Beat gefunden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>Could not read the notes {path}</source>
         <translation>Die Noten {path} konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>No notes file was found in {directory}</source>
         <translation>In {directory} wurde keine Notendatei gefunden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>The notes of {source} are empty</source>
         <translation>Die Noten von {source} sind leer</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Die Noten liegen außerhalb des Bereichs der Tempokarte</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore ist nicht installiert ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>{addon} is installed only after you accept the terms of its voice</source>
         <translation>{addon} wird erst installiert, wenn du die Bedingungen seiner Stimme akzeptierst</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>The synthetic voice (OpenUtau with CHiAKi) is not installed</source>
         <translation>Die synthetische Stimme (OpenUtau mit CHiAKi) ist nicht installiert</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Transcribe the lyrics before singing them</source>
         <translation>Transkribiere den Liedtext, bevor er gesungen wird</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Transcribe the notes of the lead vocals before singing the lyrics</source>
         <translation>Transkribiere die Noten des Leadgesangs, bevor der Liedtext gesungen wird</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>No syllable of the lyrics falls on a lead vocals note</source>
         <translation>Keine Silbe des Liedtexts fällt auf eine Note des Leadgesangs</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>The synthetic voice does not sing this language ({language})</source>
         <translation>Die synthetische Stimme singt diese Sprache nicht ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>The synthetic voice could not read the lyrics in this language ({language})</source>
         <translation>Die synthetische Stimme konnte den Liedtext in dieser Sprache nicht lesen ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>The synthetic voice could not sing the lyrics ({command})</source>
         <translation>Die synthetische Stimme konnte den Liedtext nicht singen ({command})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>The file {path} is not valid</source>
         <translation>Die Datei {path} ist ungültig</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="132"/>
+        <location filename="../tasks/error_messages.py" line="135"/>
         <source>LRCLIB asked to wait: try again in {seconds} s</source>
         <translation>LRCLIB bittet um Wartezeit: Versuchen Sie es in {seconds} s erneut</translation>
     </message>
@@ -3803,417 +3808,417 @@
         <translation>Dem Computer ist der Arbeitsspeicher (RAM) ausgegangen, auch nachdem auf freien Speicher gewartet und es erneut versucht wurde: Schließe Programme, die viel davon belegen (Browser, Videoeditoren), und klicke auf Wiederholen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="99"/>
+        <location filename="../tasks/error_messages.py" line="102"/>
         <source>The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB even in its lightest way: close other programs that use it, or run this step on the CPU</source>
         <translation>Die GPU hat {free_mb} MB frei und das Transkribieren des Liedtexts braucht {needed_mb} MB, auch im sparsamsten Modus: Schließe andere Programme, die sie nutzen, oder führe diesen Schritt auf der CPU aus</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="120"/>
+        <location filename="../tasks/error_messages.py" line="123"/>
         <source>Could not read the chords of this work</source>
         <translation>Die Akkorde dieses Werks konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="122"/>
+        <location filename="../tasks/error_messages.py" line="125"/>
         <source>Could not read the song sections of this work</source>
         <translation>Die Songabschnitte dieses Werks konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="159"/>
+        <location filename="../tasks/error_messages.py" line="162"/>
         <source>Could not read the separated instrument tracks</source>
         <translation>Die getrennten Instrumentenspuren konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="165"/>
+        <location filename="../tasks/error_messages.py" line="168"/>
         <source>The pitch and tempo engine is not available: playing the original audio instead</source>
         <translation>Die Tonhöhen- und Tempo-Engine ist nicht verfügbar: Das Originalaudio wird abgespielt</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="187"/>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>In portrait the viewers go at the top or the bottom of the video</source>
         <translation>Im Hochformat stehen die Viewer oben oder unten im Video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>No {format} video encoder works on this computer, neither on the graphics card nor in software</source>
         <translation>Auf diesem Computer funktioniert kein {format}-Videoencoder, weder auf der Grafikkarte noch in Software</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>Part of this work was made by an older version of the app: reprocess the work to update it</source>
         <translation>Ein Teil dieses Werks wurde mit einer älteren Version der App erstellt: Verarbeite das Werk neu, um es zu aktualisieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>Could not compute the spectrogram of {tracks}</source>
         <translation>Das Spektrogramm von {tracks} konnte nicht berechnet werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore wurde nicht innerhalb von {seconds} s fertig</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore ist fehlgeschlagen (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris ist nicht installiert ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris ist fehlgeschlagen (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} kann unter {platform} nicht installiert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Das heruntergeladene Programm konnte nicht entpackt werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Die KI-Engine-Liste {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Die KI-Engine ({tool}) konnte nicht installiert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Die KI-Engine wurde installiert, funktioniert aber auf diesem Computer nicht</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Nicht genug Speicherplatz in {path} für die KI-Engine: {needed_mb} MB nötig, {free_mb} MB frei</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Die Ansichtsdatei hat eine nicht unterstützte Version ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Die Ansichtsdatei hat einen ungültigen Wert in {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>The view file is not valid</source>
         <translation>Die Ansichtsdatei ist ungültig</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>Could not read {path}</source>
         <translation>{path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not save {path}</source>
         <translation>{path} konnte nicht gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Die Markerdatei hat eine nicht unterstützte Version ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not read the markers in {path}</source>
         <translation>Die Marker in {path} konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>Could not save the markers in {path}</source>
         <translation>Die Marker konnten nicht in {path} gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Die Partitursynchronisation in {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Die Partitursynchronisation konnte nicht in {path} gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Die Anmerkungsdatei hat eine nicht unterstützte Version ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Die Anmerkungen in {path} konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Die Anmerkungen konnten nicht in {path} gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Das Werk hat noch keine Noten zum Exportieren: Transkribieren Sie zuerst eine Stimme</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not read the notes in {path}</source>
         <translation>Die Noten in {path} konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>The work has no score to export yet</source>
         <translation>Das Werk hat noch keine Partitur zum Exportieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>The score has no PDF yet</source>
         <translation>Die Partitur hat noch kein PDF</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>Die Partitur hat keine Stimme für die Spur {track}: Sie ist vielleicht stummgeschaltet oder hat keine Noten</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>Die Stimmen der Partitur in {path} konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>Could not write the file {path}</source>
         <translation>Die Datei {path} konnte nicht geschrieben werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} ist kein gültiges Zapada-Paket</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="286"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Das Paket hat eine nicht unterstützte Version ({version}): Aktualisieren Sie Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Das Paket hat einen unsicheren Eintrag ({entry}) und wurde nicht geöffnet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Could not create the work in {path}</source>
         <translation>Das Werk konnte in {path} nicht erstellt werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>In {path} ist nicht genug Speicherplatz, um das Paket zu importieren: {needed_mb} MB nötig, {free_mb} MB frei</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Das Paket hat zu viele Dateien ({count}) und wurde nicht geöffnet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Could not read the work file {path}</source>
         <translation>Die Werkdatei {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Die Tempokarte {path} konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun konnte die MIDI-Datei nicht schreiben</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Not run: a step it needs failed</source>
         <translation>Nicht ausgeführt: Ein dafür nötiger Schritt ist fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>Could not start {script}</source>
         <translation>{script} konnte nicht gestartet werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>Audio input is not available on this computer</source>
         <translation>Audioeingang ist auf diesem Computer nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>Could not open the microphone</source>
         <translation>Das Mikrofon konnte nicht geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Das Mikrofon hat die Kalibrierungsklicks nicht aufgenommen: Erhöhen Sie die Lautstärke oder gehen Sie näher heran</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Zu wenige regelmäßige Taps: Tippen Sie bei jedem Klick mit und versuchen Sie es erneut</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Die Taps kamen vor dem Klick oder zu lange danach: Tippen Sie genau mit dem Klick</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="310"/>
         <source>Could not back up the previous results</source>
         <translation>Die vorherigen Ergebnisse konnten nicht gesichert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>The work has no audio to transcribe</source>
         <translation>Das Werk hat kein Audio zum Transkribieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>Trenne zuerst die Instrumente: Jedes wird von seiner eigenen Spur transkribiert</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="311"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Das Werk hat keine getrennte Spur „{track}“</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Die Spur „{track}“ ist stumm: Es gibt nichts zu transkribieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>„{track}“ ist eine Zeile ihres Abschnitts: Sie wird transkribiert, wenn der Abschnitt transkribiert wird</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Es gibt kein Instrument „{instrument}“</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Das Instrument „{instrument}“ kann nicht aus der Spur „{track}“ transkribiert werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Das Schlagzeug ist noch nicht in seine Teile getrennt: Trennen Sie zuerst Gesang und Schlagzeug</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Die Notentranskription ist fehlgeschlagen (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Das Modell zur Notentranskription {path} ist beschädigt oder nicht das erwartete</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>Die Liste der transkribierten Stimmen konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>Die gespeicherten Transkriptionen einer Stimme konnten nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Die Engine {engine} kann {instrument} nicht transkribieren</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The step ended with an unexpected error</source>
         <translation>Der Schritt wurde mit einem unerwarteten Fehler beendet</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Die Videoinformationen konnten nicht gelesen werden (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Das Vorschaubild konnte nicht abgerufen werden (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Die YouTube-Suche ist fehlgeschlagen (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Die Datei konnte nicht untersucht werden (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Das Bearbeitungsvideo konnte nicht erstellt werden (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="340"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Das Audio konnte nicht extrahiert werden (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="341"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Video und Audio konnten nicht zusammengeführt werden (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Das Video konnte nicht neu verpackt werden (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="340"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Der Videodownload ist fehlgeschlagen (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="341"/>
+        <location filename="../tasks/error_messages.py" line="344"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Der Audiodownload ist fehlgeschlagen (Exitcode {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="345"/>
+        <location filename="../tasks/error_messages.py" line="348"/>
         <source>The audio has decoding errors</source>
         <translation>Das Audio hat Dekodierfehler</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="346"/>
+        <location filename="../tasks/error_messages.py" line="349"/>
         <source>The video has decoding errors</source>
         <translation>Das Video hat Dekodierfehler</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="349"/>
+        <location filename="../tasks/error_messages.py" line="352"/>
         <source>The step failed</source>
         <translation>Der Schritt ist fehlgeschlagen</translation>
     </message>
@@ -5408,7 +5413,7 @@
         <translation>Das Programm hat noch nichts geschrieben</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="705"/>
+        <location filename="../tasks/jobs.py" line="721"/>
         <source>Transcribe the part: {part}</source>
         <translation>Stimme transkribieren: {part}</translation>
     </message>
@@ -13689,18 +13694,18 @@ Details: {error}</translation>
         <translation>Läuft: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Skipped: the vocals track is in Discarded</source>
         <translation>Übersprungen: Die Gesangsspur liegt in Verworfen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <location filename="../tasks/step_labels.py" line="584"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Warte auf deine Antwort: Drumset oder Percussion?</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <location filename="../tasks/step_labels.py" line="586"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Übersprungen: Die Schlagzeugspur ist in Verworfen</translation>

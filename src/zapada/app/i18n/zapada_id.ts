@@ -3334,426 +3334,431 @@
     </message>
     <message>
         <location filename="../tasks/error_messages.py" line="96"/>
+        <source>There is no free space left in {path}: free some space on that disk and press Retry</source>
+        <translation>Tidak ada ruang kosong di {path}: kosongkan ruang pada disk itu lalu tekan Coba lagi</translation>
+    </message>
+    <message>
+        <location filename="../tasks/error_messages.py" line="99"/>
         <source>Transcribing the lyrics needs a GPU that reports its free memory, and none is available</source>
         <translation>Mentranskripsi lirik memerlukan GPU yang melaporkan memori kosongnya, dan tidak ada yang tersedia</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="103"/>
+        <location filename="../tasks/error_messages.py" line="106"/>
         <source>The lyrics language set in the work is not a valid language code</source>
         <translation>Bahasa lirik yang diatur pada karya bukan kode bahasa yang valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="105"/>
+        <location filename="../tasks/error_messages.py" line="108"/>
         <source>The lead vocals track is missing, so there are no lyrics to transcribe</source>
         <translation>Trek vokal utama tidak ada, jadi tidak ada lirik untuk ditranskripsi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="107"/>
+        <location filename="../tasks/error_messages.py" line="110"/>
         <source>The lead vocals track is silent, so there are no lyrics to transcribe</source>
         <translation>Trek vokal utama senyap, jadi tidak ada lirik untuk ditranskripsi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="110"/>
+        <location filename="../tasks/error_messages.py" line="113"/>
         <source>Could not download the model that times the words of the lyrics from {url}: check the internet connection and try again</source>
         <translation>Tidak dapat mengunduh model yang menentukan waktu kata lirik dari {url}: periksa koneksi internet lalu coba lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="113"/>
+        <location filename="../tasks/error_messages.py" line="116"/>
         <source>The model file {path} is not the official one (its checksum does not match the model at {origin})</source>
         <translation>Berkas model {path} bukan yang resmi (checksum-nya tidak cocok dengan model di {origin})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="116"/>
+        <location filename="../tasks/error_messages.py" line="119"/>
         <source>The lyrics in {path} were corrected by hand and are not replaced unless you ask for it</source>
         <translation>Lirik di {path} telah dikoreksi secara manual dan tidak diganti kecuali Anda memintanya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="119"/>
+        <location filename="../tasks/error_messages.py" line="122"/>
         <source>Could not read the chords from the audio</source>
         <translation>Tidak dapat membaca akor dari audio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="121"/>
+        <location filename="../tasks/error_messages.py" line="124"/>
         <source>Could not find the song sections</source>
         <translation>Tidak dapat menemukan bagian-bagian lagu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="123"/>
+        <location filename="../tasks/error_messages.py" line="126"/>
         <source>The song sections in {path} were corrected by hand and are not replaced unless you ask for it</source>
         <translation>Bagian lagu di {path} telah dikoreksi secara manual dan tidak diganti kecuali Anda memintanya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="126"/>
+        <location filename="../tasks/error_messages.py" line="129"/>
         <source>Could not read the lyrics file {path}</source>
         <translation>Tidak dapat membaca berkas lirik {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="127"/>
+        <location filename="../tasks/error_messages.py" line="130"/>
         <source>The lyrics text has no lines</source>
         <translation>Teks lirik tidak memiliki baris</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="128"/>
+        <location filename="../tasks/error_messages.py" line="131"/>
         <source>Could not read the lyrics file {path}: it must be a text or .lrc file</source>
         <translation>Tidak dapat membaca berkas lirik {path}: harus berupa berkas teks atau .lrc</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="130"/>
+        <location filename="../tasks/error_messages.py" line="133"/>
         <source>The chosen lyrics are missing or damaged ({path}): choose them again</source>
         <translation>Lirik yang dipilih tidak ada atau rusak ({path}): pilih lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="133"/>
+        <location filename="../tasks/error_messages.py" line="136"/>
         <source>Could not reach LRCLIB at {url}: check the internet connection and try again</source>
         <translation>Tidak dapat menjangkau LRCLIB di {url}: periksa koneksi internet lalu coba lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="136"/>
+        <location filename="../tasks/error_messages.py" line="139"/>
         <source>LRCLIB answered something that is not a list of lyrics</source>
         <translation>LRCLIB menjawab sesuatu yang bukan daftar lirik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="137"/>
+        <location filename="../tasks/error_messages.py" line="140"/>
         <source>Lyrics without times cannot be placed in this language ({language}): use a .lrc file with times or pick a language that has a timing model</source>
         <translation>Lirik tanpa waktu tidak dapat ditempatkan dalam bahasa ini ({language}): gunakan berkas .lrc dengan waktu atau pilih bahasa yang memiliki model waktu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="141"/>
+        <location filename="../tasks/error_messages.py" line="144"/>
         <source>Pick the language of the lyrics before using your own text</source>
         <translation>Pilih bahasa lirik sebelum menggunakan teks Anda sendiri</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="143"/>
+        <location filename="../tasks/error_messages.py" line="146"/>
         <source>Could not read the pitch of the voice in {path}</source>
         <translation>Tidak dapat membaca tinggi nada suara di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="144"/>
+        <location filename="../tasks/error_messages.py" line="147"/>
         <source>The separation did not produce all the instrument tracks</source>
         <translation>Pemisahan tidak menghasilkan semua trek instrumen</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="145"/>
+        <location filename="../tasks/error_messages.py" line="148"/>
         <source>An extra separation source is not written as track=file</source>
         <translation>Sumber pemisahan tambahan tidak ditulis sebagai track=file</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="146"/>
+        <location filename="../tasks/error_messages.py" line="149"/>
         <source>The model file {path} is missing (official origin: {origin})</source>
         <translation>Berkas model {path} tidak ada (asal resmi: {origin})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="147"/>
+        <location filename="../tasks/error_messages.py" line="150"/>
         <source>The model file {path} is not the official one (its checksum does not match the published one at {origin})</source>
         <translation>Berkas model {path} bukan yang resmi (checksum-nya tidak cocok dengan yang dipublikasikan di {origin})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="150"/>
+        <location filename="../tasks/error_messages.py" line="153"/>
         <source>Could not download the model file {name} from {url}: check the internet connection and try again</source>
         <translation>Tidak dapat mengunduh berkas model {name} dari {url}: periksa koneksi internet lalu coba lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="153"/>
+        <location filename="../tasks/error_messages.py" line="156"/>
         <source>Could not save the model file {name} in {path}: check that the disk has free space and can be written</source>
         <translation>Tidak dapat menyimpan berkas model {name} di {path}: periksa apakah disk memiliki ruang kosong dan dapat ditulisi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="156"/>
+        <location filename="../tasks/error_messages.py" line="159"/>
         <source>There is not enough disk space in {path} for the models: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Ruang disk di {path} tidak cukup untuk model: dibutuhkan {needed_mb} MB, tersedia {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="160"/>
+        <location filename="../tasks/error_messages.py" line="163"/>
         <source>Could not read the instrument track {path}: playing the original audio instead</source>
         <translation>Tidak dapat membaca trek instrumen {path}: memutar audio asli sebagai gantinya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="162"/>
+        <location filename="../tasks/error_messages.py" line="165"/>
         <source>The instrument track {path} has a different sample rate from the others: playing the original audio instead</source>
         <translation>Trek instrumen {path} memiliki sample rate yang berbeda dari yang lain: memutar audio asli sebagai gantinya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="167"/>
+        <location filename="../tasks/error_messages.py" line="170"/>
         <source>Could not open the audio output for the track mix: playing the original audio instead</source>
         <translation>Tidak dapat membuka keluaran audio untuk campuran trek: memutar audio asli sebagai gantinya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="169"/>
+        <location filename="../tasks/error_messages.py" line="172"/>
         <source>Could not open that audio output, so the previous one is back. Try another device or a larger buffer</source>
         <translation>Keluaran audio itu tidak dapat dibuka, jadi yang sebelumnya dipakai lagi. Coba perangkat lain atau buffer yang lebih besar</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="172"/>
+        <location filename="../tasks/error_messages.py" line="175"/>
         <source>The track mixer stopped unexpectedly: playing the original audio instead</source>
         <translation>Mixer trek berhenti tiba-tiba: memutar audio asli sebagai gantinya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="174"/>
+        <location filename="../tasks/error_messages.py" line="177"/>
         <source>The saved track mix of this work is invalid: starting from the default mix</source>
         <translation>Campuran trek tersimpan dari karya ini tidak valid: memulai dari campuran bawaan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="176"/>
+        <location filename="../tasks/error_messages.py" line="179"/>
         <source>Could not save the optimized mix in {path}</source>
         <translation>Tidak dapat menyimpan campuran yang dioptimalkan di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="178"/>
+        <location filename="../tasks/error_messages.py" line="181"/>
         <source>This work has no audio to put in the video</source>
         <translation>Karya ini tidak memiliki audio untuk dimasukkan ke video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="179"/>
+        <location filename="../tasks/error_messages.py" line="182"/>
         <source>This work has no original video to show above the viewers</source>
         <translation>Karya ini tidak memiliki video asli untuk ditampilkan di atas penampil</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="180"/>
+        <location filename="../tasks/error_messages.py" line="183"/>
         <source>The range from {start} s to {end} s is not inside the work</source>
         <translation>Rentang dari {start} dtk sampai {end} dtk tidak berada di dalam karya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="181"/>
+        <location filename="../tasks/error_messages.py" line="184"/>
         <source>Choose at least one viewer or the original video for the video</source>
         <translation>Pilih setidaknya satu penampil atau video asli untuk video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="183"/>
+        <location filename="../tasks/error_messages.py" line="186"/>
         <source>There is no viewer called {viewer}</source>
         <translation>Tidak ada penampil bernama {viewer}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="184"/>
+        <location filename="../tasks/error_messages.py" line="187"/>
         <source>The {viewer} viewer cannot show the part {part}</source>
         <translation>Penampil {viewer} tidak dapat menampilkan bagian {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="185"/>
+        <location filename="../tasks/error_messages.py" line="188"/>
         <source>This work has no part {part}</source>
         <translation>Karya ini tidak memiliki bagian {part}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="186"/>
+        <location filename="../tasks/error_messages.py" line="189"/>
         <source>The video encoder ({encoder}) failed</source>
         <translation>Encoder video ({encoder}) gagal</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="191"/>
+        <location filename="../tasks/error_messages.py" line="194"/>
         <source>The playback proxy could not be made: playing the original video</source>
         <translation>Proksi pemutaran tidak dapat dibuat: video asli yang diputar</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="196"/>
+        <location filename="../tasks/error_messages.py" line="199"/>
         <source>Drawing the video frames failed</source>
         <translation>Menggambar frame video gagal</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="197"/>
+        <location filename="../tasks/error_messages.py" line="200"/>
         <source>Could not save the video in {path}</source>
         <translation>Tidak dapat menyimpan video di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="198"/>
+        <location filename="../tasks/error_messages.py" line="201"/>
         <source>Choose the mix or at least one track to export</source>
         <translation>Pilih campuran atau setidaknya satu trek untuk diekspor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="199"/>
+        <location filename="../tasks/error_messages.py" line="202"/>
         <source>This work has no track {track}</source>
         <translation>Karya ini tidak memiliki trek {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="200"/>
+        <location filename="../tasks/error_messages.py" line="203"/>
         <source>The audio format {format} is not supported</source>
         <translation>Format audio {format} tidak didukung</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="201"/>
+        <location filename="../tasks/error_messages.py" line="204"/>
         <source>Could not save the audio in {path}</source>
         <translation>Tidak dapat menyimpan audio di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="202"/>
+        <location filename="../tasks/error_messages.py" line="205"/>
         <source>Could not read the instruments found in the background mix: showing the separated tracks only</source>
         <translation>Instrumen yang ditemukan di latar belakang mix tidak dapat dibaca: hanya menampilkan trek yang dipisahkan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="206"/>
+        <location filename="../tasks/error_messages.py" line="209"/>
         <source>The tempo must be between {minimum} and {maximum} beats per minute</source>
         <translation>Tempo harus antara {minimum} dan {maximum} ketukan per menit</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="208"/>
+        <location filename="../tasks/error_messages.py" line="211"/>
         <source>The score has no MusicXML file yet: {path}</source>
         <translation>Partitur belum memiliki berkas MusicXML: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="209"/>
+        <location filename="../tasks/error_messages.py" line="212"/>
         <source>Could not read the score {name}</source>
         <translation>Tidak dapat membaca partitur {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="210"/>
+        <location filename="../tasks/error_messages.py" line="213"/>
         <source>The score {name} has no piano notes</source>
         <translation>Partitur {name} tidak memiliki not piano</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="211"/>
+        <location filename="../tasks/error_messages.py" line="214"/>
         <source>The score format {suffix} is not supported</source>
         <translation>Format partitur {suffix} tidak didukung</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="212"/>
+        <location filename="../tasks/error_messages.py" line="215"/>
         <source>The score import failed (exit code {exit_code})</source>
         <translation>Impor partitur gagal (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="213"/>
+        <location filename="../tasks/error_messages.py" line="216"/>
         <source>Could not draw the score {name}</source>
         <translation>Tidak dapat menggambar partitur {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="214"/>
+        <location filename="../tasks/error_messages.py" line="217"/>
         <source>Could not make the thumbnail of the score {name}</source>
         <translation>Tidak dapat membuat gambar mini partitur {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="215"/>
+        <location filename="../tasks/error_messages.py" line="218"/>
         <source>Could not encode the image tile {tile}</source>
         <translation>Tidak dapat meng-encode ubin gambar {tile}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="217"/>
+        <location filename="../tasks/error_messages.py" line="220"/>
         <source>This work has no audio for the track {track}</source>
         <translation>Karya ini tidak memiliki audio untuk trek {track}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="218"/>
+        <location filename="../tasks/error_messages.py" line="221"/>
         <source>The hands file {path} has an unsupported version ({version})</source>
         <translation>Berkas tangan {path} memiliki versi yang tidak didukung ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="220"/>
+        <location filename="../tasks/error_messages.py" line="223"/>
         <source>Could not read the hands file {path}</source>
         <translation>Tidak dapat membaca berkas tangan {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="221"/>
+        <location filename="../tasks/error_messages.py" line="224"/>
         <source>The downbeats in {path} are not a list</source>
         <translation>Downbeat di {path} bukan sebuah daftar</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="222"/>
+        <location filename="../tasks/error_messages.py" line="225"/>
         <source>The tempo map times do not increase</source>
         <translation>Waktu peta tempo tidak bertambah</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="223"/>
+        <location filename="../tasks/error_messages.py" line="226"/>
         <source>There are too few downbeats to build a tempo map</source>
         <translation>Downbeat terlalu sedikit untuk membuat peta tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="224"/>
+        <location filename="../tasks/error_messages.py" line="227"/>
         <source>The beats file is missing</source>
         <translation>Berkas ketukan tidak ada</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="225"/>
+        <location filename="../tasks/error_messages.py" line="228"/>
         <source>There are too few beats to build the grid</source>
         <translation>Ketukan terlalu sedikit untuk membuat kisi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="226"/>
+        <location filename="../tasks/error_messages.py" line="229"/>
         <source>There are no notes to measure the tempo</source>
         <translation>Tidak ada not untuk mengukur tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="227"/>
+        <location filename="../tasks/error_messages.py" line="230"/>
         <source>Could not read the beats file {path}</source>
         <translation>Tidak dapat membaca berkas ketukan {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="228"/>
+        <location filename="../tasks/error_messages.py" line="231"/>
         <source>This work has no audio to find the beat in: {path}</source>
         <translation>Karya ini tidak memiliki audio untuk mencari ketukan: {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="229"/>
+        <location filename="../tasks/error_messages.py" line="232"/>
         <source>No beat was found in the audio of this work</source>
         <translation>Tidak ada ketukan yang ditemukan di audio karya ini</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="230"/>
+        <location filename="../tasks/error_messages.py" line="233"/>
         <source>Could not read the notes {path}</source>
         <translation>Tidak dapat membaca not {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="231"/>
+        <location filename="../tasks/error_messages.py" line="234"/>
         <source>No notes file was found in {directory}</source>
         <translation>Tidak ditemukan berkas not di {directory}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="232"/>
+        <location filename="../tasks/error_messages.py" line="235"/>
         <source>The notes of {source} are empty</source>
         <translation>Not dari {source} kosong</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="233"/>
+        <location filename="../tasks/error_messages.py" line="236"/>
         <source>The notes fall outside the span of the tempo map</source>
         <translation>Not berada di luar rentang peta tempo</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="234"/>
+        <location filename="../tasks/error_messages.py" line="237"/>
         <source>MuseScore is not installed ({path})</source>
         <translation>MuseScore tidak terpasang ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="241"/>
+        <location filename="../tasks/error_messages.py" line="244"/>
         <source>{addon} is installed only after you accept the terms of its voice</source>
         <translation>{addon} baru dipasang setelah Anda menerima ketentuan suaranya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="243"/>
+        <location filename="../tasks/error_messages.py" line="246"/>
         <source>The synthetic voice (OpenUtau with CHiAKi) is not installed</source>
         <translation>Suara sintetis (OpenUtau dengan CHiAKi) belum terpasang</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="244"/>
+        <location filename="../tasks/error_messages.py" line="247"/>
         <source>Transcribe the lyrics before singing them</source>
         <translation>Transkripsikan lirik sebelum dinyanyikan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="245"/>
+        <location filename="../tasks/error_messages.py" line="248"/>
         <source>Transcribe the notes of the lead vocals before singing the lyrics</source>
         <translation>Transkripsikan not vokal utama sebelum menyanyikan lirik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="247"/>
+        <location filename="../tasks/error_messages.py" line="250"/>
         <source>No syllable of the lyrics falls on a lead vocals note</source>
         <translation>Tidak ada suku kata lirik yang jatuh pada not vokal utama</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="248"/>
+        <location filename="../tasks/error_messages.py" line="251"/>
         <source>The synthetic voice does not sing this language ({language})</source>
         <translation>Suara sintetis tidak menyanyikan bahasa ini ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="250"/>
+        <location filename="../tasks/error_messages.py" line="253"/>
         <source>The synthetic voice could not read the lyrics in this language ({language})</source>
         <translation>Suara sintetis tidak dapat membaca lirik dalam bahasa ini ({language})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="253"/>
+        <location filename="../tasks/error_messages.py" line="256"/>
         <source>The synthetic voice could not sing the lyrics ({command})</source>
         <translation>Suara sintetis tidak dapat menyanyikan lirik ({command})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="265"/>
+        <location filename="../tasks/error_messages.py" line="268"/>
         <source>The file {path} is not valid</source>
         <translation>Berkas {path} tidak valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="132"/>
+        <location filename="../tasks/error_messages.py" line="135"/>
         <source>LRCLIB asked to wait: try again in {seconds} s</source>
         <translation>LRCLIB meminta untuk menunggu: coba lagi dalam {seconds} detik</translation>
     </message>
@@ -3798,417 +3803,417 @@
         <translation>Komputer kehabisan memori (RAM), bahkan setelah menunggu memori kosong dan mencoba lagi: tutup program yang memakai banyak memori (peramban, editor video) lalu tekan Coba lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="99"/>
+        <location filename="../tasks/error_messages.py" line="102"/>
         <source>The GPU has {free_mb} MB free and transcribing the lyrics needs {needed_mb} MB even in its lightest way: close other programs that use it, or run this step on the CPU</source>
         <translation>GPU memiliki {free_mb} MB yang kosong dan transkripsi lirik membutuhkan {needed_mb} MB, bahkan dalam mode paling ringan: tutup program lain yang memakainya atau jalankan langkah ini di CPU</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="120"/>
+        <location filename="../tasks/error_messages.py" line="123"/>
         <source>Could not read the chords of this work</source>
         <translation>Akor karya ini tidak dapat dibaca</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="122"/>
+        <location filename="../tasks/error_messages.py" line="125"/>
         <source>Could not read the song sections of this work</source>
         <translation>Bagian-bagian lagu ini tidak dapat dibaca</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="159"/>
+        <location filename="../tasks/error_messages.py" line="162"/>
         <source>Could not read the separated instrument tracks</source>
         <translation>Trek instrumen yang dipisahkan tidak dapat dibaca</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="165"/>
+        <location filename="../tasks/error_messages.py" line="168"/>
         <source>The pitch and tempo engine is not available: playing the original audio instead</source>
         <translation>Mesin nada dan tempo tidak tersedia: memutar audio asli</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="187"/>
+        <location filename="../tasks/error_messages.py" line="190"/>
         <source>In portrait the viewers go at the top or the bottom of the video</source>
         <translation>Dalam orientasi vertikal, penampil berada di atas atau di bawah video</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="189"/>
+        <location filename="../tasks/error_messages.py" line="192"/>
         <source>No {format} video encoder works on this computer, neither on the graphics card nor in software</source>
         <translation>Tidak ada encoder video {format} yang berfungsi di komputer ini, baik di kartu grafis maupun lewat perangkat lunak</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="204"/>
+        <location filename="../tasks/error_messages.py" line="207"/>
         <source>Part of this work was made by an older version of the app: reprocess the work to update it</source>
         <translation>Sebagian karya ini dibuat dengan versi aplikasi yang lebih lama: proses ulang karya untuk memperbaruinya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="216"/>
+        <location filename="../tasks/error_messages.py" line="219"/>
         <source>Could not compute the spectrogram of {tracks}</source>
         <translation>Spektrogram untuk {tracks} tidak dapat dihitung</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="235"/>
+        <location filename="../tasks/error_messages.py" line="238"/>
         <source>MuseScore did not finish in {seconds} s</source>
         <translation>MuseScore tidak selesai dalam {seconds} detik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="236"/>
+        <location filename="../tasks/error_messages.py" line="239"/>
         <source>MuseScore failed (exit code {exit_code})</source>
         <translation>MuseScore gagal (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="237"/>
+        <location filename="../tasks/error_messages.py" line="240"/>
         <source>Audiveris is not installed ({path})</source>
         <translation>Audiveris tidak terpasang ({path})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="238"/>
+        <location filename="../tasks/error_messages.py" line="241"/>
         <source>Audiveris failed (exit code {exit_code})</source>
         <translation>Audiveris gagal (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="239"/>
+        <location filename="../tasks/error_messages.py" line="242"/>
         <source>{addon} cannot be installed on {platform}</source>
         <translation>{addon} tidak dapat dipasang di {platform}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="240"/>
+        <location filename="../tasks/error_messages.py" line="243"/>
         <source>Could not unpack the downloaded program</source>
         <translation>Tidak dapat mengekstrak program yang diunduh</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="254"/>
+        <location filename="../tasks/error_messages.py" line="257"/>
         <source>Could not read the AI engine list {path}</source>
         <translation>Tidak dapat membaca daftar mesin AI {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="255"/>
+        <location filename="../tasks/error_messages.py" line="258"/>
         <source>Could not install the AI engine ({tool})</source>
         <translation>Tidak dapat memasang mesin AI ({tool})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="256"/>
+        <location filename="../tasks/error_messages.py" line="259"/>
         <source>The AI engine was installed but does not work on this computer</source>
         <translation>Mesin AI terpasang tetapi tidak berfungsi di komputer ini</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="258"/>
+        <location filename="../tasks/error_messages.py" line="261"/>
         <source>There is not enough disk space in {path} for the AI engine: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Ruang disk di {path} tidak cukup untuk mesin AI: dibutuhkan {needed_mb} MB, tersedia {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="261"/>
+        <location filename="../tasks/error_messages.py" line="264"/>
         <source>The view file has an unsupported version ({version})</source>
         <translation>Berkas tampilan memiliki versi yang tidak didukung ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="262"/>
+        <location filename="../tasks/error_messages.py" line="265"/>
         <source>The view file has an invalid value in {field}: {value}</source>
         <translation>Berkas tampilan memiliki nilai tidak valid di {field}: {value}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="263"/>
+        <location filename="../tasks/error_messages.py" line="266"/>
         <source>The view file is not valid</source>
         <translation>Berkas tampilan tidak valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="264"/>
+        <location filename="../tasks/error_messages.py" line="267"/>
         <source>Could not read {path}</source>
         <translation>Tidak dapat membaca {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="266"/>
+        <location filename="../tasks/error_messages.py" line="269"/>
         <source>Could not save {path}</source>
         <translation>Tidak dapat menyimpan {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="267"/>
+        <location filename="../tasks/error_messages.py" line="270"/>
         <source>The markers file has an unsupported version ({version})</source>
         <translation>Berkas penanda memiliki versi yang tidak didukung ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="269"/>
+        <location filename="../tasks/error_messages.py" line="272"/>
         <source>Could not read the markers in {path}</source>
         <translation>Tidak dapat membaca penanda di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="270"/>
+        <location filename="../tasks/error_messages.py" line="273"/>
         <source>Could not save the markers in {path}</source>
         <translation>Tidak dapat menyimpan penanda di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="271"/>
+        <location filename="../tasks/error_messages.py" line="274"/>
         <source>Could not read the score sync in {path}</source>
         <translation>Tidak dapat membaca sinkronisasi partitur di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="272"/>
+        <location filename="../tasks/error_messages.py" line="275"/>
         <source>Could not save the score sync in {path}</source>
         <translation>Tidak dapat menyimpan sinkronisasi partitur di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="273"/>
+        <location filename="../tasks/error_messages.py" line="276"/>
         <source>The annotations file has an unsupported version ({version})</source>
         <translation>Berkas anotasi memiliki versi yang tidak didukung ({version})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="275"/>
+        <location filename="../tasks/error_messages.py" line="278"/>
         <source>Could not read the annotations in {path}</source>
         <translation>Tidak dapat membaca anotasi di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="276"/>
+        <location filename="../tasks/error_messages.py" line="279"/>
         <source>Could not save the annotations in {path}</source>
         <translation>Tidak dapat menyimpan anotasi di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="277"/>
+        <location filename="../tasks/error_messages.py" line="280"/>
         <source>The work has no notes to export yet: transcribe a part first</source>
         <translation>Karya belum memiliki not untuk diekspor: transkripsikan sebuah bagian terlebih dahulu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="278"/>
+        <location filename="../tasks/error_messages.py" line="281"/>
         <source>Could not read the notes in {path}</source>
         <translation>Tidak dapat membaca not di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="279"/>
+        <location filename="../tasks/error_messages.py" line="282"/>
         <source>The work has no score to export yet</source>
         <translation>Karya ini belum memiliki partitur untuk diekspor</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="280"/>
+        <location filename="../tasks/error_messages.py" line="283"/>
         <source>The score has no PDF yet</source>
         <translation>Partitur ini belum memiliki PDF</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="281"/>
+        <location filename="../tasks/error_messages.py" line="284"/>
         <source>The score has no part for the track {track}: it may be muted or have no notes</source>
         <translation>Partitur tidak memiliki bagian untuk trek {track}: mungkin dibisukan atau tidak memiliki not</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="283"/>
+        <location filename="../tasks/error_messages.py" line="286"/>
         <source>Could not read the parts of the score in {path}</source>
         <translation>Bagian partitur di {path} tidak dapat dibaca</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="284"/>
+        <location filename="../tasks/error_messages.py" line="287"/>
         <source>Could not write the file {path}</source>
         <translation>Tidak dapat menulis berkas {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="285"/>
+        <location filename="../tasks/error_messages.py" line="288"/>
         <source>{path} is not a valid Zapada package</source>
         <translation>{path} bukan paket Zapada yang valid</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="286"/>
+        <location filename="../tasks/error_messages.py" line="289"/>
         <source>The package has an unsupported version ({version}): update Zapada Studio</source>
         <translation>Paket memiliki versi yang tidak didukung ({version}): perbarui Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="288"/>
+        <location filename="../tasks/error_messages.py" line="291"/>
         <source>The package has an unsafe entry ({entry}) and was not opened</source>
         <translation>Paket memiliki entri yang tidak aman ({entry}) dan tidak dibuka</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="289"/>
+        <location filename="../tasks/error_messages.py" line="292"/>
         <source>Could not create the work in {path}</source>
         <translation>Tidak dapat membuat karya di {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="290"/>
+        <location filename="../tasks/error_messages.py" line="293"/>
         <source>There is not enough disk space in {path} to import the package: {needed_mb} MB needed, {free_mb} MB free</source>
         <translation>Ruang disk di {path} tidak cukup untuk mengimpor paket: perlu {needed_mb} MB, tersedia {free_mb} MB</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="292"/>
+        <location filename="../tasks/error_messages.py" line="295"/>
         <source>The package has too many files ({count}) and was not opened</source>
         <translation>Paket berisi terlalu banyak file ({count}) dan tidak dibuka</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="294"/>
+        <location filename="../tasks/error_messages.py" line="297"/>
         <source>Could not read the work file {path}</source>
         <translation>Tidak dapat membaca berkas karya {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="295"/>
+        <location filename="../tasks/error_messages.py" line="298"/>
         <source>Could not read the tempo map {path}</source>
         <translation>Tidak dapat membaca peta tempo {path}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="296"/>
+        <location filename="../tasks/error_messages.py" line="299"/>
         <source>Transkun could not write the MIDI file</source>
         <translation>Transkun tidak dapat menulis berkas MIDI</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="297"/>
+        <location filename="../tasks/error_messages.py" line="300"/>
         <source>Not run: a step it needs failed</source>
         <translation>Tidak dijalankan: langkah yang diperlukannya gagal</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="298"/>
+        <location filename="../tasks/error_messages.py" line="301"/>
         <source>Could not start {script}</source>
         <translation>Tidak dapat memulai {script}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="299"/>
+        <location filename="../tasks/error_messages.py" line="302"/>
         <source>Audio input is not available on this computer</source>
         <translation>Masukan audio tidak tersedia di komputer ini</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="300"/>
+        <location filename="../tasks/error_messages.py" line="303"/>
         <source>Could not open the microphone</source>
         <translation>Tidak dapat membuka mikrofon</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="301"/>
+        <location filename="../tasks/error_messages.py" line="304"/>
         <source>The microphone did not pick up the calibration clicks: raise the volume or move it closer</source>
         <translation>Mikrofon tidak menangkap klik kalibrasi: naikkan volume atau dekatkan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="303"/>
+        <location filename="../tasks/error_messages.py" line="306"/>
         <source>Too few regular taps: tap along with every click, and try again</source>
         <translation>Ketukan teratur terlalu sedikit: ketuk mengikuti setiap klik, lalu coba lagi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="305"/>
+        <location filename="../tasks/error_messages.py" line="308"/>
         <source>The taps came before the click or too long after it: tap exactly with the click</source>
         <translation>Ketukan datang sebelum klik atau terlalu lama sesudahnya: ketuk tepat bersama klik</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="307"/>
+        <location filename="../tasks/error_messages.py" line="310"/>
         <source>Could not back up the previous results</source>
         <translation>Tidak dapat mencadangkan hasil sebelumnya</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="308"/>
+        <location filename="../tasks/error_messages.py" line="311"/>
         <source>The work has no audio to transcribe</source>
         <translation>Karya tidak memiliki audio untuk ditranskripsi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="309"/>
+        <location filename="../tasks/error_messages.py" line="312"/>
         <source>Separate the instruments first: each one is transcribed from its own track</source>
         <translation>Pisahkan instrumen terlebih dahulu: tiap instrumen ditranskripsi dari trek miliknya sendiri</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="311"/>
+        <location filename="../tasks/error_messages.py" line="314"/>
         <source>The work has no separated track &quot;{track}&quot;</source>
         <translation>Karya tidak memiliki trek hasil pemisahan &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="312"/>
+        <location filename="../tasks/error_messages.py" line="315"/>
         <source>The track &quot;{track}&quot; is silent: there is nothing to transcribe</source>
         <translation>Trek &quot;{track}&quot; senyap: tidak ada yang bisa ditranskripsi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="313"/>
+        <location filename="../tasks/error_messages.py" line="316"/>
         <source>&quot;{track}&quot; is a line of its section: it is transcribed when the section is transcribed</source>
         <translation>&quot;{track}&quot; adalah baris dari bagiannya: ditranskripsi saat bagian itu ditranskripsi</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="315"/>
+        <location filename="../tasks/error_messages.py" line="318"/>
         <source>There is no instrument &quot;{instrument}&quot;</source>
         <translation>Tidak ada instrumen &quot;{instrument}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="316"/>
+        <location filename="../tasks/error_messages.py" line="319"/>
         <source>The instrument &quot;{instrument}&quot; cannot be transcribed from the track &quot;{track}&quot;</source>
         <translation>Instrumen &quot;{instrument}&quot; tidak dapat ditranskripsi dari trek &quot;{track}&quot;</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="318"/>
+        <location filename="../tasks/error_messages.py" line="321"/>
         <source>The drum kit is not separated into its pieces yet: separate vocals and drums first</source>
         <translation>Perangkat drum belum dipisahkan menjadi bagian-bagiannya: pisahkan vokal dan drum terlebih dahulu</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="320"/>
+        <location filename="../tasks/error_messages.py" line="323"/>
         <source>The note transcription failed (exit code {exit_code})</source>
         <translation>Transkripsi not gagal (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="321"/>
+        <location filename="../tasks/error_messages.py" line="324"/>
         <source>The note transcription model {path} is damaged or is not the expected one</source>
         <translation>Model transkripsi not {path} rusak atau bukan yang diharapkan</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="323"/>
+        <location filename="../tasks/error_messages.py" line="326"/>
         <source>Could not read the list of transcribed parts</source>
         <translation>Daftar bagian yang ditranskripsi tidak dapat dibaca</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="325"/>
+        <location filename="../tasks/error_messages.py" line="328"/>
         <source>Could not read the saved transcriptions of a part</source>
         <translation>Transkripsi tersimpan dari sebuah bagian tidak dapat dibaca</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="324"/>
+        <location filename="../tasks/error_messages.py" line="327"/>
         <source>The {engine} engine cannot transcribe {instrument}</source>
         <translation>Mesin {engine} tidak dapat mentranskripsi {instrument}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="327"/>
+        <location filename="../tasks/error_messages.py" line="330"/>
         <source>The step ended with an unexpected error</source>
         <translation>Langkah berakhir dengan kesalahan tak terduga</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="332"/>
+        <location filename="../tasks/error_messages.py" line="335"/>
         <source>Could not read the video information (exit code {exit_code})</source>
         <translation>Tidak dapat membaca informasi video (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="333"/>
+        <location filename="../tasks/error_messages.py" line="336"/>
         <source>Could not get the thumbnail (exit code {exit_code})</source>
         <translation>Tidak dapat mengambil gambar mini (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="334"/>
+        <location filename="../tasks/error_messages.py" line="337"/>
         <source>The YouTube search failed (exit code {exit_code})</source>
         <translation>Pencarian YouTube gagal (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="335"/>
+        <location filename="../tasks/error_messages.py" line="338"/>
         <source>Could not inspect the file (exit code {exit_code})</source>
         <translation>Tidak dapat memeriksa berkas (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="336"/>
+        <location filename="../tasks/error_messages.py" line="339"/>
         <source>Could not build the editing video (exit code {exit_code})</source>
         <translation>Tidak dapat membuat video penyuntingan (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="337"/>
+        <location filename="../tasks/error_messages.py" line="340"/>
         <source>Could not extract the audio (exit code {exit_code})</source>
         <translation>Tidak dapat mengekstrak audio (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="338"/>
+        <location filename="../tasks/error_messages.py" line="341"/>
         <source>Could not merge video and audio (exit code {exit_code})</source>
         <translation>Tidak dapat menggabungkan video dan audio (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="339"/>
+        <location filename="../tasks/error_messages.py" line="342"/>
         <source>Could not repackage the video (exit code {exit_code})</source>
         <translation>Tidak dapat mengemas ulang video (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="340"/>
+        <location filename="../tasks/error_messages.py" line="343"/>
         <source>The video download failed (exit code {exit_code})</source>
         <translation>Pengunduhan video gagal (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="341"/>
+        <location filename="../tasks/error_messages.py" line="344"/>
         <source>The audio download failed (exit code {exit_code})</source>
         <translation>Pengunduhan audio gagal (kode keluar {exit_code})</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="345"/>
+        <location filename="../tasks/error_messages.py" line="348"/>
         <source>The audio has decoding errors</source>
         <translation>Audio memiliki kesalahan dekode</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="346"/>
+        <location filename="../tasks/error_messages.py" line="349"/>
         <source>The video has decoding errors</source>
         <translation>Video memiliki kesalahan dekode</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="349"/>
+        <location filename="../tasks/error_messages.py" line="352"/>
         <source>The step failed</source>
         <translation>Langkah gagal</translation>
     </message>
@@ -5395,7 +5400,7 @@
         <translation>Program belum menulis apa pun</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="705"/>
+        <location filename="../tasks/jobs.py" line="721"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transkripsikan bagian: {part}</translation>
     </message>
@@ -13658,18 +13663,18 @@ Rincian: {error}</translation>
         <translation>Berjalan: {step}</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="193"/>
+        <location filename="../tasks/error_messages.py" line="196"/>
         <source>Skipped: the vocals track is in Discarded</source>
         <translation>Dilewati: trek vokal ada di Dibuang</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="195"/>
+        <location filename="../tasks/error_messages.py" line="198"/>
         <location filename="../tasks/step_labels.py" line="584"/>
         <source>Waiting for your answer: drum kit or percussion?</source>
         <translation>Menunggu jawabanmu: drum set atau perkusi?</translation>
     </message>
     <message>
-        <location filename="../tasks/error_messages.py" line="194"/>
+        <location filename="../tasks/error_messages.py" line="197"/>
         <location filename="../tasks/step_labels.py" line="586"/>
         <source>Skipped: the drums track is in Discarded</source>
         <translation>Dilewati: trek drum ada di Dibuang</translation>

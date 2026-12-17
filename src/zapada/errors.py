@@ -6,8 +6,11 @@ of the code and of the protocol payload in docs/formats.md.
 """
 from __future__ import annotations
 
+import errno
+import os
 import signal
 import sys
+import tempfile
 import threading
 import traceback
 from collections.abc import Callable, Mapping
@@ -29,6 +32,12 @@ SIGNAL_EXIT_OFFSET = 128
 # An exception without a code ended a background step or process: the app shows a generic message with the exception's
 # summary, and the full traceback stays in the job's log.
 UNEXPECTED_ERROR = "unexpected-error"
+# A disk, or the quota of a user on it, is full. The step is not broken: it can be retried after freeing space.
+DISK_FULL = "disk-full"
+# errno.EDQUOT does not exist on Windows; 122 is its value on Linux.
+DISK_FULL_ERRNOS = frozenset({errno.ENOSPC, getattr(errno, "EDQUOT", 122)})
+DISK_FULL_MESSAGES = ("no space left on device", "disk quota exceeded")
+EXCEPTION_CHAIN_LIMIT = 16
 
 
 GPU_MEMORY_MESSAGES = ("cuda", "mps backend", "hip")
@@ -77,6 +86,36 @@ def memory_error_code(error: BaseException) -> str:
     return RAM_OUT_OF_MEMORY if is_ram_memory_exception(error) else ""
 
 
+def _exception_chain(error: BaseException) -> list[BaseException]:
+    """The exception and the ones it was raised from or while handling, without repeating or looping."""
+    chain: list[BaseException] = []
+    pending: BaseException | None = error
+    while pending is not None and pending not in chain and len(chain) < EXCEPTION_CHAIN_LIMIT:
+        chain.append(pending)
+        pending = pending.__cause__ or pending.__context__
+    return chain
+
+
+def disk_full_folder(error: BaseException) -> str:
+    """The folder a disk-full error is about: the folder of the file the OSError names, else the system temporary
+    folder, where the tools a step runs (ffmpeg through pydub) write their intermediate files."""
+    for link in _exception_chain(error):
+        if isinstance(link, OSError) and link.errno in DISK_FULL_ERRNOS and link.filename:
+            return os.path.dirname(os.fsdecode(link.filename)) or os.fsdecode(link.filename)
+    return tempfile.gettempdir()
+
+
+def is_disk_full_exception(error: BaseException) -> bool:
+    """Whether the exception, or any in its chain, is a full disk or an exceeded quota: an OSError with ENOSPC or
+    EDQUOT, or (a tool that only reports text, like ffmpeg run by pydub) the message of the system."""
+    for link in _exception_chain(error):
+        if isinstance(link, OSError) and link.errno in DISK_FULL_ERRNOS:
+            return True
+        if any(message in str(link).lower() for message in DISK_FULL_MESSAGES):
+            return True
+    return False
+
+
 def exception_summary(error: BaseException) -> str:
     """The exception's type and the first line of its message: the useful line of a traceback. Some messages go on
     with context lines (a YAML error ends with the offending line and a caret under its column)."""
@@ -122,6 +161,8 @@ class ErrorInfo:
         memory_code = memory_error_code(error)
         if memory_code:
             return cls(memory_code, detail=str(error) or type(error).__name__)
+        if is_disk_full_exception(error):
+            return cls(DISK_FULL, {"path": disk_full_folder(error)}, detail=exception_summary(error))
         return cls(detail=str(error) or type(error).__name__)
 
     @classmethod

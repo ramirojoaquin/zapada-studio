@@ -30,6 +30,7 @@ from zapada.app.tasks.job_log import JobLogFile
 from zapada.app.ui.live_text import translate
 from zapada.app.ui.workers import KeyedTasks, LatestTask
 from zapada.errors import (
+    DISK_FULL,
     EXIT_OUT_OF_MEMORY,
     GPU_OUT_OF_MEMORY,
     NO_ERROR,
@@ -38,7 +39,16 @@ from zapada.errors import (
     ErrorInfo,
 )
 from zapada.progress import FOUND_SUBJECT, ProtocolError, parse_line
-from zapada.runtime import device, engine_options, engines, locations, observed_costs, processes, resource_budget
+from zapada.runtime import (
+    device,
+    engine_options,
+    engines,
+    locations,
+    observed_costs,
+    processes,
+    resource_budget,
+    step_temp,
+)
 from zapada.transcription import tracks_transcription
 from zapada.transcription.track_notes import (
     CHOICE_USER,
@@ -241,6 +251,11 @@ class Job:
     mega_pass_limit: int | None = None
     # The file where the queue raises the Mega's heads per pass while it runs (automatic mode on the GPU), or None.
     mega_allowance_file: Path | None = None
+    # The step's own temporary folder on disk (zapada.runtime.step_temp), used while it runs when the system's one has
+    # no room: the queue decides it when the step starts, or after a `disk-full` failure.
+    temp_folder: Path | None = None
+    has_retried_on_app_temp: bool = False
+    must_use_app_temp: bool = False
     # The automatic retry at a smaller size was already used.
     has_retried_smaller: bool = False
     # The person asked to run this step on the processor ("Run this step on the CPU (slower)").
@@ -636,6 +651,7 @@ class JobQueue(QObject):
         # memory back since the last look, which is when a running Mega may widen.
         self._allowance_dir: QTemporaryDir | None = None
         self._has_gpu_memory_returned = False
+        step_temp.remove_stale()
 
     @property
     def is_reading_machine(self) -> bool:
@@ -1091,6 +1107,7 @@ class JobQueue(QObject):
         environment.insert(device.DEVICE_ENV, preference)
         for name, value in self.engine_environment().items():
             environment.insert(name, value)
+        self._choose_temp_folder(job, environment)
         if self._is_gpu_job(job):
             for other in self.running_jobs():
                 if other is not job and self._is_gpu_job(other):
@@ -1120,6 +1137,23 @@ class JobQueue(QObject):
         logger.info("Job %s: %s %s", job.id, RUN_COMMAND, job.arguments)
         process.start(RUN_COMMAND[0], [*RUN_COMMAND[1:], *job.arguments])
         self._usage_timer.start()
+
+    def _choose_temp_folder(self, job: Job, environment: QProcessEnvironment) -> None:
+        """The step keeps the system's temporary folder when it has room; when it has none (or the step already failed
+        with `disk-full` there), it gets a folder of its own in the `temp` location, through TMPDIR, TEMP and TMP."""
+        reason = "the step already ran out of space there" if job.must_use_app_temp else step_temp.shortage(
+            step_temp.needed_bytes(job.work_root))
+        if not reason:
+            return
+        try:
+            job.temp_folder = step_temp.create_step_folder()
+        except OSError as error:
+            logger.error("Job %s: could not create its temporary folder (%s): %s; it uses the system's", job.id,
+                         job.label, error)
+            return
+        logger.info("Job %s (%s) uses its own temporary folder %s: %s", job.id, job.label, job.temp_folder, reason)
+        for name, value in step_temp.step_environment(job.temp_folder).items():
+            environment.insert(name, value)
 
     def _sample_usage(self) -> None:
         """Measures, on the background pool, the own VRAM and RAM of each running step: the budget reserves the rest
@@ -1268,6 +1302,8 @@ class JobQueue(QObject):
                 job.error = ErrorInfo(self._memory_code_of(job), detail=job.error.detail)
             if job.error.is_out_of_memory and self._retry_out_of_memory(job):
                 return
+            if job.error.code == DISK_FULL and self._retry_on_app_temp(job):
+                return
             self._finish(job, JobStatus.FAILED, exit_code)
 
     def _memory_code_of(self, job: Job) -> str:
@@ -1310,6 +1346,19 @@ class JobQueue(QObject):
         self._requeue_waiting_for_memory(job)
         return True
 
+    def _retry_on_app_temp(self, job: Job) -> bool:
+        """A step that ran out of space in the system's temporary folder runs once more in the app's own; False when
+        it already ran there or was retried."""
+        if job.temp_folder is not None or job.has_retried_on_app_temp:
+            return False
+        job.has_retried_on_app_temp = job.must_use_app_temp = True
+        logger.warning("Job %s (%s) ran out of space in the system's temporary folder (%s); it runs again in its own",
+                       job.id, job.label, job.error)
+        if job.log_file is not None:
+            job.log_file.stamped(f"Out of disk space ({job.error}); it runs again with its own temporary folder")
+        self._requeue(job)
+        return True
+
     def _can_retry_smaller(self, job: Job) -> bool:
         """Whether the step has a lighter way on the GPU it did not run yet: the Mega with fewer heads per pass, the
         others their memory-saving way (half precision, small batches) if they have one."""
@@ -1321,11 +1370,15 @@ class JobQueue(QObject):
 
     def _requeue_waiting_for_memory(self, job: Job) -> None:
         """Puts the job back in the queue with no failure shown; it starts when its peak fits in the free memory."""
+        job.is_waiting_for_memory, job.memory_wait_since, job.has_logged_memory_wait = True, self.clock(), False
+        self._requeue(job)
+
+    def _requeue(self, job: Job) -> None:
+        """Puts a job that ran back in the queue to run again, with no failure shown."""
         self._release_process(job)
         job.log += f"{job.error}\n"
         job.status, job.error, job.exit_code = JobStatus.QUEUED, NO_ERROR, None
         job.steps, job.started_at, job.throughput = [], None, ThroughputWindow()
-        job.is_waiting_for_memory, job.memory_wait_since, job.has_logged_memory_wait = True, self.clock(), False
         self.job_changed.emit(job)
         self._schedule()
 
@@ -1338,6 +1391,9 @@ class JobQueue(QObject):
             job.mega_allowance_file.unlink(missing_ok=True)
             job.mega_allowance_file.with_suffix(".tmp").unlink(missing_ok=True)
             job.mega_allowance_file = None
+        if job.temp_folder is not None:
+            step_temp.remove_step_folder(job.temp_folder)
+            job.temp_folder = None
         if process is not None:
             self._jobs_by_process.pop(process.objectName(), None)
             process.deleteLater()

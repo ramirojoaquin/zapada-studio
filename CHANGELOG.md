@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The synthetic singing voice moved from the import dialog to the voice track's Change sound menu, where it is chosen once the work is processed.
 
+### Fixed
+
+- A step that fails because the disk is full or over its quota now says so and in which folder, and can be retried after freeing space, instead of ending with an unexpected error.
+- Steps no longer fail when the system temporary folder is full or over its quota: they use a temporary folder of their own on disk, removed when the step ends.
+
 ## [0.3.9] - 2026-12-17
 
 ### Fixed
