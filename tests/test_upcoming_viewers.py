@@ -43,6 +43,7 @@ from zapada.app.viewers.winds.fingering_viewers import OffscreenFingering, build
 from zapada.instruments.catalog import load_catalog
 from zapada.instruments.string_notes import build_bowed_notes, build_fretted_notes
 from zapada.instruments.tablature import instrument_neck
+from zapada.transcription.glides import GlidePaths
 
 CATALOG = load_catalog()
 # The note that sounds first (from 0 s to 2.4 s) and the coming one (from ONSET to ONSET + 1 s): a gap between them,
@@ -164,7 +165,8 @@ def first_step(line: FingeringLine) -> FingeringLine:
 def wind_scene(viewer: str, instrument_id: str, first: int, coming: int) -> Callable[[bool], OffscreenFingering]:
     def build(with_coming: bool) -> OffscreenFingering:
         starts, ends, pitches = two_notes(first, coming, True)
-        index = SimpleNamespace(starts=starts, ends=ends, pitches=pitches, hands=np.zeros(len(starts), dtype=np.int8))
+        index = SimpleNamespace(starts=starts, ends=ends, pitches=pitches, hands=np.zeros(len(starts), dtype=np.int8),
+                                glides=GlidePaths())
         built = build_fingering(viewer, index, instrument_id, {OPTION_INSTRUMENT: instrument_id, OPTION_KEY: "C"}, 0,
                                 QColor(theme.ACCENT))
         scene = OffscreenFingering(viewer)
