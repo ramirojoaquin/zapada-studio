@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The synthetic singing voice moved from the import dialog to the voice track's Change sound menu, where it is chosen once the work is processed.
+
 ## [0.3.9] - 2026-12-17
 
 ### Fixed

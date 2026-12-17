@@ -10,12 +10,6 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QMessageBox, QWidget
 
-from zapada.app.dialogs.singing_terms import (
-    INSTALL_ADDON_STAGE,
-    confirm_singing_terms,
-    install_voice_arguments,
-    is_voice_install_queued,
-)
 from zapada.app.tasks.error_messages import exception_text
 from zapada.app.tasks.import_session import ImportSession, NewWorkRequest
 from zapada.app.tasks.jobs import Job, JobQueue, JobStatus
@@ -25,7 +19,6 @@ from zapada.app.tasks.task_session import TaskRequest, TaskSession
 from zapada.app.ui.toasts import ToastHost
 from zapada.errors import CodedError
 from zapada.lyrics.document import is_lyrics_edited
-from zapada.runtime import addons
 from zapada.structure.document import is_structure_edited
 from zapada.works import library, pipeline
 from zapada.works.stages import FETCH_STAGE, LYRICS_STAGE, STRUCTURE_STAGE
@@ -71,8 +64,6 @@ class TaskCoordinator(QObject):
         fetch ends. A request that does not say whether "other" is split now follows the setting."""
         if request.is_others_separation_wanted is None:
             request = replace(request, is_others_separation_wanted=self.runner.settings.is_others_separation_at_import)
-        if request.is_singing_wanted and not confirm_singing_terms(self.runner.settings, self.window):
-            request = replace(request, is_singing_wanted=False)
         try:
             target = self._target_folder(request)
         except library.LibraryError as error:
@@ -89,17 +80,9 @@ class TaskCoordinator(QObject):
             arguments.append("--no-lyrics")
         if not request.is_others_separation_wanted:
             arguments.append("--others-on-demand")
-        if request.is_singing_wanted:
-            arguments.append("--sing-lyrics")
         title = request.name or request.source
         label = self.tr("Import: {name}").format(name=title)
         job = self.queue.enqueue(label, arguments, target, FETCH_STAGE, work_title=title)
-        is_voice_missing = addons.find_openutau() is None and not is_voice_install_queued(self.queue.jobs)
-        if request.is_singing_wanted and is_voice_missing:
-            # A job without a work holds the ones queued after it: the steps that follow the import, the sung lyrics
-            # among them, wait for the voice.
-            self.queue.enqueue(self.tr("Install the synthetic voice"), install_voice_arguments(),
-                               stage=INSTALL_ADDON_STAGE)
         return self.begin_import_session(request, title, target, job)
 
     def begin_import_session(self, request: NewWorkRequest, title: str, target: Path, job: Job) -> ImportSession:

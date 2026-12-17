@@ -35,7 +35,7 @@ from PySide6.QtWidgets import (
 from zapada.app.mixer.curation_widgets import CurationSection, SplitOffer
 from zapada.app.mixer.notes_button import TrackNotesButton, TrackTranscription
 from zapada.app.mixer.play_along import play_along_unavailable_text
-from zapada.app.mixer.source_chooser import SourceChooser, SungOffer
+from zapada.app.mixer.source_chooser import SourceChooser, SungOffer, VoiceChoice, add_voice_entry
 from zapada.app.mixer.track_name_editor import TrackNameEditor
 from zapada.app.player.listening import describe_sources
 from zapada.app.ui import theme
@@ -233,9 +233,10 @@ def add_rename_actions(menu: QMenu, node: TrackNode, start_rename: Callable[[], 
 
 
 def make_sound_menu(parent: QWidget, choices: list[SoundChoice], current: str,
-                    on_chosen: Callable[[str], None]) -> QMenu:
-    """The Change sound menu of a track (in its row and in its mixer strip): its own sound and the sounds of the
-    instruments of its family, then a submenu for each other family with its sounds. The current one is checked."""
+                    on_chosen: Callable[[str], None], voice: VoiceChoice | None = None) -> QMenu:
+    """The Change sound menu of a track (in its row and in its mixer strip): for a track with lyrics, the synthetic
+    voice on top; then its own sound and the sounds of the instruments of its family, then a submenu for each other
+    family with its sounds. The current one is checked."""
     menu = QMenu(parent)
     menu.setObjectName("TrackSoundMenu")
     menu.setToolTipsVisible(True)
@@ -245,9 +246,12 @@ def make_sound_menu(parent: QWidget, choices: list[SoundChoice], current: str,
     def add_choice(target: QMenu, name: str, sound: str) -> None:
         action = target.addAction(name, lambda: on_chosen(sound))
         action.setCheckable(True)
-        action.setChecked(sound == current)
+        action.setChecked(sound == current and not (voice is not None and voice.is_current))
         group.addAction(action)
 
+    if voice is not None:
+        add_voice_entry(menu, group, voice)
+        menu.addSeparator()
     add_choice(menu, translate("TracksPanel", "Its own sound"), "")
     menu.addSeparator()
     for choice in (choice for choice in choices if choice.is_of_own_family):
@@ -335,7 +339,7 @@ class TrackRow(QFrame):
             policy.setRetainSizeWhenHidden(True)
             self.source_button.setSizePolicy(policy)
             self.source_button.hide()
-        # "Change sound": only while the track plays its MIDI, where it matters.
+        # "Change sound": while the track plays its MIDI, where it matters, and its sung lyrics (to go back to a sound).
         self.sound_button = IconButton("ph.speaker-high",
                                        lambda: translate("TracksPanel", "Change the sound of this track"),
                                        size=CARET_SIZE)
@@ -573,7 +577,8 @@ class TrackRow(QFrame):
             button.setChecked(value)
             button.blockSignals(False)
         self.source_chooser.show_source(settings.source)
-        self.sound_button.setVisible(settings.source == TrackSource.MIDI)
+        is_sung = self.source_chooser.source == TrackSource.SUNG
+        self.sound_button.setVisible(settings.source == TrackSource.MIDI or is_sung)
         self.mute_button.setProperty("inherited", is_inherited_mute and not settings.is_muted)
         self.mute_button.setEnabled(not is_inherited_mute)
         self.mute_button.style().polish(self.mute_button)
@@ -874,8 +879,13 @@ class TracksPanel(QWidget):
     def show_sounds(self, track: str) -> None:
         """The Change sound menu of a track: its own sound and the sounds of the instruments of its family."""
         button = self.rows[track].sound_button
+        offer = self._sung_offers.get(track)
+        voice = None if offer is None else VoiceChoice(
+            offer, self.rows[track].source_chooser.source == TrackSource.SUNG,
+            lambda: self.source_requested.emit(track, TrackSource.SUNG.value) if offer.is_ready
+            else self.sung_requested.emit(track))
         menu = make_sound_menu(self, self._sound_choices(track), self._current_sound(track),
-                               lambda sound: self.sound_requested.emit(track, sound))
+                               lambda sound: self.sound_requested.emit(track, sound), voice)
         if self.sound_menu is not None:
             self.sound_menu.deleteLater()
         self.sound_menu = menu

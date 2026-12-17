@@ -226,3 +226,69 @@ def test_the_other_tracks_keep_the_plain_midi_toggle(qtbot, window, band_work):
     click(bass.source_button)
     assert window.work_view.controller.mix_state().settings("bass").source == TrackSource.MIDI
     assert bass.source_chooser.menu is None
+
+
+def open_sound_menu(qtbot, window):
+    """The lead vocals on MIDI (a real click in the source menu), then a real click on its Change sound button."""
+    click_action(open_menu(qtbot, row_button(window)), "source-midi")
+    row = window.work_view.mix.panel.rows[SUNG_TRACK]
+    assert row.sound_button.isVisible()
+    click(row.sound_button)
+    panel = window.work_view.mix.panel
+    qtbot.waitUntil(lambda: panel.sound_menu is not None and panel.sound_menu.isVisible(), timeout=3000)
+    return panel.sound_menu
+
+
+def test_the_sound_menu_selects_the_sung_voice_when_it_already_exists(qtbot, window, band_work):
+    write_sung_track(band_work)
+    open_band_work(qtbot, window, band_work)
+    open_panel(window, "tracks")
+    menu = open_sound_menu(qtbot, window)
+    assert menu.actions()[0].objectName() == "sound-voice"
+    assert menu.actions()[0].text() == "Synthetic voice (sings the lyrics)"
+    assert menu_action(menu, "sound-voice").isEnabled() and not menu_action(menu, "sound-voice").isChecked()
+    click_action(menu, "sound-voice")
+    assert source(window) == TrackSource.SUNG
+    reopened = open_menu(qtbot, row_button(window))
+    assert menu_action(reopened, "source-sung").isChecked() and not menu_action(reopened, "source-midi").isChecked()
+    reopened.close()
+    click(window.work_view.mix.panel.rows[SUNG_TRACK].sound_button)
+    qtbot.waitUntil(lambda: window.work_view.mix.panel.sound_menu.isVisible(), timeout=3000)
+    sung_menu = window.work_view.mix.panel.sound_menu
+    assert menu_action(sung_menu, "sound-voice").isChecked()
+    assert not any(action.isChecked() for action in sung_menu.actions() if action.objectName() != "sound-voice")
+    sung_menu.close()
+
+
+def test_the_sound_menu_makes_the_voice_and_switches_to_it_when_the_step_ends(qtbot, window, band_work,
+                                                                             waiting_steps):
+    write_lyrics(band_work)
+    write_lead_notes(band_work)
+    window.settings.accepted_singing_terms = addons.TERMS_DATES[addons.OPENUTAU]
+    open_band_work(qtbot, window, band_work)
+    open_panel(window, "tracks")
+    click_action(open_sound_menu(qtbot, window), "sound-voice")
+    qtbot.waitUntil(lambda: SING_LYRICS_STAGE in queued_stages(window), timeout=3000)
+    assert queued_stages(window) == ["install-addon", SING_LYRICS_STAGE]
+    assert source(window) == TrackSource.MIDI
+    panel = window.work_view.mix.panel
+    click(panel.rows[SUNG_TRACK].sound_button)
+    qtbot.waitUntil(lambda: panel.sound_menu.isVisible(), timeout=3000)
+    making = menu_action(panel.sound_menu, "sound-voice")
+    assert not making.isEnabled() and "singing the lyrics" in making.toolTip()
+    panel.sound_menu.close()
+    write_sung_track(band_work)
+    job = next(job for job in window.queue.jobs if job.stage == SING_LYRICS_STAGE)
+    job.status = jobs_module.JobStatus.DONE
+    window.queue.job_finished.emit(job)
+    assert source(window) == TrackSource.SUNG
+
+
+def test_the_sound_menu_disables_the_voice_without_lyrics(qtbot, window, band_work):
+    open_band_work(qtbot, window, band_work)
+    open_panel(window, "tracks")
+    menu = open_sound_menu(qtbot, window)
+    voice = menu_action(menu, "sound-voice")
+    assert not voice.isEnabled() and voice.toolTip() == "Transcribe the lyrics first"
+    menu.close()
+    assert queued_stages(window) == []

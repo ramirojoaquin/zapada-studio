@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import QObject, QPoint, QSize, Qt
-from PySide6.QtGui import QActionGroup, QGuiApplication, QIcon
+from PySide6.QtGui import QAction, QActionGroup, QGuiApplication, QIcon
 from PySide6.QtWidgets import QMenu, QToolButton, QWidget
 
 from zapada.app.ui.icons import icon
@@ -31,6 +31,42 @@ class SungOffer:
     is_ready: bool = False
     is_making: bool = False
     block_reason: Text = ""
+
+
+@dataclass(frozen=True)
+class VoiceChoice:
+    """The synthetic voice as an entry of the Change sound menu of a track with lyrics: what it can do (`offer`),
+    whether the track plays it now (the same source the source chooser shows) and what choosing it does."""
+
+    offer: SungOffer
+    is_current: bool
+    on_chosen: Callable[[], None]
+
+
+def add_voice_entry(menu: QMenu, group: QActionGroup, voice: VoiceChoice) -> QAction:
+    """The entry that makes the track sing its lyrics with the synthetic voice, at the top of the Change sound menu.
+    Ready, it selects the sung source; otherwise it makes it (off while it is being made or cannot be yet, with the
+    reason in its tooltip)."""
+    offer = voice.offer
+    action = menu.addAction(translate("TracksPanel", "Synthetic voice (sings the lyrics)"), voice.on_chosen)
+    action.setObjectName("sound-voice")
+    action.setCheckable(True)
+    group.addAction(action)
+    action.setChecked(voice.is_current)
+    reason = resolve_text(offer.block_reason)
+    if offer.is_ready:
+        action.setToolTip(translate("TrackSource", "The CHiAKi voice sings the lyrics over the notes of the lead "
+                                                   "vocals"))
+    elif offer.is_making:
+        action.setEnabled(False)
+        action.setToolTip(translate("TrackSource", "The synthetic voice is singing the lyrics..."))
+    elif reason:
+        action.setEnabled(False)
+        action.setToolTip(reason)
+    else:
+        action.setToolTip(translate(
+            "TrackSource", "The CHiAKi voice sings the lyrics over the notes of the lead vocals, on the processor"))
+    return action
 
 
 def source_texts() -> dict[TrackSource, str]:

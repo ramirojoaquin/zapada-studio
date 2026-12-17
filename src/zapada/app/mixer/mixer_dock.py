@@ -41,7 +41,7 @@ from zapada.app.mixer.mixer_controls import (
     pan_text,
 )
 from zapada.app.mixer.multitrack_lanes import LaneContent
-from zapada.app.mixer.source_chooser import SourceChooser, SungOffer
+from zapada.app.mixer.source_chooser import SourceChooser, SungOffer, VoiceChoice
 from zapada.app.mixer.tracks_panel import (
     current_sound_name,
     locked_solo_tooltip,
@@ -294,7 +294,8 @@ class ChannelStrip(QFrame):
 
     def refresh_sound(self) -> None:
         """The button shows the name of the sound the track plays with (elided to the strip) and a chevron."""
-        name = self.sound_name()
+        name = (translate("TracksPanel", "Synthetic voice") if self.source_chooser.source == TrackSource.SUNG
+                else self.sound_name())
         chevron = " \u25be"
         metrics = QFontMetrics(self.sound_button.font())
         room = self.sound_button.width() - metrics.horizontalAdvance(chevron) - theme.SPACE_1
@@ -321,8 +322,9 @@ class ChannelStrip(QFrame):
             button.blockSignals(False)
         self.source_chooser.show_source(source)
         is_midi = source == TrackSource.MIDI
-        self.sound_button.setVisible(is_midi)
-        if is_midi:
+        is_sung = self.source_chooser.source == TrackSource.SUNG
+        self.sound_button.setVisible(is_midi or is_sung)
+        if is_midi or is_sung:
             self.refresh_sound()
         self.fader.set_value(volume_percent)
         self._is_muted = is_muted
@@ -605,8 +607,13 @@ class MixerDock(QFrame):
     def show_sounds(self, track: str) -> None:
         """The Change sound menu of a strip."""
         button = self.strips[track].sound_button
+        offer = self._sung_offers.get(track)
+        voice = None if offer is None else VoiceChoice(
+            offer, self.strips[track].source_chooser.source == TrackSource.SUNG,
+            lambda: self.source_changed.emit(track, TrackSource.SUNG.value) if offer.is_ready
+            else self.sung_requested.emit(track))
         menu = make_sound_menu(self, self._sound_choices(track), self._current_sound(track),
-                               lambda sound: self._choose_sound(track, sound))
+                               lambda sound: self._choose_sound(track, sound), voice)
         if self.sound_menu is not None:
             self.sound_menu.deleteLater()
         self.sound_menu = menu

@@ -18,8 +18,10 @@ from zapada.app.viewers.viewer_menus import instrument_name
 from zapada.app.work.reprocess_dialog import ReprocessDialog
 from zapada.app.work.score_actions import ScoreActions, ScoreFormat
 from zapada.app.work.singing_actions import SingingActions
+from zapada.audio.mix_state import TrackSource
 from zapada.score.score_report import MAX_TEMPO_BPM, MIN_TEMPO_BPM, read_report, tempo_bpm
 from zapada.separation.stem_curation import read_confirmed_drums_kind
+from zapada.singing.availability import SUNG_TRACK
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind
 from zapada.works.stages import BEATS_STAGE, IMPORT_SCORE_STAGE, SING_LYRICS_STAGE
@@ -44,6 +46,8 @@ class WorkActionsMixin(WorkViewHost):
     def _init_actions_state(self) -> None:
         self.score_actions = ScoreActions(self.runner, self.settings, self)
         self.singing_actions = SingingActions(self.runner, self.queue, self.settings, self)
+        # The lead vocals switch to the sung voice when the step the person asked for ends.
+        self._is_sung_switch_pending = False
         # A full pipeline adds about 10 jobs at once: their refreshes of "Complete what is missing" become one.
         self._missing_steps_timer = QTimer(self)
         self._missing_steps_timer.setSingleShot(True)
@@ -80,8 +84,10 @@ class WorkActionsMixin(WorkViewHost):
         self.queue.job_finished.connect(self._on_singing_job)
 
     def make_sung_lyrics(self, _track: str = "") -> None:
-        """"Make it sung by the synthetic voice" in the source menu of the lead vocals."""
+        """"Make it sung by the synthetic voice", from the source menu or the Change sound menu of the lead vocals. When
+        the step ends the track plays the sung voice."""
         if self.paths is not None and self.singing_actions.make(self.paths.root, self.work_title()):
+            self._is_sung_switch_pending = True
             self.refresh_sung_offers()
 
     def refresh_sung_offers(self) -> None:
@@ -94,8 +100,17 @@ class WorkActionsMixin(WorkViewHost):
         self.multitrack.dock.set_sung_offers(offers)
 
     def _on_singing_job(self, job: Job) -> None:
-        if self.paths is not None and job.work_root == self.paths.root and job.stage == SING_LYRICS_STAGE:
-            self.refresh_sung_offers()
+        if self.paths is None or job.work_root != self.paths.root or job.stage != SING_LYRICS_STAGE:
+            return
+        if job.status == JobStatus.DONE and self._is_sung_switch_pending:
+            self._is_sung_switch_pending = False
+            player = self.mix.player
+            player.refresh_sung_tracks()
+            if player.has_sung_track(SUNG_TRACK):
+                player.set_track_source(SUNG_TRACK, TrackSource.SUNG)
+        elif job.status in (JobStatus.FAILED, JobStatus.CANCELLED):
+            self._is_sung_switch_pending = False
+        self.refresh_sung_offers()
 
     def run_step(self, step: str) -> None:
         if self.paths is None:

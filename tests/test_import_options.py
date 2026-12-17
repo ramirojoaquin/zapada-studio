@@ -146,14 +146,10 @@ def test_the_fetch_records_other_left_on_demand(tmp_path):
     assert fetch.parse_arguments(["a.wav", str(tmp_path), "--others-on-demand"]).others_on_demand
 
 
-def test_singing_the_lyrics_at_import_is_recorded_forwarded_and_queued_after_the_lyrics_and_the_notes(tmp_path):
-    assert not pipeline.is_singing_wanted({}) and pipeline.is_singing_wanted({"is_singing_wanted": True})
-    paths = make_paths(tmp_path / "work", {"source_url": "https://example.com/v"})
-    fetch.record_import_choices(paths, True, True, is_singing_wanted=True)
+def test_the_import_never_queues_the_sung_lyrics(tmp_path):
+    paths = make_paths(tmp_path / "work", {"source_url": "https://example.com/v", "is_singing_wanted": True})
     document = pipeline.read_work_document(paths)
-    assert document["is_singing_wanted"] is True
-    assert "--sing-lyrics" in pipeline.stage_arguments("fetch", paths, document, False)
-    assert fetch.parse_arguments(["a.wav", str(tmp_path), "--sing-lyrics"]).sing_lyrics
-    steps = pipeline.steps_after_separation(paths, wants_singing=True)
-    assert steps[-1] == "sing-lyrics" and "sing-lyrics" not in pipeline.steps_after_separation(paths)
-    assert "sing-lyrics" not in pipeline.steps_after_separation(paths, wants_lyrics=False, wants_singing=True)
+    assert "--sing-lyrics" not in pipeline.stage_arguments("fetch", paths, document, False)
+    assert "sing-lyrics" not in pipeline.steps_after_separation(paths)
+    with pytest.raises(SystemExit):
+        fetch.parse_arguments(["a.wav", str(tmp_path), "--sing-lyrics"])

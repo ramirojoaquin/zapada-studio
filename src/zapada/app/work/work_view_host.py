@@ -125,6 +125,7 @@ class WorkViewHost(Protocol):
     export_panel: ExportPanel
     score_actions: ScoreActions
     singing_actions: SingingActions
+    _is_sung_switch_pending: bool
 
     # Layout of the view.
     work_area: QSplitter

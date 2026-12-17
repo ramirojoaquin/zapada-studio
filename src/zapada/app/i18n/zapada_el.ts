@@ -2791,22 +2791,22 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="240"/>
+        <location filename="../library/work_dialogs.py" line="222"/>
         <source>Edit work</source>
         <translation>Επεξεργασία έργου</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="243"/>
+        <location filename="../library/work_dialogs.py" line="225"/>
         <source>Unknown</source>
         <translation>Άγνωστο</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="246"/>
+        <location filename="../library/work_dialogs.py" line="228"/>
         <source>Title</source>
         <translation>Τίτλος</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="247"/>
+        <location filename="../library/work_dialogs.py" line="229"/>
         <source>Artist</source>
         <translation>Καλλιτέχνης</translation>
     </message>
@@ -6666,22 +6666,22 @@
         <translation>Μετακίνηση στον κάδο</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="274"/>
+        <location filename="../library/work_dialogs.py" line="256"/>
         <source>Recreate work</source>
         <translation>Αναδημιουργία έργου</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="275"/>
+        <location filename="../library/work_dialogs.py" line="257"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>Να αναδημιουργηθεί το «{title}» από την πηγή του;</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="277"/>
+        <location filename="../library/work_dialogs.py" line="259"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
         <translation>Η πηγή εισάγεται ξανά και κάθε βήμα εκτελείται ξανά. Πρώτα αποθηκεύεται αντίγραφο των προηγούμενων αποτελεσμάτων στο Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="280"/>
+        <location filename="../library/work_dialogs.py" line="262"/>
         <source>Recreate</source>
         <translation>Αναδημιουργία</translation>
     </message>
@@ -7259,7 +7259,7 @@
         <translation>Το «{title}» δεν μπορεί να διαγραφεί όσο έχει εργασίες σε εξέλιξη. Περιμένετε να ολοκληρωθούν ή ακυρώστε τις πρώτα.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="759"/>
+        <location filename="../main_window.py" line="758"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>Για να δημιουργήσετε νέο έργο, επικολλήστε ένα URL ή επιλέξτε ένα αρχείο.</translation>
     </message>
@@ -7324,100 +7324,100 @@
         <translation>Αναδημιουργία: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="671"/>
+        <location filename="../main_window.py" line="670"/>
         <source>Open local file</source>
         <translation>Άνοιγμα τοπικού αρχείου</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="678"/>
-        <location filename="../main_window.py" line="727"/>
-        <location filename="../main_window.py" line="738"/>
+        <location filename="../main_window.py" line="677"/>
+        <location filename="../main_window.py" line="726"/>
+        <location filename="../main_window.py" line="737"/>
         <source>Import work package</source>
         <translation>Εισαγωγή πακέτου έργου</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="679"/>
+        <location filename="../main_window.py" line="678"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Πακέτο έργου Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="707"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Ένα πακέτο εισάγεται ήδη. Περιμένετε να ολοκληρωθεί.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="711"/>
+        <location filename="../main_window.py" line="710"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Εισαγωγή του πακέτου «{name}»...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="730"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Το έργο «{title}» εισήχθη από το πακέτο.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="757"/>
+        <location filename="../main_window.py" line="756"/>
         <source>New work</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="785"/>
+        <location filename="../main_window.py" line="784"/>
         <source>Job failed: {label}</source>
         <translation>Η εργασία απέτυχε: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="786"/>
+        <location filename="../main_window.py" line="785"/>
         <source>Show details</source>
         <translation>Εμφάνιση λεπτομερειών</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="788"/>
+        <location filename="../main_window.py" line="787"/>
         <source>Job finished: {label}</source>
         <translation>Η εργασία ολοκληρώθηκε: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="792"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>Το {name} χρειάζεται για αυτό το βήμα και δεν είναι εγκατεστημένο. Το Zapada Studio μπορεί να το εγκαταστήσει για εσάς.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="794"/>
-        <location filename="../main_window.py" line="806"/>
+        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="805"/>
         <source>Install {name}</source>
         <translation>Εγκατάσταση του {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="813"/>
+        <location filename="../main_window.py" line="812"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Το Zapada Studio προστέθηκε στο μενού εφαρμογών.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="894"/>
+        <location filename="../main_window.py" line="893"/>
         <source>Quit</source>
         <translation>Έξοδος</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="894"/>
+        <location filename="../main_window.py" line="893"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Υπάρχουν εργασίες σε εξέλιξη. Η έξοδος τις ακυρώνει. Να γίνει έξοδος;</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="831"/>
+        <location filename="../main_window.py" line="830"/>
         <source>Use Fast separation quality</source>
         <translation>Χρήση ποιότητας διαχωρισμού Γρήγορη</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>Μπορεί να εισαχθεί μόνο ένα τραγούδι τη φορά. Επικολλήστε τον σύνδεσμο ενός μεμονωμένου τραγουδιού, όχι μιας λίστας αναπαραγωγής, ενός άλμπουμ ή ενός καλλιτέχνη.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="833"/>
+        <location filename="../main_window.py" line="832"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Οι μηχανές θα τρέξουν στον επεξεργαστή, που είναι πολύ πιο αργός από μια κάρτα γραφικών: ο διαχωρισμός ενός τραγουδιού μπορεί να πάρει πολλά λεπτά.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="841"/>
+        <location filename="../main_window.py" line="840"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Η ποιότητα διαχωρισμού είναι τώρα Γρήγορη. Μπορείτε να την αλλάξετε στις Ρυθμίσεις.</translation>
     </message>
@@ -7706,42 +7706,42 @@
         <translation>Υψιπερατό</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="439"/>
+        <location filename="../mixer/mixer_dock.py" line="441"/>
         <source>Master</source>
         <translation>Κύριο</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="443"/>
+        <location filename="../mixer/mixer_dock.py" line="445"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="487"/>
+        <location filename="../mixer/mixer_dock.py" line="489"/>
         <source>Close the mixer</source>
         <translation>Κλείσιμο του μίκτη</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="504"/>
+        <location filename="../mixer/mixer_dock.py" line="506"/>
         <source>Metronome</source>
         <translation>Μετρονόμος</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="534"/>
+        <location filename="../mixer/mixer_dock.py" line="536"/>
         <source>restored</source>
         <translation>επαναφέρθηκε</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="538"/>
+        <location filename="../mixer/mixer_dock.py" line="540"/>
         <source>Mixer</source>
         <translation>Μίκτης</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="544"/>
+        <location filename="../mixer/mixer_dock.py" line="546"/>
         <source>Restore the mixer</source>
         <translation>Επαναφορά του μίκτη</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="544"/>
+        <location filename="../mixer/mixer_dock.py" line="546"/>
         <source>Maximize the mixer</source>
         <translation>Μεγιστοποίηση του μίκτη</translation>
     </message>
@@ -8124,90 +8124,73 @@
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="80"/>
-        <location filename="../library/work_dialogs.py" line="151"/>
-        <location filename="../library/work_dialogs.py" line="185"/>
+        <location filename="../library/work_dialogs.py" line="145"/>
+        <location filename="../library/work_dialogs.py" line="172"/>
         <source>checked</source>
         <translation>επιλεγμένο</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="83"/>
-        <source>Also sing the lyrics with the synthetic voice</source>
-        <translation>Να τραγουδηθούν και οι στίχοι με τη συνθετική φωνή</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="89"/>
         <source>Separate the other instruments now (slow without a graphics card)</source>
         <translation>Διαχωρισμός των άλλων οργάνων τώρα (αργός χωρίς κάρτα γραφικών)</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="99"/>
+        <location filename="../library/work_dialogs.py" line="93"/>
         <source>File</source>
         <translation>Αρχείο</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="100"/>
+        <location filename="../library/work_dialogs.py" line="94"/>
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="115"/>
+        <location filename="../library/work_dialogs.py" line="109"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>Τα αρχεία MusicXML και MuseScore είναι ακριβή· τα PDF και οι εικόνες διαβάζονται οπτικά και μπορεί να έχουν λάθη.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="120"/>
+        <location filename="../library/work_dialogs.py" line="114"/>
         <source>Where to save it</source>
         <translation>Πού θα αποθηκευτεί</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="121"/>
+        <location filename="../library/work_dialogs.py" line="115"/>
         <source>What to process</source>
         <translation>Τι θα επεξεργαστεί</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="143"/>
+        <location filename="../library/work_dialogs.py" line="137"/>
         <source>This source has no video, so there is nothing to choose.</source>
         <translation>Αυτή η πηγή δεν έχει βίντεο, οπότε δεν υπάρχει κάτι να επιλέξετε.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="149"/>
+        <location filename="../library/work_dialogs.py" line="143"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
         <translation>Ένα αρχείο MIDI ή μια παρτιτούρα δεν έχει ηχογράφηση από την οποία να βγουν στίχοι.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="154"/>
-        <source>The CHiAKi voice sings the transcribed lyrics over the notes of the lead vocals, on the processor. Its terms are shown before it is downloaded the first time.</source>
-        <translation>Η φωνή της CHiAKi τραγουδά τους μεταγραμμένους στίχους πάνω στις νότες της κύριας φωνής, στον επεξεργαστή. Οι όροι της εμφανίζονται πριν από την πρώτη λήψη.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="156"/>
-        <source>The voice sings the transcribed lyrics: transcribe them to choose it.</source>
-        <translation>Η φωνή τραγουδά τους μεταγραμμένους στίχους: μετέγραψέ τους για να επιλέξεις αυτό.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="173"/>
+        <location filename="../library/work_dialogs.py" line="160"/>
         <source>A MIDI file or a score has no recording to separate.</source>
         <translation>Ένα αρχείο MIDI ή μια παρτιτούρα δεν έχει ηχογράφηση για διαχωρισμό.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="175"/>
+        <location filename="../library/work_dialogs.py" line="162"/>
         <source>With a graphics card every import separates them right away.</source>
         <translation>Με κάρτα γραφικών, κάθε εισαγωγή τα διαχωρίζει αμέσως.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="177"/>
+        <location filename="../library/work_dialogs.py" line="164"/>
         <source>Unchecked, the work is ready sooner and the Steps panel leaves this separation on demand.</source>
         <translation>Αν δεν είναι επιλεγμένο, το έργο είναι έτοιμο νωρίτερα και ο πίνακας Βήματα αφήνει αυτόν τον διαχωρισμό κατ&apos; απαίτηση.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="86"/>
-        <location filename="../library/work_dialogs.py" line="158"/>
-        <location filename="../library/work_dialogs.py" line="185"/>
+        <location filename="../library/work_dialogs.py" line="172"/>
         <source>unchecked</source>
         <translation>μη επιλεγμένο</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="201"/>
+        <location filename="../library/work_dialogs.py" line="185"/>
         <source>Paste a URL, or search and choose a result.</source>
         <translation>Επικολλήστε ένα URL ή αναζητήστε και επιλέξτε ένα αποτέλεσμα.</translation>
     </message>
@@ -13600,12 +13583,12 @@ Existing works are not moved.</source>
 <context>
     <name>TaskCoordinator</name>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="79"/>
+        <location filename="../tasks/task_coordinator.py" line="70"/>
         <source>New work</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="80"/>
+        <location filename="../tasks/task_coordinator.py" line="71"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
@@ -13614,47 +13597,42 @@ Details: {detail}</source>
 Λεπτομέρειες: {detail}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="95"/>
+        <location filename="../tasks/task_coordinator.py" line="84"/>
         <source>Import: {name}</source>
         <translation>Εισαγωγή: {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="101"/>
-        <source>Install the synthetic voice</source>
-        <translation>Εγκατάσταση της συνθετικής φωνής</translation>
-    </message>
-    <message>
-        <location filename="../tasks/task_coordinator.py" line="136"/>
+        <location filename="../tasks/task_coordinator.py" line="119"/>
         <source>There is nothing in progress for this work.</source>
         <translation>Δεν υπάρχει τίποτα σε εξέλιξη για αυτό το έργο.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="177"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>Να αντικατασταθούν οι διορθωμένοι στίχοι;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="178"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Διορθώσατε αυτούς τους στίχους με το χέρι. Αν τους ξαναφτιάξετε, αντικαθίστανται και οι διορθώσεις χάνονται (ένα αντίγραφο μένει στον φάκελο αντιγράφων ασφαλείας του έργου). Συνέχεια;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="202"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>Να αντικατασταθούν τα διορθωμένα τμήματα;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="203"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Διορθώσατε τα τμήματα του τραγουδιού με το χέρι. Αν τα ξαναβρείτε, αντικαθίστανται και οι διορθώσεις χάνονται (ένα αντίγραφο μένει στον φάκελο αντιγράφων ασφαλείας του έργου). Συνέχεια;</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="255"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>Δημιουργία project</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="256"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -13666,12 +13644,12 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="58"/>
+        <location filename="../tasks/import_session.py" line="56"/>
         <source>Importing work</source>
         <translation>Εισαγωγή έργου</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="65"/>
+        <location filename="../tasks/import_session.py" line="63"/>
         <source>Open work</source>
         <translation>Άνοιγμα έργου</translation>
     </message>
@@ -13924,12 +13902,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="488"/>
+        <location filename="../mixer/tracks_panel.py" line="492"/>
         <source>Show or hide its pieces</source>
         <translation>Εμφάνιση ή απόκρυψη των κομματιών του</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="493"/>
+        <location filename="../mixer/tracks_panel.py" line="497"/>
         <source>I play</source>
         <translation>Εγώ παίζω</translation>
     </message>
@@ -13937,42 +13915,49 @@ Click to try again.</source>
 <context>
     <name>TrackSource</name>
     <message>
-        <location filename="../mixer/source_chooser.py" line="37"/>
+        <location filename="../mixer/source_chooser.py" line="73"/>
         <source>Original recording</source>
         <translation>Αρχική ηχογράφηση</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="38"/>
+        <location filename="../mixer/source_chooser.py" line="74"/>
         <source>MIDI with the sound of its instrument</source>
         <translation>MIDI με τον ήχο του οργάνου του</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="39"/>
+        <location filename="../mixer/source_chooser.py" line="75"/>
         <source>Sung by the synthetic voice</source>
         <translation>Τραγουδισμένο από τη συνθετική φωνή</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="60"/>
+        <location filename="../mixer/source_chooser.py" line="62"/>
+        <location filename="../mixer/source_chooser.py" line="96"/>
         <source>The synthetic voice is singing the lyrics...</source>
         <translation>Η συνθετική φωνή τραγουδά τους στίχους...</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="63"/>
+        <location filename="../mixer/source_chooser.py" line="99"/>
         <source>Make it sung by the synthetic voice</source>
         <translation>Να το τραγουδήσει η συνθετική φωνή</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="66"/>
+        <location filename="../mixer/source_chooser.py" line="67"/>
+        <location filename="../mixer/source_chooser.py" line="102"/>
         <source>The CHiAKi voice sings the lyrics over the notes of the lead vocals, on the processor</source>
         <translation>Η φωνή της CHiAKi τραγουδά τους στίχους πάνω στις νότες της κύριας φωνής, στον επεξεργαστή</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="126"/>
+        <location filename="../mixer/source_chooser.py" line="58"/>
+        <source>The CHiAKi voice sings the lyrics over the notes of the lead vocals</source>
+        <translation>Η φωνή της CHiAKi τραγουδά τους στίχους πάνω στις νότες της κύριας φωνής</translation>
+    </message>
+    <message>
+        <location filename="../mixer/source_chooser.py" line="162"/>
         <source>Sung by the synthetic voice ({credit}). Click to choose what it plays</source>
         <translation>Τραγουδισμένο από τη συνθετική φωνή ({credit}). Κάνε κλικ για να επιλέξεις τι παίζει</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="128"/>
+        <location filename="../mixer/source_chooser.py" line="164"/>
         <source>Choose what this track plays: its recording, its MIDI or its lyrics sung by the synthetic voice</source>
         <translation>Επίλεξε τι παίζει αυτό το κομμάτι: την ηχογράφηση, το MIDI ή τους στίχους τραγουδισμένους από τη συνθετική φωνή</translation>
     </message>
@@ -14105,7 +14090,7 @@ Click to try again.</source>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="324"/>
+        <location filename="../mixer/tracks_panel.py" line="328"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14119,8 +14104,8 @@ Click to try again.</source>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="415"/>
-        <location filename="../mixer/tracks_panel.py" line="417"/>
+        <location filename="../mixer/tracks_panel.py" line="419"/>
+        <location filename="../mixer/tracks_panel.py" line="421"/>
         <source>off</source>
         <translation>ανενεργό</translation>
     </message>
@@ -14129,8 +14114,8 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="325"/>
-        <location filename="../mixer/tracks_panel.py" line="562"/>
+        <location filename="../mixer/tracks_panel.py" line="329"/>
+        <location filename="../mixer/tracks_panel.py" line="566"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>Σίγαση αυτού του κομματιού</translation>
@@ -14138,7 +14123,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="327"/>
+        <location filename="../mixer/tracks_panel.py" line="331"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14149,20 +14134,25 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="328"/>
-        <location filename="../mixer/tracks_panel.py" line="564"/>
+        <location filename="../mixer/tracks_panel.py" line="332"/>
+        <location filename="../mixer/tracks_panel.py" line="568"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Solo: ακούγονται μόνο τα κομμάτια σε solo</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="419"/>
+        <location filename="../mixer/tracks_panel.py" line="423"/>
         <source>Original</source>
         <translation>Πρωτότυπο</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="302"/>
+        <location filename="../mixer/mixer_dock.py" line="297"/>
+        <source>Synthetic voice</source>
+        <translation>Συνθετική φωνή</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="303"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>Ο ήχος αυτού του κομματιού: {sound}. Κάντε κλικ για να τον αλλάξετε.</translation>
     </message>
@@ -14194,171 +14184,171 @@ Click to try again.</source>
         <translation>Επαναφορά του αρχικού ονόματος</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="251"/>
+        <location filename="../mixer/tracks_panel.py" line="255"/>
         <source>Its own sound</source>
         <translation>Προσαρμοσμένος ήχος</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="340"/>
+        <location filename="../mixer/tracks_panel.py" line="344"/>
         <source>Change the sound of this track</source>
         <translation>Αλλαγή του ήχου αυτού του κομματιού</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="481"/>
+        <location filename="../mixer/tracks_panel.py" line="485"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>Φόρτωση του ήχου MIDI: {done} από {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="485"/>
+        <location filename="../mixer/tracks_panel.py" line="489"/>
         <source>Loading the MIDI sound...</source>
         <translation>Φόρτωση του ήχου MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="655"/>
-        <location filename="../mixer/tracks_panel.py" line="665"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
+        <location filename="../mixer/tracks_panel.py" line="670"/>
         <source>All</source>
         <translation>Όλα</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="656"/>
+        <location filename="../mixer/tracks_panel.py" line="661"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Ακούγονται όλα: η αρχική ηχογράφηση, με το Παίξε μαζί απενεργοποιημένο</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="659"/>
+        <location filename="../mixer/tracks_panel.py" line="664"/>
         <source>Without my part</source>
         <translation>Χωρίς το μέρος μου</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="661"/>
+        <location filename="../mixer/tracks_panel.py" line="666"/>
         <source>Only my part</source>
         <translation>Μόνο το μέρος μου</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="685"/>
-        <location filename="../mixer/tracks_panel.py" line="1085"/>
+        <location filename="../mixer/tracks_panel.py" line="690"/>
+        <location filename="../mixer/tracks_panel.py" line="1095"/>
         <source>Optimize</source>
         <translation>Βελτιστοποίηση</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="745"/>
+        <location filename="../mixer/tracks_panel.py" line="750"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Ενεργοποιεί το Παίξε μαζί: το μέρος σας σιωπά για να το παίξετε εσείς</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="746"/>
+        <location filename="../mixer/tracks_panel.py" line="751"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Ακούγεται μόνο το μέρος σας, για να το μάθετε</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="936"/>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="947"/>
         <source>Confirm: it is {name}</source>
         <translation>Επιβεβαίωση: είναι {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="943"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Αφαίρεση: να μείνει στο παρασκήνιο του μίξερ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="944"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>Αφαίρεση {name}: να μείνει στο παρασκήνιο του μίξερ</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="958"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Αφαίρεση: να μείνει μέσα στο {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Αφαίρεση του {name}: να μείνει μέσα στο {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="956"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Add {name} back to {track}</source>
         <translation>Προσθήκη του {name} πάλι στο {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="966"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Join its instruments into one track</source>
         <translation>Συγχώνευση των οργάνων του σε ένα κομμάτι</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="967"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Συγχώνευση των οργάνων του {name} σε ένα κομμάτι</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="969"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Split into instruments</source>
         <translation>Χωρισμός σε όργανα</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="980"/>
         <source>Split {name} into instruments</source>
         <translation>Χωρισμός του {name} σε όργανα</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="982"/>
         <source>Join its lines into one track</source>
         <translation>Συγχώνευση των γραμμών του σε ένα κομμάτι</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="983"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Συγχώνευση των γραμμών του {name} σε ένα κομμάτι</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="975"/>
+        <location filename="../mixer/tracks_panel.py" line="985"/>
         <source>Split into lines</source>
         <translation>Χωρισμός σε γραμμές</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="976"/>
+        <location filename="../mixer/tracks_panel.py" line="986"/>
         <source>Split {name} into lines</source>
         <translation>Χωρισμός του {name} σε γραμμές</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="990"/>
-        <location filename="../mixer/tracks_panel.py" line="997"/>
+        <location filename="../mixer/tracks_panel.py" line="1000"/>
+        <location filename="../mixer/tracks_panel.py" line="1007"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: είναι {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="993"/>
+        <location filename="../mixer/tracks_panel.py" line="1003"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: δεν είναι {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1000"/>
+        <location filename="../mixer/tracks_panel.py" line="1010"/>
         <source>Recover {name}</source>
         <translation>Ανάκτηση του {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1023"/>
+        <location filename="../mixer/tracks_panel.py" line="1033"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Αποδίδει την τρέχουσα μίξη, ταχύτητα και τονικό ύψος σε αρχείο και παίζει αυτό το αρχείο: χρησιμοποιήστε το αν η αναπαραγωγή κομπιάζει</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1029"/>
+        <location filename="../mixer/tracks_panel.py" line="1039"/>
         <source>Low guide, {percent} %</source>
         <translation>Χαμηλός οδηγός, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1031"/>
+        <location filename="../mixer/tracks_panel.py" line="1041"/>
         <source>Muted: you play it</source>
         <translation>Σε σίγαση: το παίζετε εσείς</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1038"/>
+        <location filename="../mixer/tracks_panel.py" line="1048"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB από το παρασκήνιο του μίξερ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1054"/>
+        <location filename="../mixer/tracks_panel.py" line="1064"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n κομμάτι</numerusform>
@@ -14366,12 +14356,12 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1091"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>Τα M, S και η ένταση κάθε κομματιού βρίσκονται στη λωρίδα του.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1052"/>
+        <location filename="../mixer/tracks_panel.py" line="1062"/>
         <source>Lead and backing</source>
         <translation>Κύρια και δεύτερες φωνές</translation>
     </message>
@@ -14381,12 +14371,12 @@ Click to try again.</source>
         <translation>Ο ήχος του είναι μέσα στο {group}: παίξτε το ως MIDI για να το αλλάξετε μόνο του</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="953"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Return {name} to the background mix</source>
         <translation>Επιστροφή του {name} στο παρασκήνιο του μίξερ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1057"/>
+        <location filename="../mixer/tracks_panel.py" line="1067"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n όργανο</numerusform>
@@ -14394,7 +14384,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1043"/>
+        <location filename="../mixer/tracks_panel.py" line="1053"/>
         <source>Notes ready</source>
         <translation>Νότες έτοιμες</translation>
     </message>
@@ -14405,7 +14395,7 @@ Click to try again.</source>
         <translation>Solo: παίζει αυτό το κομμάτι ως MIDI, επειδή ο ήχος του βρίσκεται μέσα στον ήχο της ομάδας του</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1056"/>
+        <location filename="../mixer/tracks_panel.py" line="1066"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n γραμμή</numerusform>
@@ -14413,80 +14403,85 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1064"/>
+        <location filename="../mixer/tracks_panel.py" line="1074"/>
         <source>Doubtful: see below</source>
         <translation>Αμφίβολο: δείτε παρακάτω</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1066"/>
+        <location filename="../mixer/tracks_panel.py" line="1076"/>
         <source>Name suggested: see below</source>
         <translation>Προτεινόμενο όνομα: δείτε παρακάτω</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1068"/>
+        <location filename="../mixer/tracks_panel.py" line="1078"/>
         <source>Not confirmed</source>
         <translation>Δεν επιβεβαιώθηκε</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1070"/>
+        <location filename="../mixer/tracks_panel.py" line="1080"/>
         <source>Recovered by you</source>
         <translation>Ανακτήθηκε από εσάς</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1072"/>
+        <location filename="../mixer/tracks_panel.py" line="1082"/>
         <source>Also in {tracks}</source>
         <translation>Και στα {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1079"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Playing the original recording</source>
         <translation>Αναπαραγωγή της αρχικής ηχογράφησης</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1086"/>
+        <location filename="../mixer/tracks_panel.py" line="1096"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Ζωντανή μίξη. Αν η αναπαραγωγή κομπιάζει, η Βελτιστοποίηση παίζει ένα αποδοσμένο αρχείο.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1097"/>
         <source>Optimizing...</source>
         <translation>Βελτιστοποίηση...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1097"/>
         <source>Rendering the mix to a file.</source>
         <translation>Απόδοση της μίξης σε αρχείο.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1088"/>
+        <location filename="../mixer/tracks_panel.py" line="1098"/>
         <source>Optimized</source>
         <translation>Βελτιστοποιημένο</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1088"/>
+        <location filename="../mixer/tracks_panel.py" line="1098"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Αναπαραγωγή του αποδοσμένου αρχείου: ο επεξεργαστής ξεκουράζεται.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1089"/>
+        <location filename="../mixer/tracks_panel.py" line="1099"/>
         <source>Optimize again</source>
         <translation>Νέα βελτιστοποίηση</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1089"/>
+        <location filename="../mixer/tracks_panel.py" line="1099"/>
         <source>Mixing live.</source>
         <translation>Ζωντανή μίξη.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1094"/>
+        <location filename="../mixer/tracks_panel.py" line="1104"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Η μίξη, η ταχύτητα ή το τονικό ύψος άλλαξαν: το βελτιστοποιημένο αρχείο δεν ταιριάζει πια και τα κομμάτια μιξάρονται ξανά ζωντανά.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="360"/>
+        <location filename="../mixer/tracks_panel.py" line="364"/>
         <source>Options of this track</source>
         <translation>Επιλογές αυτού του κομματιού</translation>
+    </message>
+    <message>
+        <location filename="../mixer/source_chooser.py" line="51"/>
+        <source>Synthetic voice (sings the lyrics)</source>
+        <translation>Συνθετική φωνή (τραγουδά τους στίχους)</translation>
     </message>
 </context>
 <context>
@@ -15472,18 +15467,18 @@ Click to try again.</source>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="427"/>
-        <location filename="../work/work_sources.py" line="488"/>
+        <location filename="../work/work_sources.py" line="513"/>
         <source>Loading notes...</source>
         <translation>Φόρτωση νοτών...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="429"/>
-        <location filename="../work/work_sources.py" line="543"/>
+        <location filename="../work/work_sources.py" line="568"/>
         <source>Could not load the notes.</source>
         <translation>Δεν ήταν δυνατή η φόρτωση των νοτών.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="139"/>
+        <location filename="../work/work_actions.py" line="154"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n βήμα έγινε από παλαιότερη έκδοση</numerusform>
@@ -15491,7 +15486,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="141"/>
+        <location filename="../work/work_actions.py" line="156"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n βήμα έγινε από παλαιότερη έκδοση ή λείπει</numerusform>
@@ -15499,7 +15494,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="143"/>
+        <location filename="../work/work_actions.py" line="158"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n βήμα είναι ξεπερασμένο ή λείπει</numerusform>
@@ -15507,42 +15502,42 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="144"/>
+        <location filename="../work/work_actions.py" line="159"/>
         <source>Reprocess</source>
         <translation>Επεξεργασία ξανά</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="273"/>
+        <location filename="../work/work_actions.py" line="288"/>
         <source>Tempo</source>
         <translation>Τέμπο</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="276"/>
+        <location filename="../work/work_actions.py" line="291"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Το τέμπο δεν μπορεί να αλλάξει όσο αυτό το έργο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="282"/>
+        <location filename="../work/work_actions.py" line="297"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Παλμοί ανά λεπτό (τέταρτα):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="293"/>
+        <location filename="../work/work_actions.py" line="308"/>
         <source>Convert to project</source>
         <translation>Μετατροπή σε project</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="295"/>
+        <location filename="../work/work_actions.py" line="310"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Το έργο δεν μπορεί να γίνει project όσο έχει εργασίες σε εξέλιξη: περιμένετε να τελειώσουν.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="299"/>
+        <location filename="../work/work_actions.py" line="314"/>
         <source>Project name:</source>
         <translation>Όνομα project:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="307"/>
+        <location filename="../work/work_actions.py" line="322"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -15551,7 +15546,7 @@ Details: {detail}</source>
 Λεπτομέρειες: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="311"/>
+        <location filename="../work/work_actions.py" line="326"/>
         <source>Work converted to a project: {path}</source>
         <translation>Το έργο μετατράπηκε σε project: {path}</translation>
     </message>
@@ -15792,53 +15787,53 @@ Details: {detail}</source>
         <translation>Στίχοι: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="133"/>
-        <location filename="../work/work_sources.py" line="304"/>
+        <location filename="../work/work_sources.py" line="145"/>
+        <location filename="../work/work_sources.py" line="328"/>
         <source>Mix</source>
         <translation>Μίξη</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="141"/>
+        <location filename="../work/work_sources.py" line="153"/>
         <source>the instrument of the part</source>
         <translation>το όργανο του μέρους</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="321"/>
+        <location filename="../work/work_sources.py" line="345"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
         <translation>Δεν ήταν δυνατός ο υπολογισμός του φασματογραφήματος του {track}: {error}. Εμφανίζει τη μίξη· επιλέξτε ξανά το κομμάτι για να δοκιμάσετε πάλι.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="326"/>
+        <location filename="../work/work_sources.py" line="350"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
         <translation>Υπολογισμός του φασματογραφήματος του {track}. Στο μεταξύ εμφανίζει τη μίξη.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="328"/>
+        <location filename="../work/work_sources.py" line="352"/>
         <source>The spectrogram of {track} is not ready yet. Meanwhile it shows the mix.</source>
         <translation>Το φασματόγραμμα του {track} δεν είναι ακόμη έτοιμο. Στο μεταξύ εμφανίζεται η μίξη.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="520"/>
+        <location filename="../work/work_sources.py" line="545"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>Δεν υπάρχουν ακόμη νότες: εκτελέστε τα βήματα από τον πίνακα Εργασιών.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="536"/>
+        <location filename="../work/work_sources.py" line="561"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση των νοτών του {source}: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="763"/>
+        <location filename="../work/work_sources.py" line="788"/>
         <source>No notes yet</source>
         <translation>Δεν υπάρχουν ακόμη νότες</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="776"/>
+        <location filename="../work/work_sources.py" line="801"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Μετατόπιση οκτάβας {octaves:+d}: ορισμένες νότες δεν χωράνε σε αυτό το όργανο</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="843"/>
+        <location filename="../work/work_sources.py" line="868"/>
         <source>Notes: {source}</source>
         <translation>Νότες: {source}</translation>
     </message>

@@ -655,8 +655,7 @@ class MainWindow(QMainWindow):
         request = NewWorkRequest(source, title, library.is_quick_work(root), kind=work_kind(document),
                                  is_video_wanted=pipeline.is_video_wanted(document),
                                  is_lyrics_wanted=pipeline.is_lyrics_wanted(document),
-                                 is_others_separation_wanted=pipeline.is_others_separation_wanted(document),
-                                 is_singing_wanted=pipeline.is_singing_wanted(document))
+                                 is_others_separation_wanted=pipeline.is_others_separation_wanted(document))
         self.tasks.begin_import_session(request, title, root, job)
 
     def export_score(self, root: Path, extension: str) -> None:

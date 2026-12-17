@@ -679,15 +679,12 @@ def work_has_no_video(document: dict | None) -> bool:
 
 
 def record_import_choices(paths: WorkPaths, is_video_wanted: bool, is_lyrics_wanted: bool,
-                          is_others_separation_wanted: bool = True, is_singing_wanted: bool = False) -> None:
-    """Records in work.json what was asked not to be processed (only what was unchecked: without the key it is true)
-    and whether the lyrics are sung by the synthetic voice (only when asked: without the key it is false)."""
+                          is_others_separation_wanted: bool = True) -> None:
+    """Records in work.json what was asked not to be processed (only what was unchecked: without the key it is true)."""
     choices = {key: False for key, is_wanted in (("is_video_wanted", is_video_wanted),
                                                   ("is_lyrics_wanted", is_lyrics_wanted),
                                                   ("is_others_separation_wanted", is_others_separation_wanted))
                if not is_wanted}
-    if is_singing_wanted:
-        choices["is_singing_wanted"] = True
     if choices:
         update_work_document(paths, lambda document: document.update(choices))
 
@@ -701,15 +698,13 @@ def fetch_work(
     is_video_wanted: bool = True,
     is_lyrics_wanted: bool = True,
     is_others_separation_wanted: bool = True,
-    is_singing_wanted: bool = False,
 ) -> WorkPaths:
     """Builds the work folder from a URL (any yt-dlp site or a Spotify song) or a local file (video, audio, MIDI or
     score) and returns its paths.
 
     With `is_video_wanted` false a source with video is imported as an audio-only work. `is_lyrics_wanted` false is
     noted in work.json so the lyrics are not transcribed on their own, and `is_others_separation_wanted` false so
-    "other" is split only when the person asks for it; `is_singing_wanted` is noted so the import also sings the lyrics
-    with the synthetic voice. It announces the step plan and its progress
+    "other" is split only when the person asks for it. It announces the step plan and its progress
     through `reporter` (by default, stdout). It raises FetchError if any step fails.
     """
     reporter = reporter or ProgressReporter()
@@ -732,7 +727,7 @@ def fetch_work(
     else:
         fetch_video_work(source, local_file, paths, title, force, existing_work, reporter, is_video_wanted)
     if existing_work is None:
-        record_import_choices(paths, is_video_wanted, is_lyrics_wanted, is_others_separation_wanted, is_singing_wanted)
+        record_import_choices(paths, is_video_wanted, is_lyrics_wanted, is_others_separation_wanted)
     print(f"Done: {paths.root}", file=sys.stderr)
     return paths
 
@@ -751,8 +746,6 @@ def parse_arguments(arguments: list[str] | None) -> argparse.Namespace:
                         help="record that the lyrics are not transcribed automatically")
     parser.add_argument("--others-on-demand", action="store_true",
                         help="record that \"other\" is split into its instruments only on demand")
-    parser.add_argument("--sing-lyrics", action="store_true",
-                        help="record that the import also sings the lyrics with the synthetic voice")
     return parser.parse_args(arguments)
 
 
@@ -762,8 +755,7 @@ def main(arguments: list[str] | None = None) -> int:
     def run() -> int:
         fetch_work(parsed.source, parsed.work_dir, parsed.title, parsed.force, is_video_wanted=not parsed.audio_only,
                    is_lyrics_wanted=not parsed.no_lyrics,
-                   is_others_separation_wanted=not parsed.others_on_demand,
-                   is_singing_wanted=parsed.sing_lyrics)
+                   is_others_separation_wanted=not parsed.others_on_demand)
         return 0
 
     return run_cli(run)

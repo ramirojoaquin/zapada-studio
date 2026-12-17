@@ -177,7 +177,7 @@ STAGES: tuple[Stage, ...] = (
           runs_after=(SEPARATE_OTHERS_STAGE, TRACKS_TRANSCRIPTION_STAGE)),
     Stage(STRUCTURE_STAGE, requires=(CHORDS_STAGE,), weight=1, needs_only_audio=True, runs_after=(LYRICS_STAGE,)),
     # The lyrics sung by the synthetic voice over the lead vocals notes (docs/formats.md, "Sung lyrics"): on demand,
-    # from the lead vocals' source control or chosen at import (work.json `is_singing_wanted`). On the processor.
+    # from the lead vocals' source control or the voice track's Change sound menu. On the processor.
     Stage(SING_LYRICS_STAGE, requires=(LYRICS_STAGE, TRACKS_TRANSCRIPTION_STAGE), is_in_remaining=False,
           is_on_demand=True, weight=4),
 )
@@ -313,12 +313,6 @@ def is_others_separation_wanted(document: dict) -> bool:
     return document.get("is_others_separation_wanted", True) is not False
 
 
-def is_singing_wanted(document: dict) -> bool:
-    """Whether singing the lyrics with the synthetic voice was requested at import (work.json `is_singing_wanted`;
-    without the key, no: it is made on demand)."""
-    return document.get("is_singing_wanted", False) is True
-
-
 def is_declined_stage(stage: str, document: dict) -> bool:
     """A step the person left out at import: the lyrics they did not want, or "other" left on demand. It is neither
     missing for "Complete missing steps" nor waited for; the Steps panel offers it with its own button."""
@@ -326,18 +320,18 @@ def is_declined_stage(stage: str, document: dict) -> bool:
             or (stage == SEPARATE_OTHERS_STAGE and not is_others_separation_wanted(document)))
 
 
-def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True, wants_singing: bool = False) -> list[str]:
+def steps_after_separation(paths: WorkPaths, wants_lyrics: bool = True) -> list[str]:
     """What follows curate-stems: splitting the vocals (with their lyrics) and the drums, each only if its track
     stayed (a drum kit, for DrumSep); "other" with its curation, the longest separation; the spectrograms of the
     separated tracks and the notes of every part (or of the solo instrument, from the mix), which run again as each
     separation ends; and the chords, after "other", and the sections, after the lyrics and the chords. The lyrics and
     the notes on the GPU wait for every separation (SEPARATION_STEPS). The score is made on demand. With the lyrics
     declined at import (`wants_lyrics` false) they are not queued, and neither is "other" if the work left it on
-    demand. The sung lyrics (`wants_singing`, with the lyrics) go last: they wait for the lyrics and the notes."""
+    demand."""
     snapshot = read_work_snapshot(paths)
     candidates = [SEPARATE_VOCALS_STAGE, *([LYRICS_STAGE] if wants_lyrics else []), SEPARATE_DRUMS_STAGE,
                   SEPARATE_OTHERS_STAGE, TRACKS_ANALYSIS_STAGE, TRACKS_TRANSCRIPTION_STAGE, CHORDS_STAGE,
-                  STRUCTURE_STAGE, *([SING_LYRICS_STAGE] if wants_lyrics and wants_singing else [])]
+                  STRUCTURE_STAGE]
     states = {stage: derive_stage_state(paths, stage, snapshot=snapshot) for stage in candidates}
     return [stage for stage in candidates
             if states[stage].status != StageStatus.NOT_APPLICABLE and not states[stage].is_declined]
@@ -975,8 +969,6 @@ def stage_arguments(stage: str, paths: WorkPaths, document: dict, is_redo: bool,
             arguments.append("--no-lyrics")
         if not is_others_separation_wanted(document):
             arguments.append("--others-on-demand")
-        if is_singing_wanted(document):
-            arguments.append("--sing-lyrics")
         return arguments + (["--force"] if is_redo else [])
     if stage == IMPORT_SCORE_STAGE:
         raise CodedError("score-file-required")

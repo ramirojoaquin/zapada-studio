@@ -91,7 +91,7 @@ LONG_USAGE = 60
 
 COMMANDS: dict[str, Command] = {
     "fetch": module_command("fetch <url|file> <work-folder> [--title T] [--force] [--audio-only] [--no-lyrics] "
-                            "[--others-on-demand] [--sing-lyrics]",
+                            "[--others-on-demand]",
                             "Downloads the video and builds the all-intra proxy and audio.wav", "zapada.works.fetch"),
     "app": module_command("app", "Opens the desktop app (library, player, piano roll)", "zapada.app"),
     "transcribe-piano-stem": Command("transcribe-piano-stem <work-folder> [--audio stem|mix]",

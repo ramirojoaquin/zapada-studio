@@ -363,7 +363,7 @@
 <context>
     <name>TracksPanel</name>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1054"/>
+        <location filename="../mixer/tracks_panel.py" line="1064"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n piece</numerusform>
@@ -371,7 +371,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1056"/>
+        <location filename="../mixer/tracks_panel.py" line="1066"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n line</numerusform>
@@ -379,7 +379,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1057"/>
+        <location filename="../mixer/tracks_panel.py" line="1067"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n instrument</numerusform>
@@ -401,7 +401,7 @@
 <context>
     <name>WorkView</name>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="139"/>
+        <location filename="../work/work_actions.py" line="154"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n step made by an older version</numerusform>
@@ -409,7 +409,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="141"/>
+        <location filename="../work/work_actions.py" line="156"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n step made by an older version or missing</numerusform>
@@ -417,7 +417,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="143"/>
+        <location filename="../work/work_actions.py" line="158"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n step out of date or missing</numerusform>

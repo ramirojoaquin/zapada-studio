@@ -2807,22 +2807,22 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="240"/>
+        <location filename="../library/work_dialogs.py" line="222"/>
         <source>Edit work</source>
         <translation>تعديل العمل</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="243"/>
+        <location filename="../library/work_dialogs.py" line="225"/>
         <source>Unknown</source>
         <translation>غير معروف</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="246"/>
+        <location filename="../library/work_dialogs.py" line="228"/>
         <source>Title</source>
         <translation>العنوان</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="247"/>
+        <location filename="../library/work_dialogs.py" line="229"/>
         <source>Artist</source>
         <translation>الفنان</translation>
     </message>
@@ -6730,22 +6730,22 @@
         <translation>نقل إلى سلة المهملات</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="274"/>
+        <location filename="../library/work_dialogs.py" line="256"/>
         <source>Recreate work</source>
         <translation>إعادة إنشاء العمل</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="275"/>
+        <location filename="../library/work_dialogs.py" line="257"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>هل تريد إعادة إنشاء «{title}» من مصدره؟</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="277"/>
+        <location filename="../library/work_dialogs.py" line="259"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
         <translation>يُستورد المصدر من جديد وتُنفَّذ كل الخطوات من جديد. تُحفظ نسخة من النتائج السابقة أولًا في Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="280"/>
+        <location filename="../library/work_dialogs.py" line="262"/>
         <source>Recreate</source>
         <translation>إعادة الإنشاء</translation>
     </message>
@@ -7331,7 +7331,7 @@
         <translation>لا يمكن حذف «{title}» ما دامت فيه مهام قيد التنفيذ. انتظر انتهاءها أو ألغها أولًا.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="759"/>
+        <location filename="../main_window.py" line="758"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>لإنشاء عمل جديد، الصق رابطًا أو اختر ملفًا.</translation>
     </message>
@@ -7396,100 +7396,100 @@
         <translation>إعادة الإنشاء: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="671"/>
+        <location filename="../main_window.py" line="670"/>
         <source>Open local file</source>
         <translation>فتح ملف محلي</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="678"/>
-        <location filename="../main_window.py" line="727"/>
-        <location filename="../main_window.py" line="738"/>
+        <location filename="../main_window.py" line="677"/>
+        <location filename="../main_window.py" line="726"/>
+        <location filename="../main_window.py" line="737"/>
         <source>Import work package</source>
         <translation>استيراد حزمة عمل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="679"/>
+        <location filename="../main_window.py" line="678"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>حزمة عمل Zapada (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="707"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>تُستورد حزمة بالفعل. انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="711"/>
+        <location filename="../main_window.py" line="710"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>جارٍ استيراد الحزمة «{name}»...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="730"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>تم استيراد العمل «{title}» من الحزمة.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="757"/>
+        <location filename="../main_window.py" line="756"/>
         <source>New work</source>
         <translation>عمل جديد</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="785"/>
+        <location filename="../main_window.py" line="784"/>
         <source>Job failed: {label}</source>
         <translation>فشلت المهمة: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="786"/>
+        <location filename="../main_window.py" line="785"/>
         <source>Show details</source>
         <translation>إظهار التفاصيل</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="788"/>
+        <location filename="../main_window.py" line="787"/>
         <source>Job finished: {label}</source>
         <translation>انتهت المهمة: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="792"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>{name} مطلوب لهذه الخطوة وغير مثبّت. يستطيع Zapada Studio تثبيته لك.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="794"/>
-        <location filename="../main_window.py" line="806"/>
+        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="805"/>
         <source>Install {name}</source>
         <translation>تثبيت {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="813"/>
+        <location filename="../main_window.py" line="812"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>أُضيف Zapada Studio إلى قائمة التطبيقات.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="894"/>
+        <location filename="../main_window.py" line="893"/>
         <source>Quit</source>
         <translation>إنهاء</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="894"/>
+        <location filename="../main_window.py" line="893"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>توجد مهام قيد التنفيذ. الإنهاء يلغيها. هل تريد الإنهاء رغم ذلك؟</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="831"/>
+        <location filename="../main_window.py" line="830"/>
         <source>Use Fast separation quality</source>
         <translation>استخدام جودة الفصل السريعة</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>يمكن استيراد أغنية واحدة فقط في كل مرة. الصق رابط أغنية واحدة، وليس رابط قائمة تشغيل أو ألبوم أو فنان.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="833"/>
+        <location filename="../main_window.py" line="832"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>ستعمل المحركات على المعالج، وهو أبطأ بكثير من بطاقة الرسوميات: قد يستغرق فصل أغنية واحدة دقائق كثيرة.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="841"/>
+        <location filename="../main_window.py" line="840"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>أصبحت جودة الفصل الآن سريعة. يمكنك تغييرها من الإعدادات.</translation>
     </message>
@@ -7786,42 +7786,42 @@
         <translation>مرشّح الترددات العالية</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="439"/>
+        <location filename="../mixer/mixer_dock.py" line="441"/>
         <source>Master</source>
         <translation>الرئيسي</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="443"/>
+        <location filename="../mixer/mixer_dock.py" line="445"/>
         <source>{db} dB</source>
         <translation>{db} ديسيبل</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="487"/>
+        <location filename="../mixer/mixer_dock.py" line="489"/>
         <source>Close the mixer</source>
         <translation>إغلاق الميكسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="504"/>
+        <location filename="../mixer/mixer_dock.py" line="506"/>
         <source>Metronome</source>
         <translation>المترونوم</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="534"/>
+        <location filename="../mixer/mixer_dock.py" line="536"/>
         <source>restored</source>
         <translation>مستعاد</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="538"/>
+        <location filename="../mixer/mixer_dock.py" line="540"/>
         <source>Mixer</source>
         <translation>الميكسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="544"/>
+        <location filename="../mixer/mixer_dock.py" line="546"/>
         <source>Restore the mixer</source>
         <translation>استعادة الميكسر</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="544"/>
+        <location filename="../mixer/mixer_dock.py" line="546"/>
         <source>Maximize the mixer</source>
         <translation>تكبير الميكسر</translation>
     </message>
@@ -8212,90 +8212,73 @@
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="80"/>
-        <location filename="../library/work_dialogs.py" line="151"/>
-        <location filename="../library/work_dialogs.py" line="185"/>
+        <location filename="../library/work_dialogs.py" line="145"/>
+        <location filename="../library/work_dialogs.py" line="172"/>
         <source>checked</source>
         <translation>محدَّد</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="83"/>
-        <source>Also sing the lyrics with the synthetic voice</source>
-        <translation>غنِّ الكلمات أيضًا بالصوت الاصطناعي</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="89"/>
         <source>Separate the other instruments now (slow without a graphics card)</source>
         <translation>افصل بقية الآلات الآن (بطيء بدون بطاقة رسوميات)</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="99"/>
+        <location filename="../library/work_dialogs.py" line="93"/>
         <source>File</source>
         <translation>الملف</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="100"/>
+        <location filename="../library/work_dialogs.py" line="94"/>
         <source>Name</source>
         <translation>الاسم</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="115"/>
+        <location filename="../library/work_dialogs.py" line="109"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>ملفات MusicXML وMuseScore دقيقة؛ أما ملفات PDF والصور فتُقرأ ضوئيًا وقد تحتوي على أخطاء.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="120"/>
+        <location filename="../library/work_dialogs.py" line="114"/>
         <source>Where to save it</source>
         <translation>مكان الحفظ</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="121"/>
+        <location filename="../library/work_dialogs.py" line="115"/>
         <source>What to process</source>
         <translation>ما الذي يُعالَج</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="143"/>
+        <location filename="../library/work_dialogs.py" line="137"/>
         <source>This source has no video, so there is nothing to choose.</source>
         <translation>هذا المصدر لا يحتوي على فيديو، فلا شيء لاختياره.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="149"/>
+        <location filename="../library/work_dialogs.py" line="143"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
         <translation>ملف MIDI أو النوتة الموسيقية لا يحتوي على تسجيل لاستخراج الكلمات منه.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="154"/>
-        <source>The CHiAKi voice sings the transcribed lyrics over the notes of the lead vocals, on the processor. Its terms are shown before it is downloaded the first time.</source>
-        <translation>يغني صوت CHiAKi الكلمات المفرّغة على نوتات الغناء الرئيسي، على المعالج. تُعرض شروطه قبل أول تنزيل.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="156"/>
-        <source>The voice sings the transcribed lyrics: transcribe them to choose it.</source>
-        <translation>يغني الصوت الكلمات المفرّغة: فرّغها لتختار هذا الخيار.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="173"/>
+        <location filename="../library/work_dialogs.py" line="160"/>
         <source>A MIDI file or a score has no recording to separate.</source>
         <translation>ملف MIDI أو النوتة ليس فيهما تسجيل لفصله.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="175"/>
+        <location filename="../library/work_dialogs.py" line="162"/>
         <source>With a graphics card every import separates them right away.</source>
         <translation>مع بطاقة الرسوميات يفصلها كل استيراد فورًا.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="177"/>
+        <location filename="../library/work_dialogs.py" line="164"/>
         <source>Unchecked, the work is ready sooner and the Steps panel leaves this separation on demand.</source>
         <translation>عند إلغاء التحديد يكتمل العمل أبكر، وتُبقي لوحة الخطوات هذا الفصل عند الطلب.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="86"/>
-        <location filename="../library/work_dialogs.py" line="158"/>
-        <location filename="../library/work_dialogs.py" line="185"/>
+        <location filename="../library/work_dialogs.py" line="172"/>
         <source>unchecked</source>
         <translation>غير محدد</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="201"/>
+        <location filename="../library/work_dialogs.py" line="185"/>
         <source>Paste a URL, or search and choose a result.</source>
         <translation>الصق عنوان URL، أو ابحث واختر نتيجة.</translation>
     </message>
@@ -13724,12 +13707,12 @@ Existing works are not moved.</source>
 <context>
     <name>TaskCoordinator</name>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="79"/>
+        <location filename="../tasks/task_coordinator.py" line="70"/>
         <source>New work</source>
         <translation>عمل جديد</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="80"/>
+        <location filename="../tasks/task_coordinator.py" line="71"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
@@ -13738,47 +13721,42 @@ Details: {detail}</source>
 التفاصيل: {detail}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="95"/>
+        <location filename="../tasks/task_coordinator.py" line="84"/>
         <source>Import: {name}</source>
         <translation>استيراد: {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="101"/>
-        <source>Install the synthetic voice</source>
-        <translation>تثبيت الصوت الاصطناعي</translation>
-    </message>
-    <message>
-        <location filename="../tasks/task_coordinator.py" line="136"/>
+        <location filename="../tasks/task_coordinator.py" line="119"/>
         <source>There is nothing in progress for this work.</source>
         <translation>لا شيء قيد التنفيذ لهذا العمل.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="177"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>هل تريد استبدال الكلمات المصحَّحة؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="178"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>صحّحت هذه الكلمات يدويًا. إعادة تنفيذ الكلمات تستبدلها وتضيع التصحيحات (تبقى نسخة في مجلد النسخ الاحتياطية للعمل). هل تتابع؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="202"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>هل تريد استبدال الأقسام المصحَّحة؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="203"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>صحّحت أقسام الأغنية يدويًا. إعادة البحث عنها تستبدلها وتضيع التصحيحات (تبقى نسخة في مجلد النسخ الاحتياطية للعمل). هل تتابع؟</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="255"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>إنشاء مشروع</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="256"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -13790,12 +13768,12 @@ Details: {error}</source>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="58"/>
+        <location filename="../tasks/import_session.py" line="56"/>
         <source>Importing work</source>
         <translation>جارٍ استيراد العمل</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="65"/>
+        <location filename="../tasks/import_session.py" line="63"/>
         <source>Open work</source>
         <translation>فتح العمل</translation>
     </message>
@@ -14068,12 +14046,12 @@ Click to try again.</source>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="488"/>
+        <location filename="../mixer/tracks_panel.py" line="492"/>
         <source>Show or hide its pieces</source>
         <translation>إظهار قطعه أو إخفاؤها</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="493"/>
+        <location filename="../mixer/tracks_panel.py" line="497"/>
         <source>I play</source>
         <translation>أنا أعزف</translation>
     </message>
@@ -14081,42 +14059,49 @@ Click to try again.</source>
 <context>
     <name>TrackSource</name>
     <message>
-        <location filename="../mixer/source_chooser.py" line="37"/>
+        <location filename="../mixer/source_chooser.py" line="73"/>
         <source>Original recording</source>
         <translation>التسجيل الأصلي</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="38"/>
+        <location filename="../mixer/source_chooser.py" line="74"/>
         <source>MIDI with the sound of its instrument</source>
         <translation>MIDI بصوت آلته</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="39"/>
+        <location filename="../mixer/source_chooser.py" line="75"/>
         <source>Sung by the synthetic voice</source>
         <translation>بغناء الصوت الاصطناعي</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="60"/>
+        <location filename="../mixer/source_chooser.py" line="62"/>
+        <location filename="../mixer/source_chooser.py" line="96"/>
         <source>The synthetic voice is singing the lyrics...</source>
         <translation>الصوت الاصطناعي يغني الكلمات...</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="63"/>
+        <location filename="../mixer/source_chooser.py" line="99"/>
         <source>Make it sung by the synthetic voice</source>
         <translation>اجعل الصوت الاصطناعي يغنيها</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="66"/>
+        <location filename="../mixer/source_chooser.py" line="67"/>
+        <location filename="../mixer/source_chooser.py" line="102"/>
         <source>The CHiAKi voice sings the lyrics over the notes of the lead vocals, on the processor</source>
         <translation>يغني صوت CHiAKi الكلمات على نوتات الغناء الرئيسي، على المعالج</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="126"/>
+        <location filename="../mixer/source_chooser.py" line="58"/>
+        <source>The CHiAKi voice sings the lyrics over the notes of the lead vocals</source>
+        <translation>يغني صوت CHiAKi الكلمات على نوتات الغناء الرئيسي</translation>
+    </message>
+    <message>
+        <location filename="../mixer/source_chooser.py" line="162"/>
         <source>Sung by the synthetic voice ({credit}). Click to choose what it plays</source>
         <translation>بغناء الصوت الاصطناعي ({credit}). انقر لتختار ما يُعزف</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="128"/>
+        <location filename="../mixer/source_chooser.py" line="164"/>
         <source>Choose what this track plays: its recording, its MIDI or its lyrics sung by the synthetic voice</source>
         <translation>اختر ما يعزفه هذا المسار: تسجيله أو الـ MIDI الخاص به أو كلماته بغناء الصوت الاصطناعي</translation>
     </message>
@@ -14249,7 +14234,7 @@ Click to try again.</source>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="324"/>
+        <location filename="../mixer/tracks_panel.py" line="328"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14263,8 +14248,8 @@ Click to try again.</source>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="415"/>
-        <location filename="../mixer/tracks_panel.py" line="417"/>
+        <location filename="../mixer/tracks_panel.py" line="419"/>
+        <location filename="../mixer/tracks_panel.py" line="421"/>
         <source>off</source>
         <translation>متوقف</translation>
     </message>
@@ -14273,8 +14258,8 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="325"/>
-        <location filename="../mixer/tracks_panel.py" line="562"/>
+        <location filename="../mixer/tracks_panel.py" line="329"/>
+        <location filename="../mixer/tracks_panel.py" line="566"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>كتم هذا المسار</translation>
@@ -14282,7 +14267,7 @@ Click to try again.</source>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="327"/>
+        <location filename="../mixer/tracks_panel.py" line="331"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14293,20 +14278,25 @@ Click to try again.</source>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="328"/>
-        <location filename="../mixer/tracks_panel.py" line="564"/>
+        <location filename="../mixer/tracks_panel.py" line="332"/>
+        <location filename="../mixer/tracks_panel.py" line="568"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>منفرد: استمع إلى المسارات المنفردة فقط</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="419"/>
+        <location filename="../mixer/tracks_panel.py" line="423"/>
         <source>Original</source>
         <translation>الأصلي</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="302"/>
+        <location filename="../mixer/mixer_dock.py" line="297"/>
+        <source>Synthetic voice</source>
+        <translation>صوت اصطناعي</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="303"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>صوت هذا المسار: {sound}. انقر لتغييره.</translation>
     </message>
@@ -14338,171 +14328,171 @@ Click to try again.</source>
         <translation>استعادة الاسم الأصلي</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="251"/>
+        <location filename="../mixer/tracks_panel.py" line="255"/>
         <source>Its own sound</source>
         <translation>صوت مخصص</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="340"/>
+        <location filename="../mixer/tracks_panel.py" line="344"/>
         <source>Change the sound of this track</source>
         <translation>تغيير صوت هذا المسار</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="481"/>
+        <location filename="../mixer/tracks_panel.py" line="485"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>جارٍ تحميل أصوات MIDI: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="485"/>
+        <location filename="../mixer/tracks_panel.py" line="489"/>
         <source>Loading the MIDI sound...</source>
         <translation>جارٍ تحميل أصوات MIDI...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="655"/>
-        <location filename="../mixer/tracks_panel.py" line="665"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
+        <location filename="../mixer/tracks_panel.py" line="670"/>
         <source>All</source>
         <translation>الكل</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="656"/>
+        <location filename="../mixer/tracks_panel.py" line="661"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>كل شيء يُسمع: التسجيل الأصلي، والعزف المصاحب متوقف</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="659"/>
+        <location filename="../mixer/tracks_panel.py" line="664"/>
         <source>Without my part</source>
         <translation>دون جزئي</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="661"/>
+        <location filename="../mixer/tracks_panel.py" line="666"/>
         <source>Only my part</source>
         <translation>جزئي فقط</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="685"/>
-        <location filename="../mixer/tracks_panel.py" line="1085"/>
+        <location filename="../mixer/tracks_panel.py" line="690"/>
+        <location filename="../mixer/tracks_panel.py" line="1095"/>
         <source>Optimize</source>
         <translation>تحسين</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="745"/>
+        <location filename="../mixer/tracks_panel.py" line="750"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>يشغّل العزف المصاحب: يخفت جزؤك لتعزفه أنت</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="746"/>
+        <location filename="../mixer/tracks_panel.py" line="751"/>
         <source>Only your part sounds, to learn it</source>
         <translation>يُسمع جزؤك فقط، لتتعلمه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="936"/>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="947"/>
         <source>Confirm: it is {name}</source>
         <translation>تأكيد: إنه {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="943"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Remove: leave it in the background mix</source>
         <translation>إزالة: اتركه في خلفية المزيج</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="944"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>إزالة {name}: اتركه في خلفية المزيج</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="958"/>
         <source>Remove: leave it inside {track}</source>
         <translation>إزالة: اتركه داخل {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>إزالة {name}: اتركه داخل {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="956"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Add {name} back to {track}</source>
         <translation>أضف {name} من جديد إلى {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="966"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Join its instruments into one track</source>
         <translation>ضم آلاته في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="967"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>ضم آلات {name} في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="969"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Split into instruments</source>
         <translation>تقسيم إلى آلات</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="980"/>
         <source>Split {name} into instruments</source>
         <translation>تقسيم {name} إلى آلات</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="982"/>
         <source>Join its lines into one track</source>
         <translation>ضم خطوطه في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="983"/>
         <source>Join the lines of {name} into one track</source>
         <translation>ضم خطوط {name} في مسار واحد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="975"/>
+        <location filename="../mixer/tracks_panel.py" line="985"/>
         <source>Split into lines</source>
         <translation>تقسيم إلى خطوط</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="976"/>
+        <location filename="../mixer/tracks_panel.py" line="986"/>
         <source>Split {name} into lines</source>
         <translation>تقسيم {name} إلى خطوط</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="990"/>
-        <location filename="../mixer/tracks_panel.py" line="997"/>
+        <location filename="../mixer/tracks_panel.py" line="1000"/>
+        <location filename="../mixer/tracks_panel.py" line="1007"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: إنه {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="993"/>
+        <location filename="../mixer/tracks_panel.py" line="1003"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: ليس {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1000"/>
+        <location filename="../mixer/tracks_panel.py" line="1010"/>
         <source>Recover {name}</source>
         <translation>استعادة {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1023"/>
+        <location filename="../mixer/tracks_panel.py" line="1033"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>يولّد المزيج والسرعة والدرجة الحالية في ملف ويشغّله: استخدمه إن تقطّع التشغيل</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1029"/>
+        <location filename="../mixer/tracks_panel.py" line="1039"/>
         <source>Low guide, {percent} %</source>
         <translation>مرجع خافت، {percent}%</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1031"/>
+        <location filename="../mixer/tracks_panel.py" line="1041"/>
         <source>Muted: you play it</source>
         <translation>مكتوم: أنت تعزفه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1038"/>
+        <location filename="../mixer/tracks_panel.py" line="1048"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} ديسيبل من خلفية المزيج</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1054"/>
+        <location filename="../mixer/tracks_panel.py" line="1064"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n قطعة</numerusform>
@@ -14514,12 +14504,12 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1091"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>أزرار الكتم والانفراد ومستوى الصوت لكل مسار في صفّه.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1052"/>
+        <location filename="../mixer/tracks_panel.py" line="1062"/>
         <source>Lead and backing</source>
         <translation>الرئيسي والخلفي</translation>
     </message>
@@ -14529,12 +14519,12 @@ Click to try again.</source>
         <translation>صوته داخل {group}: شغّله كـ MIDI لتغييره وحده</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="953"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Return {name} to the background mix</source>
         <translation>إعادة {name} إلى خلفية المزيج</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1057"/>
+        <location filename="../mixer/tracks_panel.py" line="1067"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n آلة</numerusform>
@@ -14546,7 +14536,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1043"/>
+        <location filename="../mixer/tracks_panel.py" line="1053"/>
         <source>Notes ready</source>
         <translation>النوتات جاهزة</translation>
     </message>
@@ -14557,7 +14547,7 @@ Click to try again.</source>
         <translation>منفرد: يعزف هذا المسار بصيغة MIDI لأن صوته داخل صوت مجموعته</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1056"/>
+        <location filename="../mixer/tracks_panel.py" line="1066"/>
         <source>%n lines</source>
         <translation>
             <numerusform>الخطوط: %n</numerusform>
@@ -14569,80 +14559,85 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1064"/>
+        <location filename="../mixer/tracks_panel.py" line="1074"/>
         <source>Doubtful: see below</source>
         <translation>مشكوك فيه: انظر أدناه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1066"/>
+        <location filename="../mixer/tracks_panel.py" line="1076"/>
         <source>Name suggested: see below</source>
         <translation>الاسم المقترح: انظر أدناه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1068"/>
+        <location filename="../mixer/tracks_panel.py" line="1078"/>
         <source>Not confirmed</source>
         <translation>غير مؤكد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1070"/>
+        <location filename="../mixer/tracks_panel.py" line="1080"/>
         <source>Recovered by you</source>
         <translation>استعدتَه</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1072"/>
+        <location filename="../mixer/tracks_panel.py" line="1082"/>
         <source>Also in {tracks}</source>
         <translation>وأيضًا في {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1079"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Playing the original recording</source>
         <translation>يُشغَّل التسجيل الأصلي</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1086"/>
+        <location filename="../mixer/tracks_panel.py" line="1096"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>مزج مباشر. إن تقطّع التشغيل، يشغّل «تحسين» ملفًا مولَّدًا.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1097"/>
         <source>Optimizing...</source>
         <translation>جارٍ التحسين...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1097"/>
         <source>Rendering the mix to a file.</source>
         <translation>جارٍ توليد المزيج في ملف.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1088"/>
+        <location filename="../mixer/tracks_panel.py" line="1098"/>
         <source>Optimized</source>
         <translation>تم التحسين</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1088"/>
+        <location filename="../mixer/tracks_panel.py" line="1098"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>يُشغَّل الملف المولَّد: يرتاح المعالج.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1089"/>
+        <location filename="../mixer/tracks_panel.py" line="1099"/>
         <source>Optimize again</source>
         <translation>تحسين من جديد</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1089"/>
+        <location filename="../mixer/tracks_panel.py" line="1099"/>
         <source>Mixing live.</source>
         <translation>مزج مباشر.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1094"/>
+        <location filename="../mixer/tracks_panel.py" line="1104"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>تغيّر المزيج أو السرعة أو الدرجة: الملف المحسَّن لم يعد مطابقًا وتُمزج المسارات مباشرة من جديد.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="360"/>
+        <location filename="../mixer/tracks_panel.py" line="364"/>
         <source>Options of this track</source>
         <translation>خيارات هذا المسار</translation>
+    </message>
+    <message>
+        <location filename="../mixer/source_chooser.py" line="51"/>
+        <source>Synthetic voice (sings the lyrics)</source>
+        <translation>صوت اصطناعي (يغني الكلمات)</translation>
     </message>
 </context>
 <context>
@@ -15632,18 +15627,18 @@ Click to try again.</source>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="427"/>
-        <location filename="../work/work_sources.py" line="488"/>
+        <location filename="../work/work_sources.py" line="513"/>
         <source>Loading notes...</source>
         <translation>جارٍ تحميل النوتات...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="429"/>
-        <location filename="../work/work_sources.py" line="543"/>
+        <location filename="../work/work_sources.py" line="568"/>
         <source>Could not load the notes.</source>
         <translation>تعذّر تحميل النوتات.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="139"/>
+        <location filename="../work/work_actions.py" line="154"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n خطوة أُنشئت بإصدار أقدم</numerusform>
@@ -15655,7 +15650,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="141"/>
+        <location filename="../work/work_actions.py" line="156"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n خطوة أُنشئت بإصدار أقدم أو مفقودة</numerusform>
@@ -15667,7 +15662,7 @@ Click to try again.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="143"/>
+        <location filename="../work/work_actions.py" line="158"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n خطوة قديمة أو مفقودة</numerusform>
@@ -15679,42 +15674,42 @@ Click to try again.</source>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="144"/>
+        <location filename="../work/work_actions.py" line="159"/>
         <source>Reprocess</source>
         <translation>إعادة المعالجة</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="273"/>
+        <location filename="../work/work_actions.py" line="288"/>
         <source>Tempo</source>
         <translation>الإيقاع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="276"/>
+        <location filename="../work/work_actions.py" line="291"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تغيير الإيقاع ما دامت لهذا العمل مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="282"/>
+        <location filename="../work/work_actions.py" line="297"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>نبضات في الدقيقة (النوتات الرُبعية):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="293"/>
+        <location filename="../work/work_actions.py" line="308"/>
         <source>Convert to project</source>
         <translation>تحويل إلى مشروع</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="295"/>
+        <location filename="../work/work_actions.py" line="310"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>لا يمكن تحويل العمل إلى مشروع ما دامت له مهام قيد التنفيذ: انتظر انتهاءها.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="299"/>
+        <location filename="../work/work_actions.py" line="314"/>
         <source>Project name:</source>
         <translation>اسم المشروع:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="307"/>
+        <location filename="../work/work_actions.py" line="322"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -15723,7 +15718,7 @@ Details: {detail}</source>
 التفاصيل: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="311"/>
+        <location filename="../work/work_actions.py" line="326"/>
         <source>Work converted to a project: {path}</source>
         <translation>حُوّل العمل إلى مشروع: {path}</translation>
     </message>
@@ -15964,53 +15959,53 @@ Details: {detail}</source>
         <translation>الكلمات: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="133"/>
-        <location filename="../work/work_sources.py" line="304"/>
+        <location filename="../work/work_sources.py" line="145"/>
+        <location filename="../work/work_sources.py" line="328"/>
         <source>Mix</source>
         <translation>المزيج</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="141"/>
+        <location filename="../work/work_sources.py" line="153"/>
         <source>the instrument of the part</source>
         <translation>آلة الجزء</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="321"/>
+        <location filename="../work/work_sources.py" line="345"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
         <translation>تعذّر حساب المخطط الطيفي لـ {track}: {error}. يعرض المزيج؛ اختر المسار من جديد لإعادة المحاولة.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="326"/>
+        <location filename="../work/work_sources.py" line="350"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
         <translation>جارٍ حساب المخطط الطيفي لـ {track}. يعرض المزيج في هذه الأثناء.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="328"/>
+        <location filename="../work/work_sources.py" line="352"/>
         <source>The spectrogram of {track} is not ready yet. Meanwhile it shows the mix.</source>
         <translation>طيف {track} ليس جاهزًا بعد. تُعرض الخلطة في الأثناء.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="520"/>
+        <location filename="../work/work_sources.py" line="545"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>لا نوتات بعد: شغّل الخطوات من لوحة المهام.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="536"/>
+        <location filename="../work/work_sources.py" line="561"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>تعذّرت قراءة نوتات {source}: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="763"/>
+        <location filename="../work/work_sources.py" line="788"/>
         <source>No notes yet</source>
         <translation>لا نوتات بعد</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="776"/>
+        <location filename="../work/work_sources.py" line="801"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>إزاحة الأوكتاف {octaves:+d}: بعض النوتات لا تناسب هذه الآلة</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="843"/>
+        <location filename="../work/work_sources.py" line="868"/>
         <source>Notes: {source}</source>
         <translation>النوتات: {source}</translation>
     </message>

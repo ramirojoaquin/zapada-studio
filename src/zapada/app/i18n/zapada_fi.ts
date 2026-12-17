@@ -2791,22 +2791,22 @@
 <context>
     <name>EditWorkDialog</name>
     <message>
-        <location filename="../library/work_dialogs.py" line="240"/>
+        <location filename="../library/work_dialogs.py" line="222"/>
         <source>Edit work</source>
         <translation>Muokkaa teosta</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="243"/>
+        <location filename="../library/work_dialogs.py" line="225"/>
         <source>Unknown</source>
         <translation>Tuntematon</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="246"/>
+        <location filename="../library/work_dialogs.py" line="228"/>
         <source>Title</source>
         <translation>Nimi</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="247"/>
+        <location filename="../library/work_dialogs.py" line="229"/>
         <source>Artist</source>
         <translation>Esittäjä</translation>
     </message>
@@ -6666,22 +6666,22 @@
         <translation>Siirrä roskakoriin</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="274"/>
+        <location filename="../library/work_dialogs.py" line="256"/>
         <source>Recreate work</source>
         <translation>Luo teos uudelleen</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="275"/>
+        <location filename="../library/work_dialogs.py" line="257"/>
         <source>Recreate &quot;{title}&quot; from its source?</source>
         <translation>Luodaanko &quot;{title}&quot; uudelleen sen lähteestä?</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="277"/>
+        <location filename="../library/work_dialogs.py" line="259"/>
         <source>The source is imported again and every step runs again. A copy of the previous results goes to Transcription/backups first.</source>
         <translation>Lähde tuodaan uudelleen ja jokainen vaihe suoritetaan uudelleen. Kopio aiemmista tuloksista siirtyy ensin kansioon Transcription/backups.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="280"/>
+        <location filename="../library/work_dialogs.py" line="262"/>
         <source>Recreate</source>
         <translation>Luo uudelleen</translation>
     </message>
@@ -7259,7 +7259,7 @@
         <translation>Teosta &quot;{title}&quot; ei voi poistaa, kun sillä on käynnissä töitä. Odota niiden päättymistä tai peru ne ensin.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="759"/>
+        <location filename="../main_window.py" line="758"/>
         <source>To create a new work, paste a URL or choose a file.</source>
         <translation>Luo uusi teos liittämällä URL tai valitsemalla tiedosto.</translation>
     </message>
@@ -7324,100 +7324,100 @@
         <translation>Luo uudelleen: {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="671"/>
+        <location filename="../main_window.py" line="670"/>
         <source>Open local file</source>
         <translation>Avaa paikallinen tiedosto</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="678"/>
-        <location filename="../main_window.py" line="727"/>
-        <location filename="../main_window.py" line="738"/>
+        <location filename="../main_window.py" line="677"/>
+        <location filename="../main_window.py" line="726"/>
+        <location filename="../main_window.py" line="737"/>
         <source>Import work package</source>
         <translation>Tuo teospaketti</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="679"/>
+        <location filename="../main_window.py" line="678"/>
         <source>Zapada work package (*.zapada)</source>
         <translation>Zapada-teospaketti (*.zapada)</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="708"/>
+        <location filename="../main_window.py" line="707"/>
         <source>A package is already being imported. Wait for it to finish.</source>
         <translation>Pakettia tuodaan jo. Odota sen päättymistä.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="711"/>
+        <location filename="../main_window.py" line="710"/>
         <source>Importing the package &quot;{name}&quot;...</source>
         <translation>Tuodaan pakettia &quot;{name}&quot;...</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="730"/>
+        <location filename="../main_window.py" line="729"/>
         <source>Work &quot;{title}&quot; imported from the package.</source>
         <translation>Teos &quot;{title}&quot; tuotu paketista.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="757"/>
+        <location filename="../main_window.py" line="756"/>
         <source>New work</source>
         <translation>Uusi teos</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="785"/>
+        <location filename="../main_window.py" line="784"/>
         <source>Job failed: {label}</source>
         <translation>Työ epäonnistui: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="786"/>
+        <location filename="../main_window.py" line="785"/>
         <source>Show details</source>
         <translation>Näytä tiedot</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="788"/>
+        <location filename="../main_window.py" line="787"/>
         <source>Job finished: {label}</source>
         <translation>Työ valmistui: {label}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="792"/>
         <source>{name} is needed for this step and is not installed. Zapada Studio can install it for you.</source>
         <translation>{name} tarvitaan tähän vaiheeseen, eikä sitä ole asennettu. Zapada Studio voi asentaa sen puolestasi.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="794"/>
-        <location filename="../main_window.py" line="806"/>
+        <location filename="../main_window.py" line="793"/>
+        <location filename="../main_window.py" line="805"/>
         <source>Install {name}</source>
         <translation>Asenna {name}</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="813"/>
+        <location filename="../main_window.py" line="812"/>
         <source>Zapada Studio was added to the applications menu.</source>
         <translation>Zapada Studio lisättiin sovellusvalikkoon.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="894"/>
+        <location filename="../main_window.py" line="893"/>
         <source>Quit</source>
         <translation>Lopeta</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="894"/>
+        <location filename="../main_window.py" line="893"/>
         <source>There are jobs in progress. Quitting cancels them. Quit anyway?</source>
         <translation>Töitä on käynnissä. Lopettaminen peruu ne. Lopetetaanko silti?</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="831"/>
+        <location filename="../main_window.py" line="830"/>
         <source>Use Fast separation quality</source>
         <translation>Käytä erottelun laatua Nopea</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="763"/>
+        <location filename="../main_window.py" line="762"/>
         <source>Only one song at a time can be imported. Paste the link of a single song, not of a playlist, an album or an artist.</source>
         <translation>Kerrallaan voi tuoda vain yhden kappaleen. Liitä yksittäisen kappaleen linkki, ei soittolistan, albumin tai artistin linkkiä.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="833"/>
+        <location filename="../main_window.py" line="832"/>
         <source>The engines will run on the processor, which is much slower than on a graphics card: separating a song can take many minutes.</source>
         <translation>Moottorit toimivat prosessorilla, joka on paljon hitaampi kuin näytönohjain: kappaleen erottelu voi kestää monta minuuttia.</translation>
     </message>
     <message>
-        <location filename="../main_window.py" line="841"/>
+        <location filename="../main_window.py" line="840"/>
         <source>Separation quality is now Fast. You can change it in Settings.</source>
         <translation>Erottelun laatu on nyt Nopea. Voit muuttaa sen Asetuksissa.</translation>
     </message>
@@ -7706,42 +7706,42 @@
         <translation>Ylipäästö</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="439"/>
+        <location filename="../mixer/mixer_dock.py" line="441"/>
         <source>Master</source>
         <translation>Pääsäätö</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="443"/>
+        <location filename="../mixer/mixer_dock.py" line="445"/>
         <source>{db} dB</source>
         <translation>{db} dB</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="487"/>
+        <location filename="../mixer/mixer_dock.py" line="489"/>
         <source>Close the mixer</source>
         <translation>Sulje miksain</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="504"/>
+        <location filename="../mixer/mixer_dock.py" line="506"/>
         <source>Metronome</source>
         <translation>Metronomi</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="534"/>
+        <location filename="../mixer/mixer_dock.py" line="536"/>
         <source>restored</source>
         <translation>palautettu</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="538"/>
+        <location filename="../mixer/mixer_dock.py" line="540"/>
         <source>Mixer</source>
         <translation>Miksain</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="544"/>
+        <location filename="../mixer/mixer_dock.py" line="546"/>
         <source>Restore the mixer</source>
         <translation>Palauta miksain</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="544"/>
+        <location filename="../mixer/mixer_dock.py" line="546"/>
         <source>Maximize the mixer</source>
         <translation>Suurenna miksain</translation>
     </message>
@@ -8124,90 +8124,73 @@
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="80"/>
-        <location filename="../library/work_dialogs.py" line="151"/>
-        <location filename="../library/work_dialogs.py" line="185"/>
+        <location filename="../library/work_dialogs.py" line="145"/>
+        <location filename="../library/work_dialogs.py" line="172"/>
         <source>checked</source>
         <translation>valittu</translation>
     </message>
     <message>
         <location filename="../library/work_dialogs.py" line="83"/>
-        <source>Also sing the lyrics with the synthetic voice</source>
-        <translation>Laula sanoitus myös synteettisellä äänellä</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="89"/>
         <source>Separate the other instruments now (slow without a graphics card)</source>
         <translation>Erottele muut soittimet nyt (hidasta ilman näytönohjainta)</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="99"/>
+        <location filename="../library/work_dialogs.py" line="93"/>
         <source>File</source>
         <translation>Tiedosto</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="100"/>
+        <location filename="../library/work_dialogs.py" line="94"/>
         <source>Name</source>
         <translation>Nimi</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="115"/>
+        <location filename="../library/work_dialogs.py" line="109"/>
         <source>MusicXML and MuseScore files are exact; PDFs and images are read optically and may have mistakes.</source>
         <translation>MusicXML- ja MuseScore-tiedostot ovat tarkkoja; PDF-tiedostot ja kuvat luetaan optisesti ja niissä voi olla virheitä.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="120"/>
+        <location filename="../library/work_dialogs.py" line="114"/>
         <source>Where to save it</source>
         <translation>Minne tallennetaan</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="121"/>
+        <location filename="../library/work_dialogs.py" line="115"/>
         <source>What to process</source>
         <translation>Mitä käsitellään</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="143"/>
+        <location filename="../library/work_dialogs.py" line="137"/>
         <source>This source has no video, so there is nothing to choose.</source>
         <translation>Tällä lähteellä ei ole videota, joten valittavaa ei ole.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="149"/>
+        <location filename="../library/work_dialogs.py" line="143"/>
         <source>A MIDI file or a score has no recording to take the lyrics from.</source>
         <translation>MIDI-tiedostolla tai nuotinnoksella ei ole äänitettä, josta sanat voisi ottaa.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="154"/>
-        <source>The CHiAKi voice sings the transcribed lyrics over the notes of the lead vocals, on the processor. Its terms are shown before it is downloaded the first time.</source>
-        <translation>CHiAKin ääni laulaa litteroidun sanoituksen päälaulun nuottien päälle, suorittimella. Sen ehdot näytetään ennen ensimmäistä latausta.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="156"/>
-        <source>The voice sings the transcribed lyrics: transcribe them to choose it.</source>
-        <translation>Ääni laulaa litteroidun sanoituksen: litteroi se valitaksesi tämän.</translation>
-    </message>
-    <message>
-        <location filename="../library/work_dialogs.py" line="173"/>
+        <location filename="../library/work_dialogs.py" line="160"/>
         <source>A MIDI file or a score has no recording to separate.</source>
         <translation>MIDI-tiedostolla tai nuotinnoksella ei ole erotettavaa äänitettä.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="175"/>
+        <location filename="../library/work_dialogs.py" line="162"/>
         <source>With a graphics card every import separates them right away.</source>
         <translation>Näytönohjaimella jokainen tuonti erottelee ne heti.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="177"/>
+        <location filename="../library/work_dialogs.py" line="164"/>
         <source>Unchecked, the work is ready sooner and the Steps panel leaves this separation on demand.</source>
         <translation>Valitsematta teos on valmis nopeammin, ja Vaiheet-paneeli jättää tämän erottelun pyydettäväksi.</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="86"/>
-        <location filename="../library/work_dialogs.py" line="158"/>
-        <location filename="../library/work_dialogs.py" line="185"/>
+        <location filename="../library/work_dialogs.py" line="172"/>
         <source>unchecked</source>
         <translation>ei valittu</translation>
     </message>
     <message>
-        <location filename="../library/work_dialogs.py" line="201"/>
+        <location filename="../library/work_dialogs.py" line="185"/>
         <source>Paste a URL, or search and choose a result.</source>
         <translation>Liitä URL-osoite tai hae ja valitse tulos.</translation>
     </message>
@@ -13600,12 +13583,12 @@ Olemassa olevia teoksia ei siirretä.</translation>
 <context>
     <name>TaskCoordinator</name>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="79"/>
+        <location filename="../tasks/task_coordinator.py" line="70"/>
         <source>New work</source>
         <translation>Uusi teos</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="80"/>
+        <location filename="../tasks/task_coordinator.py" line="71"/>
         <source>Could not prepare the folder for the new work.
 
 Details: {detail}</source>
@@ -13614,47 +13597,42 @@ Details: {detail}</source>
 Tiedot: {detail}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="95"/>
+        <location filename="../tasks/task_coordinator.py" line="84"/>
         <source>Import: {name}</source>
         <translation>Tuonti: {name}</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="101"/>
-        <source>Install the synthetic voice</source>
-        <translation>Asenna synteettinen ääni</translation>
-    </message>
-    <message>
-        <location filename="../tasks/task_coordinator.py" line="136"/>
+        <location filename="../tasks/task_coordinator.py" line="119"/>
         <source>There is nothing in progress for this work.</source>
         <translation>Tällä teoksella ei ole mitään käynnissä.</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="177"/>
+        <location filename="../tasks/task_coordinator.py" line="160"/>
         <source>Replace the corrected lyrics?</source>
         <translation>Korvataanko korjatut sanat?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="178"/>
+        <location filename="../tasks/task_coordinator.py" line="161"/>
         <source>You corrected these lyrics by hand. Doing the lyrics again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Korjasit nämä sanat käsin. Sanojen tekeminen uudelleen korvaa ne ja korjaukset menetetään (kopio jää teoksen varmuuskopiokansioon). Jatketaanko?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="202"/>
+        <location filename="../tasks/task_coordinator.py" line="185"/>
         <source>Replace the corrected sections?</source>
         <translation>Korvataanko korjatut osat?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="203"/>
+        <location filename="../tasks/task_coordinator.py" line="186"/>
         <source>You corrected the song sections by hand. Finding them again replaces them and the corrections are lost (a copy stays in the backups folder of the work). Continue?</source>
         <translation>Korjasit kappaleen osat käsin. Niiden etsiminen uudelleen korvaa ne ja korjaukset menetetään (kopio jää teoksen varmuuskopiokansioon). Jatketaanko?</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="255"/>
+        <location filename="../tasks/task_coordinator.py" line="238"/>
         <source>Create project</source>
         <translation>Luo projekti</translation>
     </message>
     <message>
-        <location filename="../tasks/task_coordinator.py" line="256"/>
+        <location filename="../tasks/task_coordinator.py" line="239"/>
         <source>Could not create the project: the work stays as a quick work in {path}.
 
 Details: {error}</source>
@@ -13666,12 +13644,12 @@ Tiedot: {error}</translation>
 <context>
     <name>TaskProgress</name>
     <message>
-        <location filename="../tasks/import_session.py" line="58"/>
+        <location filename="../tasks/import_session.py" line="56"/>
         <source>Importing work</source>
         <translation>Tuodaan teosta</translation>
     </message>
     <message>
-        <location filename="../tasks/import_session.py" line="65"/>
+        <location filename="../tasks/import_session.py" line="63"/>
         <source>Open work</source>
         <translation>Avaa teos</translation>
     </message>
@@ -13924,12 +13902,12 @@ Napsauta yrittääksesi uudelleen.</translation>
 <context>
     <name>TrackRow</name>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="488"/>
+        <location filename="../mixer/tracks_panel.py" line="492"/>
         <source>Show or hide its pieces</source>
         <translation>Näytä tai piilota sen osat</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="493"/>
+        <location filename="../mixer/tracks_panel.py" line="497"/>
         <source>I play</source>
         <translation>Soitan</translation>
     </message>
@@ -13937,42 +13915,49 @@ Napsauta yrittääksesi uudelleen.</translation>
 <context>
     <name>TrackSource</name>
     <message>
-        <location filename="../mixer/source_chooser.py" line="37"/>
+        <location filename="../mixer/source_chooser.py" line="73"/>
         <source>Original recording</source>
         <translation>Alkuperäinen äänite</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="38"/>
+        <location filename="../mixer/source_chooser.py" line="74"/>
         <source>MIDI with the sound of its instrument</source>
         <translation>MIDI oman soittimensa äänellä</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="39"/>
+        <location filename="../mixer/source_chooser.py" line="75"/>
         <source>Sung by the synthetic voice</source>
         <translation>Synteettisen äänen laulama</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="60"/>
+        <location filename="../mixer/source_chooser.py" line="62"/>
+        <location filename="../mixer/source_chooser.py" line="96"/>
         <source>The synthetic voice is singing the lyrics...</source>
         <translation>Synteettinen ääni laulaa sanoitusta...</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="63"/>
+        <location filename="../mixer/source_chooser.py" line="99"/>
         <source>Make it sung by the synthetic voice</source>
         <translation>Anna synteettisen äänen laulaa</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="66"/>
+        <location filename="../mixer/source_chooser.py" line="67"/>
+        <location filename="../mixer/source_chooser.py" line="102"/>
         <source>The CHiAKi voice sings the lyrics over the notes of the lead vocals, on the processor</source>
         <translation>CHiAKin ääni laulaa sanoituksen päälaulun nuottien päälle, suorittimella</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="126"/>
+        <location filename="../mixer/source_chooser.py" line="58"/>
+        <source>The CHiAKi voice sings the lyrics over the notes of the lead vocals</source>
+        <translation>CHiAKin ääni laulaa sanoituksen päälaulun nuottien päälle</translation>
+    </message>
+    <message>
+        <location filename="../mixer/source_chooser.py" line="162"/>
         <source>Sung by the synthetic voice ({credit}). Click to choose what it plays</source>
         <translation>Synteettisen äänen laulama ({credit}). Valitse napsauttamalla, mitä soi</translation>
     </message>
     <message>
-        <location filename="../mixer/source_chooser.py" line="128"/>
+        <location filename="../mixer/source_chooser.py" line="164"/>
         <source>Choose what this track plays: its recording, its MIDI or its lyrics sung by the synthetic voice</source>
         <translation>Valitse, mitä tämä raita soittaa: äänitteen, MIDIn vai synteettisen äänen laulaman sanoituksen</translation>
     </message>
@@ -14105,7 +14090,7 @@ Napsauta yrittääksesi uudelleen.</translation>
         <location filename="../mixer/click_strip.py" line="35"/>
         <location filename="../mixer/mixer_dock.py" line="144"/>
         <location filename="../mixer/multitrack_view.py" line="150"/>
-        <location filename="../mixer/tracks_panel.py" line="324"/>
+        <location filename="../mixer/tracks_panel.py" line="328"/>
         <location filename="../viewers/row_headers.py" line="120"/>
         <source>M</source>
         <comment>mute</comment>
@@ -14119,8 +14104,8 @@ Napsauta yrittääksesi uudelleen.</translation>
         <location filename="../mixer/multitrack_view.py" line="218"/>
         <location filename="../mixer/multitrack_view.py" line="220"/>
         <location filename="../mixer/multitrack_view.py" line="222"/>
-        <location filename="../mixer/tracks_panel.py" line="415"/>
-        <location filename="../mixer/tracks_panel.py" line="417"/>
+        <location filename="../mixer/tracks_panel.py" line="419"/>
+        <location filename="../mixer/tracks_panel.py" line="421"/>
         <source>off</source>
         <translation>pois</translation>
     </message>
@@ -14129,8 +14114,8 @@ Napsauta yrittääksesi uudelleen.</translation>
         <location filename="../mixer/mixer_dock.py" line="281"/>
         <location filename="../mixer/multitrack_view.py" line="151"/>
         <location filename="../mixer/multitrack_view.py" line="281"/>
-        <location filename="../mixer/tracks_panel.py" line="325"/>
-        <location filename="../mixer/tracks_panel.py" line="562"/>
+        <location filename="../mixer/tracks_panel.py" line="329"/>
+        <location filename="../mixer/tracks_panel.py" line="566"/>
         <location filename="../viewers/row_headers.py" line="175"/>
         <source>Mute this track</source>
         <translation>Mykistä tämä raita</translation>
@@ -14138,7 +14123,7 @@ Napsauta yrittääksesi uudelleen.</translation>
     <message>
         <location filename="../mixer/mixer_dock.py" line="146"/>
         <location filename="../mixer/multitrack_view.py" line="153"/>
-        <location filename="../mixer/tracks_panel.py" line="327"/>
+        <location filename="../mixer/tracks_panel.py" line="331"/>
         <location filename="../viewers/row_headers.py" line="122"/>
         <source>S</source>
         <comment>solo</comment>
@@ -14149,20 +14134,25 @@ Napsauta yrittääksesi uudelleen.</translation>
         <location filename="../mixer/mixer_dock.py" line="284"/>
         <location filename="../mixer/multitrack_view.py" line="154"/>
         <location filename="../mixer/multitrack_view.py" line="283"/>
-        <location filename="../mixer/tracks_panel.py" line="328"/>
-        <location filename="../mixer/tracks_panel.py" line="564"/>
+        <location filename="../mixer/tracks_panel.py" line="332"/>
+        <location filename="../mixer/tracks_panel.py" line="568"/>
         <location filename="../viewers/row_headers.py" line="180"/>
         <source>Solo: hear only the soloed tracks</source>
         <translation>Soolo: kuuntele vain soolotetut raidat</translation>
     </message>
     <message>
         <location filename="../mixer/mixer_dock.py" line="234"/>
-        <location filename="../mixer/tracks_panel.py" line="419"/>
+        <location filename="../mixer/tracks_panel.py" line="423"/>
         <source>Original</source>
         <translation>Alkuperäinen</translation>
     </message>
     <message>
-        <location filename="../mixer/mixer_dock.py" line="302"/>
+        <location filename="../mixer/mixer_dock.py" line="297"/>
+        <source>Synthetic voice</source>
+        <translation>Synteettinen ääni</translation>
+    </message>
+    <message>
+        <location filename="../mixer/mixer_dock.py" line="303"/>
         <source>Sound of this track: {sound}. Click to change it.</source>
         <translation>Tämän raidan ääni: {sound}. Vaihda napsauttamalla.</translation>
     </message>
@@ -14194,171 +14184,171 @@ Napsauta yrittääksesi uudelleen.</translation>
         <translation>Palauta alkuperäinen nimi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="251"/>
+        <location filename="../mixer/tracks_panel.py" line="255"/>
         <source>Its own sound</source>
         <translation>Oma ääni</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="340"/>
+        <location filename="../mixer/tracks_panel.py" line="344"/>
         <source>Change the sound of this track</source>
         <translation>Vaihda tämän raidan ääni</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="481"/>
+        <location filename="../mixer/tracks_panel.py" line="485"/>
         <source>Loading the MIDI sound: {done} of {total}</source>
         <translation>Ladataan MIDI-ääntä: {done} / {total}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="485"/>
+        <location filename="../mixer/tracks_panel.py" line="489"/>
         <source>Loading the MIDI sound...</source>
         <translation>Ladataan MIDI-ääntä...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="655"/>
-        <location filename="../mixer/tracks_panel.py" line="665"/>
+        <location filename="../mixer/tracks_panel.py" line="660"/>
+        <location filename="../mixer/tracks_panel.py" line="670"/>
         <source>All</source>
         <translation>Kaikki</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="656"/>
+        <location filename="../mixer/tracks_panel.py" line="661"/>
         <source>Everything sounds: the original recording, with Play along off</source>
         <translation>Kaikki soi: alkuperäinen äänite, Soita mukana pois päältä</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="659"/>
+        <location filename="../mixer/tracks_panel.py" line="664"/>
         <source>Without my part</source>
         <translation>Ilman omaa osaani</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="661"/>
+        <location filename="../mixer/tracks_panel.py" line="666"/>
         <source>Only my part</source>
         <translation>Vain oma osani</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="685"/>
-        <location filename="../mixer/tracks_panel.py" line="1085"/>
+        <location filename="../mixer/tracks_panel.py" line="690"/>
+        <location filename="../mixer/tracks_panel.py" line="1095"/>
         <source>Optimize</source>
         <translation>Optimoi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="745"/>
+        <location filename="../mixer/tracks_panel.py" line="750"/>
         <source>Turns Play along on: your part goes quiet so you can play it</source>
         <translation>Kytkee Soita mukana päälle: osasi hiljenee, jotta voit soittaa sen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="746"/>
+        <location filename="../mixer/tracks_panel.py" line="751"/>
         <source>Only your part sounds, to learn it</source>
         <translation>Vain osasi soi, jotta opit sen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="936"/>
-        <location filename="../mixer/tracks_panel.py" line="937"/>
+        <location filename="../mixer/tracks_panel.py" line="946"/>
+        <location filename="../mixer/tracks_panel.py" line="947"/>
         <source>Confirm: it is {name}</source>
         <translation>Vahvista: se on {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="943"/>
+        <location filename="../mixer/tracks_panel.py" line="953"/>
         <source>Remove: leave it in the background mix</source>
         <translation>Poista: jätä miksin taustaan</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="944"/>
+        <location filename="../mixer/tracks_panel.py" line="954"/>
         <source>Remove {name}: leave it in the background mix</source>
         <translation>Poista {name}: jätä miksin taustaan</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="948"/>
+        <location filename="../mixer/tracks_panel.py" line="958"/>
         <source>Remove: leave it inside {track}</source>
         <translation>Poista: jätä se raidan {track} sisälle</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="949"/>
+        <location filename="../mixer/tracks_panel.py" line="959"/>
         <source>Remove {name}: leave it inside {track}</source>
         <translation>Poista {name}: jätä se raidan {track} sisälle</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="956"/>
+        <location filename="../mixer/tracks_panel.py" line="966"/>
         <source>Add {name} back to {track}</source>
         <translation>Lisää {name} takaisin raitaan {track}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="966"/>
+        <location filename="../mixer/tracks_panel.py" line="976"/>
         <source>Join its instruments into one track</source>
         <translation>Yhdistä sen soittimet yhdeksi raidaksi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="967"/>
+        <location filename="../mixer/tracks_panel.py" line="977"/>
         <source>Join the instruments of {name} into one track</source>
         <translation>Yhdistä kohteen {name} soittimet yhdeksi raidaksi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="969"/>
+        <location filename="../mixer/tracks_panel.py" line="979"/>
         <source>Split into instruments</source>
         <translation>Jaa soittimiin</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="970"/>
+        <location filename="../mixer/tracks_panel.py" line="980"/>
         <source>Split {name} into instruments</source>
         <translation>Jaa {name} soittimiin</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="972"/>
+        <location filename="../mixer/tracks_panel.py" line="982"/>
         <source>Join its lines into one track</source>
         <translation>Yhdistä sen linjat yhdeksi raidaksi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="973"/>
+        <location filename="../mixer/tracks_panel.py" line="983"/>
         <source>Join the lines of {name} into one track</source>
         <translation>Yhdistä kohteen {name} linjat yhdeksi raidaksi</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="975"/>
+        <location filename="../mixer/tracks_panel.py" line="985"/>
         <source>Split into lines</source>
         <translation>Jaa linjoihin</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="976"/>
+        <location filename="../mixer/tracks_panel.py" line="986"/>
         <source>Split {name} into lines</source>
         <translation>Jaa {name} linjoihin</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="990"/>
-        <location filename="../mixer/tracks_panel.py" line="997"/>
+        <location filename="../mixer/tracks_panel.py" line="1000"/>
+        <location filename="../mixer/tracks_panel.py" line="1007"/>
         <source>{name}: it is {candidate}</source>
         <translation>{name}: se on {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="993"/>
+        <location filename="../mixer/tracks_panel.py" line="1003"/>
         <source>{name}: it is not {candidate}</source>
         <translation>{name}: se ei ole {candidate}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1000"/>
+        <location filename="../mixer/tracks_panel.py" line="1010"/>
         <source>Recover {name}</source>
         <translation>Palauta {name}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1023"/>
+        <location filename="../mixer/tracks_panel.py" line="1033"/>
         <source>Renders the current mix, speed and pitch to a file and plays that file: use it if the playback stutters</source>
         <translation>Renderöi nykyisen miksauksen, nopeuden ja sävelkorkeuden tiedostoksi ja toistaa sen: käytä, jos toisto pätkii</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1029"/>
+        <location filename="../mixer/tracks_panel.py" line="1039"/>
         <source>Low guide, {percent} %</source>
         <translation>Hiljainen opas, {percent} %</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1031"/>
+        <location filename="../mixer/tracks_panel.py" line="1041"/>
         <source>Muted: you play it</source>
         <translation>Mykistetty: soitat sen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1038"/>
+        <location filename="../mixer/tracks_panel.py" line="1048"/>
         <source>{gain} dB from the background mix</source>
         <translation>{gain} dB miksin taustasta</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1054"/>
+        <location filename="../mixer/tracks_panel.py" line="1064"/>
         <source>%n pieces</source>
         <translation>
             <numerusform>%n osa</numerusform>
@@ -14366,12 +14356,12 @@ Napsauta yrittääksesi uudelleen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1081"/>
+        <location filename="../mixer/tracks_panel.py" line="1091"/>
         <source>M, S and volume of each track are in its lane.</source>
         <translation>Jokaisen raidan M, S ja äänenvoimakkuus ovat sen kaistalla.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1052"/>
+        <location filename="../mixer/tracks_panel.py" line="1062"/>
         <source>Lead and backing</source>
         <translation>Pää- ja tausta</translation>
     </message>
@@ -14381,12 +14371,12 @@ Napsauta yrittääksesi uudelleen.</translation>
         <translation>Sen ääni on ryhmässä {group}: soita se MIDInä muuttaaksesi sitä erikseen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="953"/>
+        <location filename="../mixer/tracks_panel.py" line="963"/>
         <source>Return {name} to the background mix</source>
         <translation>Palauta {name} miksin taustaan</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1057"/>
+        <location filename="../mixer/tracks_panel.py" line="1067"/>
         <source>%n instruments</source>
         <translation>
             <numerusform>%n soitin</numerusform>
@@ -14394,7 +14384,7 @@ Napsauta yrittääksesi uudelleen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1043"/>
+        <location filename="../mixer/tracks_panel.py" line="1053"/>
         <source>Notes ready</source>
         <translation>Nuotit valmiina</translation>
     </message>
@@ -14405,7 +14395,7 @@ Napsauta yrittääksesi uudelleen.</translation>
         <translation>Solo: soittaa tämän raidan MIDI:nä, koska sen ääni on ryhmän äänen sisällä</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mixer/tracks_panel.py" line="1056"/>
+        <location filename="../mixer/tracks_panel.py" line="1066"/>
         <source>%n lines</source>
         <translation>
             <numerusform>%n linja</numerusform>
@@ -14413,80 +14403,85 @@ Napsauta yrittääksesi uudelleen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1064"/>
+        <location filename="../mixer/tracks_panel.py" line="1074"/>
         <source>Doubtful: see below</source>
         <translation>Epävarma: katso alta</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1066"/>
+        <location filename="../mixer/tracks_panel.py" line="1076"/>
         <source>Name suggested: see below</source>
         <translation>Ehdotettu nimi: katso alta</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1068"/>
+        <location filename="../mixer/tracks_panel.py" line="1078"/>
         <source>Not confirmed</source>
         <translation>Ei vahvistettu</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1070"/>
+        <location filename="../mixer/tracks_panel.py" line="1080"/>
         <source>Recovered by you</source>
         <translation>Palautit itse</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1072"/>
+        <location filename="../mixer/tracks_panel.py" line="1082"/>
         <source>Also in {tracks}</source>
         <translation>Myös: {tracks}</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1079"/>
+        <location filename="../mixer/tracks_panel.py" line="1089"/>
         <source>Playing the original recording</source>
         <translation>Toistetaan alkuperäistä äänitettä</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1086"/>
+        <location filename="../mixer/tracks_panel.py" line="1096"/>
         <source>Mixing live. If playback stutters, Optimize plays a rendered file.</source>
         <translation>Miksataan livenä. Jos toisto pätkii, Optimoi toistaa renderöidyn tiedoston.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1097"/>
         <source>Optimizing...</source>
         <translation>Optimoidaan...</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1087"/>
+        <location filename="../mixer/tracks_panel.py" line="1097"/>
         <source>Rendering the mix to a file.</source>
         <translation>Renderöidään miksausta tiedostoksi.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1088"/>
+        <location filename="../mixer/tracks_panel.py" line="1098"/>
         <source>Optimized</source>
         <translation>Optimoitu</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1088"/>
+        <location filename="../mixer/tracks_panel.py" line="1098"/>
         <source>Playing the rendered file: the processor rests.</source>
         <translation>Toistetaan renderöityä tiedostoa: suoritin lepää.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1089"/>
+        <location filename="../mixer/tracks_panel.py" line="1099"/>
         <source>Optimize again</source>
         <translation>Optimoi uudelleen</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1089"/>
+        <location filename="../mixer/tracks_panel.py" line="1099"/>
         <source>Mixing live.</source>
         <translation>Miksataan livenä.</translation>
     </message>
     <message>
-        <location filename="../mixer/tracks_panel.py" line="1094"/>
+        <location filename="../mixer/tracks_panel.py" line="1104"/>
         <source>The mix, the speed or the pitch changed: the optimized file no longer matches and the tracks are mixed live again.</source>
         <translation>Miksaus, nopeus tai sävelkorkeus muuttui: optimoitu tiedosto ei enää vastaa, ja raidat miksataan taas livenä.</translation>
     </message>
     <message>
         <location filename="../mixer/multitrack_view.py" line="138"/>
-        <location filename="../mixer/tracks_panel.py" line="360"/>
+        <location filename="../mixer/tracks_panel.py" line="364"/>
         <source>Options of this track</source>
         <translation>Tämän raidan asetukset</translation>
+    </message>
+    <message>
+        <location filename="../mixer/source_chooser.py" line="51"/>
+        <source>Synthetic voice (sings the lyrics)</source>
+        <translation>Synteettinen ääni (laulaa sanoituksen)</translation>
     </message>
 </context>
 <context>
@@ -15472,18 +15467,18 @@ Napsauta yrittääksesi uudelleen.</translation>
     <name>WorkView</name>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="427"/>
-        <location filename="../work/work_sources.py" line="488"/>
+        <location filename="../work/work_sources.py" line="513"/>
         <source>Loading notes...</source>
         <translation>Ladataan nuotteja...</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_viewer.py" line="429"/>
-        <location filename="../work/work_sources.py" line="543"/>
+        <location filename="../work/work_sources.py" line="568"/>
         <source>Could not load the notes.</source>
         <translation>Nuotteja ei voitu ladata.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="139"/>
+        <location filename="../work/work_actions.py" line="154"/>
         <source>%n step(s) made by an older version</source>
         <translation>
             <numerusform>%n vaihe vanhemman version tekemä</numerusform>
@@ -15491,7 +15486,7 @@ Napsauta yrittääksesi uudelleen.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="141"/>
+        <location filename="../work/work_actions.py" line="156"/>
         <source>%n step(s) made by an older version or missing</source>
         <translation>
             <numerusform>%n vaihe vanhemman version tekemä tai puuttuu</numerusform>
@@ -15499,7 +15494,7 @@ Napsauta yrittääksesi uudelleen.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../work/work_actions.py" line="143"/>
+        <location filename="../work/work_actions.py" line="158"/>
         <source>%n step(s) out of date or missing</source>
         <translation>
             <numerusform>%n vaihe vanhentunut tai puuttuu</numerusform>
@@ -15507,42 +15502,42 @@ Napsauta yrittääksesi uudelleen.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="144"/>
+        <location filename="../work/work_actions.py" line="159"/>
         <source>Reprocess</source>
         <translation>Käsittele uudelleen</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="273"/>
+        <location filename="../work/work_actions.py" line="288"/>
         <source>Tempo</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="276"/>
+        <location filename="../work/work_actions.py" line="291"/>
         <source>The tempo cannot change while this work has jobs in progress: wait for them to finish.</source>
         <translation>Tempoa ei voi muuttaa, kun tällä teoksella on töitä käynnissä: odota niiden päättymistä.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="282"/>
+        <location filename="../work/work_actions.py" line="297"/>
         <source>Beats per minute (quarter notes):</source>
         <translation>Iskuja minuutissa (neljäsosanuotit):</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="293"/>
+        <location filename="../work/work_actions.py" line="308"/>
         <source>Convert to project</source>
         <translation>Muunna projektiksi</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="295"/>
+        <location filename="../work/work_actions.py" line="310"/>
         <source>The work cannot become a project while it has jobs in progress: wait for them to finish.</source>
         <translation>Teosta ei voi muuntaa projektiksi, kun sillä on töitä käynnissä: odota niiden päättymistä.</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="299"/>
+        <location filename="../work/work_actions.py" line="314"/>
         <source>Project name:</source>
         <translation>Projektin nimi:</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="307"/>
+        <location filename="../work/work_actions.py" line="322"/>
         <source>Could not convert the work into a project.
 
 Details: {detail}</source>
@@ -15551,7 +15546,7 @@ Details: {detail}</source>
 Tiedot: {detail}</translation>
     </message>
     <message>
-        <location filename="../work/work_actions.py" line="311"/>
+        <location filename="../work/work_actions.py" line="326"/>
         <source>Work converted to a project: {path}</source>
         <translation>Teos muunnettu projektiksi: {path}</translation>
     </message>
@@ -15792,53 +15787,53 @@ Tiedot: {detail}</translation>
         <translation>Sanat: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="133"/>
-        <location filename="../work/work_sources.py" line="304"/>
+        <location filename="../work/work_sources.py" line="145"/>
+        <location filename="../work/work_sources.py" line="328"/>
         <source>Mix</source>
         <translation>Miksaus</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="141"/>
+        <location filename="../work/work_sources.py" line="153"/>
         <source>the instrument of the part</source>
         <translation>osan soitin</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="321"/>
+        <location filename="../work/work_sources.py" line="345"/>
         <source>Could not compute the spectrogram of {track}: {error}. It shows the mix; choose the track again to retry.</source>
         <translation>Raidan {track} spektrogrammia ei voitu laskea: {error}. Se näyttää miksauksen; valitse raita uudelleen yrittääksesi.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="326"/>
+        <location filename="../work/work_sources.py" line="350"/>
         <source>Computing the spectrogram of {track}. Meanwhile it shows the mix.</source>
         <translation>Lasketaan raidan {track} spektrogrammia. Sillä välin se näyttää miksauksen.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="328"/>
+        <location filename="../work/work_sources.py" line="352"/>
         <source>The spectrogram of {track} is not ready yet. Meanwhile it shows the mix.</source>
         <translation>Raidan {track} spektrogrammi ei ole vielä valmis. Sillä välin näytetään miksaus.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="520"/>
+        <location filename="../work/work_sources.py" line="545"/>
         <source>No notes yet: run the steps from the Jobs panel.</source>
         <translation>Ei vielä nuotteja: suorita vaiheet Työt-paneelista.</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="536"/>
+        <location filename="../work/work_sources.py" line="561"/>
         <source>Could not read the notes of {source}: {error}</source>
         <translation>Lähteen {source} nuotteja ei voitu lukea: {error}</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="763"/>
+        <location filename="../work/work_sources.py" line="788"/>
         <source>No notes yet</source>
         <translation>Ei vielä nuotteja</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="776"/>
+        <location filename="../work/work_sources.py" line="801"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Oktaavisiirto {octaves:+d}: jotkin nuotit eivät sovi tälle soittimelle</translation>
     </message>
     <message>
-        <location filename="../work/work_sources.py" line="843"/>
+        <location filename="../work/work_sources.py" line="868"/>
         <source>Notes: {source}</source>
         <translation>Nuotit: {source}</translation>
     </message>
