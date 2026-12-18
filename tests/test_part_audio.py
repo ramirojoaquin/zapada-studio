@@ -366,7 +366,7 @@ def test_a_karoryfer_sfz_is_staged_with_its_sample_directory(tmp_path):
                                               samples_dir="guitar/lib/Samples")
     resolved = instrument_sounds.resolve_sound_for(sound, environ={SOUNDS_DIR_ENV: str(tmp_path / "sounds")})
     staged = instrument_sounds.stage_sfz(resolved, tmp_path / "scratch", {SOUNDS_DIR_ENV: str(tmp_path / "sounds")})
-    assert staged.read_text().startswith(f"#define $sample_dir {library / 'Samples'}\n")
+    assert staged.read_text().startswith("#define $sample_dir ../Samples\n")
     assert (staged.parent / "voice.sfz").is_symlink() and (staged.parent.parent / "Samples").is_symlink()
     assert instrument_sounds.stage_sfz(resolved, tmp_path / "scratch",
                                        {SOUNDS_DIR_ENV: str(tmp_path / "sounds")}) == staged
@@ -449,3 +449,48 @@ def test_the_chosen_sound_of_a_track_changes_what_it_is_rendered_with_and_its_ke
     resolved_before, resolved_after = part_audio.resolve_part_sound(before), part_audio.resolve_part_sound(after)
     assert resolved_after.sound != resolved_before.sound
     assert part_audio.render_key(after, resolved_after, RATE) != part_audio.render_key(before, resolved_before, RATE)
+
+
+def test_a_sounds_folder_with_spaces_does_not_break_the_sample_directory(tmp_path):
+    """sfizz ends a `#define` value at the first space, so the staged SFZ must not hold the absolute sounds path."""
+    sounds = tmp_path / "Zapada Studio/sounds"
+    library = sounds / "guitar/lib"
+    (library / "Programs").mkdir(parents=True)
+    (library / "Samples").mkdir()
+    (library / "Programs/main.sfz").write_text("<control> default_path=$sample_dir/\n<region> sample=a.wav\n")
+    sound = instrument_sounds.InstrumentSound(0, sampled="guitar/lib/Programs/main.sfz",
+                                              samples_dir="guitar/lib/Samples")
+    environ = {SOUNDS_DIR_ENV: str(sounds)}
+    staged = instrument_sounds.stage_sfz(instrument_sounds.resolve_sound_for(sound, environ=environ),
+                                         tmp_path / "scratch", environ)
+    define = staged.read_text().splitlines()[0]
+    assert " " not in define.removeprefix("#define $sample_dir ")
+    assert (staged.parent / define.removeprefix("#define $sample_dir ")).resolve() == (library / "Samples").resolve()
+
+
+@needs_sfizz
+def test_a_silent_render_cached_by_the_old_version_is_made_again_with_a_sounds_path_with_spaces(tmp_path, monkeypatch):
+    paths = make_band(tmp_path)
+    write_notes(paths, "bass", [69])
+    sounds = tmp_path / "Zapada Studio/sounds"
+    library = sounds / "bass/lib"
+    (library / "Programs").mkdir(parents=True)
+    (library / "Samples").mkdir()
+    time = numpy.arange(RATE) / RATE
+    soundfile.write(library / "Samples/a4.wav", (0.5 * numpy.sin(2 * numpy.pi * 300 * time)).astype("float32"), RATE)
+    (library / "Programs/main.sfz").write_text(
+        "<control> default_path=$sample_dir/\n<region> sample=a4.wav pitch_keycenter=69 loop_mode=one_shot\n")
+    monkeypatch.setenv(SOUNDS_DIR_ENV, str(sounds))
+    monkeypatch.setitem(instrument_sounds.INSTRUMENT_SOUNDS, "bass-4-string",
+                        gm(34, "bass/lib/Programs/main.sfz", samples_dir="bass/lib/Samples"))
+    monkeypatch.setattr(part_audio, "RENDER_VERSION", 1)
+    old = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    soundfile.write(old, numpy.zeros((int(SECONDS * RATE), 2), dtype="float32"), RATE, subtype="PCM_16")
+    monkeypatch.undo()
+    monkeypatch.setenv(SOUNDS_DIR_ENV, str(sounds))
+    monkeypatch.setitem(instrument_sounds.INSTRUMENT_SOUNDS, "bass-4-string",
+                        gm(34, "bass/lib/Programs/main.sfz", samples_dir="bass/lib/Samples"))
+    assert "bass" not in part_audio.current_renders(tmp_path)
+    fresh = part_audio.render_parts(tmp_path, ["bass"])["bass"]
+    assert fresh != old and not old.exists()
+    assert dominant_hz(fresh, 0.25, 0.4) == pytest.approx(300.0, rel=0.02)

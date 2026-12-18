@@ -65,8 +65,9 @@ from zapada.works.work import WorkPaths
 
 logger = logging.getLogger(__name__)
 
-# Part of the render key: it goes up when how a part is rendered changes (the MIDI, the commands, the level).
-RENDER_VERSION = 1
+# Part of the render key: it goes up when how a part is rendered changes (the MIDI, the commands, the level). 2: the
+# Karoryfer sample folder is relative, so the renders made silent by a space in the sounds path are made again.
+RENDER_VERSION = 2
 RENDERS_DIR_NAME = "renders"
 RENDER_SUFFIX = ".flac"
 KEY_LENGTH = 16

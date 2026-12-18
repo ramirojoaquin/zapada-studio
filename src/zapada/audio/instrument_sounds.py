@@ -357,8 +357,10 @@ def stage_sfz(sound: ResolvedSound, scratch: Path, environ: dict[str, str] | Non
       loaded a note could be cut at 0.19 s and come out at another pitch. With the whole sample the audio does not
       depend on the clock.
     - The pitch bend range of the glides on every header (`with_bend_range`): sfizz does not read it from the MIDI.
-    - The Karoryfer libraries expect the `$sample_dir` variable that Sforzando provides: it is defined with their
-      `samples_dir`.
+    - The Karoryfer libraries expect the `$sample_dir` variable that Sforzando provides: it is defined as the path,
+      relative to the SFZ, of their `samples_dir` linked next to the SFZ's folder. Never as an absolute path: sfizz
+      ends the value of a `#define` at the first space, so a sounds folder with one (the app's own default on some
+      systems, or a user name) left every sample unfound and the track silent.
     - A percussion kit is written from its pieces (zapada.audio.percussion_kits), in place of its anchor SFZ, with the
       sample folders of its pieces linked in `kit-samples`; only a kit built on a base SFZ links that one's folders.
 
@@ -405,7 +407,7 @@ def _build_staged_sfz(sound: ResolvedSound, staged_root: Path, is_ram_based: boo
         samples = sounds_dir(environ) / sound.sound.samples_dir
         if not (staged_root / samples.name).exists():
             link_path(samples, staged_root / samples.name)
-        preamble = f"#define $sample_dir {samples}\n" + preamble
+        preamble = f"#define $sample_dir ../{samples.name}\n" + preamble
     if kit is None:
         text = sound.sfz.read_text(encoding="utf-8")
     else:
