@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-18
+
 ### Added
 
 - Score export also writes compressed MusicXML (`.mxl`) and MIDI (`.mid`, made from the exported score so its bars, tempo, time signatures and instruments match, one track per part, with the repeats, endings, D.C. and D.S. played out and the velocity of the dynamics). The MIDI also carries what MIDI can express: glissandos as pitch bend (along the real glide curve when the work has it), lyrics, chord symbols, staccato, accents, dynamics and slurs played as performance. Each format in the export dialog, and the Export MIDI dialog, says in a short line what it is for and what a score editor does not get back from a MIDI.
@@ -15,7 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Sibelius refused the exported MusicXML as "a newer version": the export now declares MusicXML 3.0 and keeps only what that version defines (elements and attributes added in 3.1 and 4.0 are removed in one last step before writing), also from the library card's Export MusicXML.
 - The guitar, mandolin and the other sounds of the Karoryfer libraries (guitar, bass, double bass, synth, woodwinds) played nothing when the sounds folder had a space in its path (for example `Zapada Studio` or a user name with a space): the sample folder is now given to the synthesizer as a path relative to the SFZ, and the renders already made silent are made again.
-
 
 ## [0.3.10] - 2026-12-17
 
