@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ElementTree
 import zipfile
 from pathlib import Path
 
+import mido
 import pytest
 
 from zapada.errors import CodedError
@@ -19,7 +20,9 @@ from zapada.works.score_export import (
     CONTAINER_FLAT,
     CONTAINER_SINGLE,
     CONTAINER_ZIP,
+    FORMAT_MIDI,
     FORMAT_MUSICXML,
+    FORMAT_MXL,
     FORMAT_PDF,
     PAPER_A4,
     PAPER_LETTER,
@@ -240,3 +243,25 @@ def test_the_engraving_style_hides_empty_staves_in_the_full_score_and_joins_rest
     assert full.findtext("hideEmptyStaves") == "1" and full.findtext("createMultiMeasureRests") == "0"
     assert part.findtext("hideEmptyStaves") == "0" and part.findtext("createMultiMeasureRests") == "1"
     assert full.findtext("pageWidth") == "8.2677" and part.findtext("pageHeight") == "11.0000"
+
+
+def test_an_imported_score_is_exported_as_musicxml_3_0_whatever_version_it_came_in(work, tmp_path):
+    out = tmp_path / "out"
+    written, = export_imported_score(ScoreExportRequest(work, out, "Band", (FORMAT_MUSICXML,)))
+    text = written.read_text(encoding="utf-8")
+    assert "MusicXML 3.0 Partwise//EN" in text
+    assert ElementTree.fromstring(text.split("\n", 2)[2]).get("version") == "3.0"
+
+
+def test_an_imported_score_is_also_written_as_mxl_and_midi(work, tmp_path):
+    notes = SCORE.replace('<part id="P1"><measure number="1"/></part>',
+                          '<part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>'
+                          '<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note>'
+                          '</measure></part>')
+    score_files(WorkPaths(work)).musicxml.write_text(notes, encoding="utf-8")
+    out = tmp_path / "out"
+    written = export_imported_score(ScoreExportRequest(work, out, "Band", (FORMAT_MXL, FORMAT_MIDI)))
+    assert sorted(path.name for path in written) == ["Band.mid", "Band.mxl"]
+    with zipfile.ZipFile(out / "Band.mxl") as archive:
+        assert archive.namelist()[0] == "mimetype" and "Band.musicxml" in archive.namelist()
+    assert mido.MidiFile(out / "Band.mid").tracks

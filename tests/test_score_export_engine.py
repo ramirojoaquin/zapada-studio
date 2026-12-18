@@ -1,4 +1,4 @@
-"""The score engine of export-score on a synthetic band: the full score and a part score as MusicXML 4.0 that
+"""The score engine of export-score on a synthetic band: the full score and a part score as MusicXML 3.0 that
 validates against the W3C schema (with lxml, where it is installed), with its instruments and General MIDI sounds, the
 percussion on drum set and 1-line staves whose notes point to their instrument, a transposing part written with
 `<transpose>`, the piano on a grand staff, one meter and the page of the paper asked for. Needs the engine environment
@@ -8,8 +8,10 @@ from __future__ import annotations
 import json
 import sys
 import xml.etree.ElementTree as ElementTree
+import zipfile
 from pathlib import Path
 
+import mido
 import pytest
 from lxml import etree
 
@@ -22,9 +24,17 @@ from test_parts import BAND, make_work
 
 from zapada.chords.document import ChordsDocument, ChordSegment, write_chords_file
 from zapada.progress import ProgressReporter
+from zapada.score.musicxml_compat import ELEMENTS_3_0, NEWER_ATTRIBUTES
 from zapada.transcription.notes_io import write_notes_file
 from zapada.transcription.track_notes import record_track
-from zapada.works.score_export import CONTAINER_FOLDER, FORMAT_MUSICXML, PAPER_LETTER, ScoreExportRequest
+from zapada.works.score_export import (
+    CONTAINER_FOLDER,
+    FORMAT_MIDI,
+    FORMAT_MUSICXML,
+    FORMAT_MXL,
+    PAPER_LETTER,
+    ScoreExportRequest,
+)
 from zapada.works.work import WorkPaths
 
 SCHEMA_FILE = Path(__file__).parent / "data" / "musicxml" / "musicxml.xsd"
@@ -85,7 +95,31 @@ def export(paths: WorkPaths, out: Path, **options) -> list[Path]:
     return export_cli.export_transcribed_score(request, ProgressReporter())
 
 
-def test_the_full_score_is_valid_musicxml_4_in_orchestral_order(band, tmp_path, schema):
+def test_the_export_declares_musicxml_3_0_and_holds_nothing_newer(band, tmp_path):
+    written, = export(band, tmp_path / "out")
+    text = written.read_text(encoding="utf-8")
+    assert "MusicXML 3.0 Partwise//EN" in text and "4.0" not in text
+    root = ElementTree.parse(written).getroot()
+    assert root.get("version") == "3.0"
+    assert {element.tag for element in root.iter()} <= ELEMENTS_3_0
+    assert not [(element.tag, name) for element in root.iter() for name in element.attrib
+                if name in NEWER_ATTRIBUTES.get(element.tag, ())]
+
+
+def test_the_mxl_and_the_midi_are_made_from_that_same_score(band, tmp_path):
+    out = tmp_path / "out"
+    request = ScoreExportRequest(band.root, out, "Band", (FORMAT_MUSICXML, FORMAT_MXL, FORMAT_MIDI))
+    written = export_cli.export_transcribed_score(request, ProgressReporter())
+    assert sorted(path.name for path in written) == ["Band.mid", "Band.musicxml", "Band.mxl"]
+    with zipfile.ZipFile(out / "Band.mxl") as archive:
+        assert archive.read("Band.musicxml") == (out / "Band.musicxml").read_bytes()
+    root = ElementTree.parse(out / "Band.musicxml").getroot()
+    midi = mido.MidiFile(out / "Band.mid")
+    assert len(midi.tracks) == len(root.findall("part")) + 1
+    assert any(message.type == "note_on" for track in midi.tracks for message in track)
+
+
+def test_the_full_score_is_valid_in_orchestral_order(band, tmp_path, schema):
     written, = export(band, tmp_path / "out", paper=PAPER_LETTER, part_names={"bass": "Bajo"})
     schema.assert_valid(written)
     root = ElementTree.parse(written).getroot()

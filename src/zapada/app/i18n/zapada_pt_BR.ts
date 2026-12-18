@@ -4962,78 +4962,78 @@
         <translation>Mão esquerda: baixos Stradella</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="538"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="544"/>
         <source>Instrument</source>
         <translation>Instrumento</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="539"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="545"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>O instrumento em que esta parte é lida. Escolha o que você toca, para a digitação se ajustar a ele.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="547"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="553"/>
         <source>the instrument of the part</source>
         <translation>o instrumento da parte</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="553"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="563"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="569"/>
         <source>Written</source>
         <translation>Escrita</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="554"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
         <source>Show the note as written for this instrument</source>
         <translation>Mostrar a nota como está escrita para este instrumento</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="556"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="562"/>
         <source>Concert</source>
         <translation>Real</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="557"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="563"/>
         <source>Show the note as it sounds</source>
         <translation>Mostrar a nota como ela soa</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="565"/>
         <source>Written or Concert</source>
         <translation>Escrita ou Real</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="566"/>
         <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
         <translation>Escrita mostra as notas como quem toca este instrumento as lê. Real mostra as notas como soam.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="571"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="577"/>
         <source>System {system}</source>
         <translation>Sistema {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="573"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="579"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>Disposição dos botões: sistema {system}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="576"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="582"/>
         <source>System</source>
         <translation>Sistema</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="577"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="583"/>
         <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
         <translation>Como os botões do seu acordeão estão dispostos. Escolha o sistema que corresponde ao seu instrumento.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="580"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="586"/>
         <source>the button system</source>
         <translation>o sistema de botões</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="585"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="591"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n fileira</numerusform>
@@ -5041,7 +5041,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="586"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="592"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>Teclado com %n fileira de botões</numerusform>
@@ -5049,78 +5049,78 @@
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="588"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="594"/>
         <source>Rows</source>
         <translation>Fileiras</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="589"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="595"/>
         <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
         <translation>Quantas fileiras de botões o seu teclado tem. Escolha o número que corresponde ao seu instrumento.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="592"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="598"/>
         <source>the number of rows</source>
         <translation>o número de fileiras</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="598"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="604"/>
         <source>Writes the harmonic of each note beside its fingering in Roll (h3 is the third). The same fingering gives several notes: the harmonic tells how tight the lips go.</source>
         <translation>Escreve o harmônico de cada nota ao lado do dedilhado em Rolo (h3 é o terceiro). O mesmo dedilhado dá várias notas: o harmônico diz quanto os lábios apertam.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="596"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="597"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="602"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="603"/>
         <source>Harmonics</source>
         <translation>Harmônicos</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="604"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="610"/>
         <source>harmonics off</source>
         <translation>harmônicos desligados</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="609"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="615"/>
         <source>Key</source>
         <translation>Tonalidade</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="610"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="616"/>
         <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
         <translation>A tonalidade da sua gaita. Deixe em automático para usar a que melhor combina com a música.</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="618"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="624"/>
         <source>the suggested key</source>
         <translation>a tonalidade sugerida</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="645"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="651"/>
         <source>Auto ({key})</source>
         <translation>Auto ({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="811"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="819"/>
         <source>{instrument} suggested by timbre and register (calculated, may have errors)</source>
         <translation>{instrument} sugerido pelo timbre e pelo registro (calculado, pode ter erros)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="815"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="823"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>{instrument} sugerido pelo registro (calculado, pode ter erros)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="818"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="826"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>Gaita em {key} sugerida (calculado, pode ter erros)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="821"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="829"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>Deslocamento de oitava {octaves:+d}: algumas notas não cabem neste instrumento</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="824"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="832"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n nota sem digitação</numerusform>
@@ -5418,7 +5418,7 @@
         <translation>O programa ainda não escreveu nada</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="721"/>
+        <location filename="../tasks/jobs.py" line="722"/>
         <source>Transcribe the part: {part}</source>
         <translation>Transcrever a parte: {part}</translation>
     </message>
@@ -7521,12 +7521,17 @@
         <translation>Cada faixa marcada com notas vira uma faixa do arquivo MIDI.</translation>
     </message>
     <message>
-        <location filename="../dialogs/midi_export_dialog.py" line="43"/>
+        <location filename="../dialogs/midi_export_dialog.py" line="35"/>
+        <source>It carries the transcribed notes, with their glides as pitch bend. For a score, use the score export.</source>
+        <translation>Leva as notas transcritas, com os glissandos como pitch bend. Para uma partitura, use a exportação de partitura.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/midi_export_dialog.py" line="49"/>
         <source>Export</source>
         <translation>Exportar</translation>
     </message>
     <message>
-        <location filename="../dialogs/midi_export_dialog.py" line="63"/>
+        <location filename="../dialogs/midi_export_dialog.py" line="70"/>
         <source>Check at least one track with notes</source>
         <translation>Marque pelo menos uma faixa com notas</translation>
     </message>
@@ -7798,42 +7803,42 @@
         <translation>Adicionar uma anotação aqui</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="165"/>
+        <location filename="../mixer/multitrack_lanes.py" line="166"/>
         <source>Queued for transcription</source>
         <translation>Na fila para transcrição</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="167"/>
+        <location filename="../mixer/multitrack_lanes.py" line="168"/>
         <source>Transcribing... {percent}</source>
         <translation>Transcrevendo... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="170"/>
+        <location filename="../mixer/multitrack_lanes.py" line="171"/>
         <source>Could not transcribe</source>
         <translation>Não foi possível transcrever</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="171"/>
+        <location filename="../mixer/multitrack_lanes.py" line="172"/>
         <source>No notes yet</source>
         <translation>Ainda sem notas</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="178"/>
+        <location filename="../mixer/multitrack_lanes.py" line="179"/>
         <source>Retry</source>
         <translation>Tentar de novo</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="180"/>
+        <location filename="../mixer/multitrack_lanes.py" line="181"/>
         <source>Transcribe</source>
         <translation>Transcrever</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="187"/>
+        <location filename="../mixer/multitrack_lanes.py" line="188"/>
         <source>Muted: you play it</source>
         <translation>Silenciada: você a toca</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="188"/>
+        <location filename="../mixer/multitrack_lanes.py" line="189"/>
         <source>Guide, {percent} %</source>
         <translation>Guia, {percent} %</translation>
     </message>
@@ -8208,17 +8213,17 @@
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="444"/>
+        <location filename="../viewers/note_choice_options.py" line="436"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>Transcrevendo {part} com {engine}: acompanhe no painel Trabalhos</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="466"/>
+        <location filename="../viewers/note_choice_options.py" line="458"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>Não foi possível mudar as notas da parte: {error}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="499"/>
+        <location filename="../viewers/note_choice_options.py" line="491"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>Abra em um visualizador uma parte transcrita sozinha para ajustar as notas dela</translation>
     </message>
@@ -8226,60 +8231,60 @@
 <context>
     <name>NoteChoiceOptions</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="137"/>
+        <location filename="../viewers/note_choice_options.py" line="129"/>
         <source>{engine} (transcribe)</source>
         <translation>{engine} (transcrever)</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="144"/>
+        <location filename="../viewers/note_choice_options.py" line="136"/>
         <source>Automatic: {engine}</source>
         <translation>Automático: {engine}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="151"/>
+        <location filename="../viewers/note_choice_options.py" line="143"/>
         <source>Scores {score} of 100 against this track&apos;s audio</source>
         <translation>Nota {score} de 100 em relação ao áudio desta faixa</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="175"/>
-        <location filename="../viewers/note_choice_options.py" line="187"/>
+        <location filename="../viewers/note_choice_options.py" line="167"/>
+        <location filename="../viewers/note_choice_options.py" line="179"/>
         <source>Sensitivity</source>
         <translation>Sensibilidade</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="185"/>
+        <location filename="../viewers/note_choice_options.py" line="177"/>
         <source>How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). 0 is the cut measured for this part.</source>
         <translation>Quantas notas são mantidas. Deslize para a direita para mostrar mais notas e para a esquerda para ocultar as duvidosas (notas fantasma). 0 é o corte medido para esta parte.</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="206"/>
+        <location filename="../viewers/note_choice_options.py" line="198"/>
         <source>The engine that turned the audio into notes. Automatic keeps the one whose notes best match this track&apos;s audio; choose another by name to keep it instead. One marked (transcribe) is transcribed in the Jobs panel.</source>
         <translation>O motor que transformou o áudio em notas. Automático usa aquele cujas notas combinam melhor com o áudio desta faixa; escolha outro pelo nome para ficar com ele. Um marcado (transcrever) é transcrito no painel de Trabalhos.</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="219"/>
+        <location filename="../viewers/note_choice_options.py" line="211"/>
         <source>the automatic engine</source>
         <translation>o motor automático</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="265"/>
+        <location filename="../viewers/note_choice_options.py" line="257"/>
         <source>Chosen by comparing the notes of each engine with this track&apos;s audio</source>
         <translation>Escolhido comparando as notas de cada motor com o áudio desta faixa</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="222"/>
+        <location filename="../viewers/note_choice_options.py" line="214"/>
         <source>Transcribes this part again so its notes can be adjusted with Sensitivity and Engine.</source>
         <translation>Transcreve esta parte de novo para que suas notas possam ser ajustadas com Sensibilidade e Motor.</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="203"/>
-        <location filename="../viewers/note_choice_options.py" line="209"/>
+        <location filename="../viewers/note_choice_options.py" line="195"/>
+        <location filename="../viewers/note_choice_options.py" line="201"/>
         <source>Engine</source>
         <translation>Motor</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="220"/>
-        <location filename="../viewers/note_choice_options.py" line="221"/>
+        <location filename="../viewers/note_choice_options.py" line="212"/>
+        <location filename="../viewers/note_choice_options.py" line="213"/>
         <source>Transcribe again</source>
         <translation>Transcrever de novo</translation>
     </message>
@@ -9750,28 +9755,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="286"/>
+        <location filename="../viewers/roll_lane.py" line="297"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="532"/>
+        <location filename="../viewers/roll_lane.py" line="543"/>
         <source>Harmonic {number}</source>
         <translation>Harmônico {number}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="534"/>
+        <location filename="../viewers/roll_lane.py" line="545"/>
         <source>Lasts {seconds} s</source>
         <translation>Dura {seconds} s</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="633"/>
+        <location filename="../viewers/roll_lane.py" line="655"/>
         <source>Now</source>
         <translation>Agora</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="664"/>
+        <location filename="../viewers/roll_lane.py" line="686"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>Cada bloco é uma nota: mais alto é mais agudo, mais longo dura mais, a digitação está dentro. Aponte para uma nota para vê-la por inteiro.</translation>
     </message>
@@ -9786,27 +9791,27 @@
         <translation>Corda {string}, dedo {finger}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="273"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="279"/>
         <source>Valves {fingering}</source>
         <translation>Pistões {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="275"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="281"/>
         <source>Slide position {fingering}</source>
         <translation>Posição da vara {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="277"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="283"/>
         <source>Hole {fingering}</source>
         <translation>Furo {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="279"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="285"/>
         <source>Bass button {fingering}</source>
         <translation>Botão de baixo {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="280"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="286"/>
         <source>Button {fingering}</source>
         <translation>Botão {fingering}</translation>
     </message>
@@ -9814,82 +9819,82 @@
 <context>
     <name>ScoreActions</name>
     <message>
-        <location filename="../work/score_actions.py" line="60"/>
+        <location filename="../work/score_actions.py" line="62"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="61"/>
+        <location filename="../work/score_actions.py" line="63"/>
         <source>MusicXML (*.musicxml)</source>
         <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="62"/>
+        <location filename="../work/score_actions.py" line="64"/>
         <source>MIDI (*.mid)</source>
         <translation>MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="82"/>
+        <location filename="../work/score_actions.py" line="84"/>
         <source>View score</source>
         <translation>Ver partitura</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="93"/>
+        <location filename="../work/score_actions.py" line="95"/>
         <source>Export {format}...</source>
         <translation>Exportar {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="109"/>
+        <location filename="../work/score_actions.py" line="111"/>
         <source>Export score...</source>
         <translation>Exportar partitura...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="114"/>
+        <location filename="../work/score_actions.py" line="116"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>Exportando a partitura para {path}: acompanhe no painel de Trabalhos</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="120"/>
+        <location filename="../work/score_actions.py" line="122"/>
         <source>Show the score</source>
         <translation>Mostrar a partitura</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="143"/>
+        <location filename="../work/score_actions.py" line="145"/>
         <source>This work cannot make a score.</source>
         <translation>Esta obra não pode gerar uma partitura.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="188"/>
+        <location filename="../work/score_actions.py" line="190"/>
         <source>The score has no PDF yet.</source>
         <translation>A partitura ainda não tem PDF.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="191"/>
+        <location filename="../work/score_actions.py" line="193"/>
         <source>The system could not open {path}</source>
         <translation>O sistema não conseguiu abrir {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="201"/>
+        <location filename="../work/score_actions.py" line="203"/>
         <source>The score has no {format} file yet.</source>
         <translation>A partitura ainda não tem arquivo {format}.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="210"/>
+        <location filename="../work/score_actions.py" line="212"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>Ainda não há notas transcritas para exportar.</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="218"/>
+        <location filename="../work/score_actions.py" line="220"/>
         <source>Export score</source>
         <translation>Exportar partitura</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="226"/>
+        <location filename="../work/score_actions.py" line="232"/>
         <source>Could not export the score: {error}</source>
         <translation>Não foi possível exportar a partitura: {error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="229"/>
+        <location filename="../work/score_actions.py" line="235"/>
         <source>Score exported to {path}.</source>
         <translation>Partitura exportada para {path}.</translation>
     </message>
@@ -9915,169 +9920,199 @@
 <context>
     <name>ScoreExportDialog</name>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="226"/>
-        <location filename="../dialogs/score_export_dialog.py" line="229"/>
+        <location filename="../dialogs/score_export_dialog.py" line="249"/>
+        <location filename="../dialogs/score_export_dialog.py" line="252"/>
         <source>Export score</source>
         <translation>Exportar partitura</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="134"/>
+        <location filename="../dialogs/score_export_dialog.py" line="150"/>
         <source>Choose...</source>
         <translation>Escolher...</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="204"/>
+        <location filename="../dialogs/score_export_dialog.py" line="227"/>
         <source>Export</source>
         <translation>Exportar</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="185"/>
+        <location filename="../dialogs/score_export_dialog.py" line="208"/>
         <source>Format</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="186"/>
+        <location filename="../dialogs/score_export_dialog.py" line="131"/>
+        <source>To print or read.</source>
+        <translation>Para imprimir ou ler.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="132"/>
+        <source>To open and keep editing the score in Sibelius, Finale, Dorico or MuseScore, with all its notation.</source>
+        <translation>Para abrir e continuar editando a partitura no Sibelius, Finale, Dorico ou MuseScore, com toda a sua notação.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="135"/>
+        <source>The same, in a smaller file.</source>
+        <translation>O mesmo, em um arquivo menor.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="136"/>
+        <source>To listen to it or use it in a DAW. Glissandos, articulations, dynamics, lyrics and chords are heard, but a score editor does not turn them back into symbols.</source>
+        <translation>Para ouvir ou usar em uma DAW. Glissandos, articulações, dinâmicas, letras e acordes são ouvidos, mas um editor de partituras não os transforma de volta em símbolos.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="209"/>
         <source>Folder</source>
         <translation>Pasta</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="187"/>
+        <location filename="../dialogs/score_export_dialog.py" line="210"/>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="152"/>
+        <location filename="../dialogs/score_export_dialog.py" line="168"/>
         <source>Save the score in</source>
         <translation>Salvar a partitura em</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="323"/>
+        <location filename="../dialogs/score_export_dialog.py" line="352"/>
         <source>Check at least one part</source>
         <translation>Marque pelo menos uma parte</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="173"/>
-        <source>Choose PDF, MusicXML or both</source>
-        <translation>Escolha PDF, MusicXML ou ambos</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="106"/>
-        <location filename="../dialogs/score_export_dialog.py" line="231"/>
+        <location filename="../dialogs/score_export_dialog.py" line="109"/>
+        <location filename="../dialogs/score_export_dialog.py" line="254"/>
         <source>Full score</source>
         <translation>Partitura completa</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="107"/>
+        <location filename="../dialogs/score_export_dialog.py" line="110"/>
         <source>Transcribed with Zapada Studio</source>
         <translation>Transcrito com o Zapada Studio</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="108"/>
+        <location filename="../dialogs/score_export_dialog.py" line="111"/>
         <source>Parts</source>
         <translation>Partes</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="176"/>
+        <location filename="../dialogs/score_export_dialog.py" line="181"/>
+        <source>MusicXML (compressed)</source>
+        <translation>MusicXML (compactado)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="182"/>
+        <source>Compressed MusicXML (.mxl): the same score in a smaller file. Sibelius, Finale, Dorico and MuseScore open it.</source>
+        <translation>MusicXML compactado (.mxl): a mesma partitura em um arquivo menor Sibelius, Finale, Dorico e MuseScore abrem.</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="196"/>
+        <source>Choose at least one format</source>
+        <translation>Escolha pelo menos um formato</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="199"/>
         <source>Choose the folder where to save the score</source>
         <translation>Escolha a pasta onde salvar a partitura</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="178"/>
+        <location filename="../dialogs/score_export_dialog.py" line="201"/>
         <source>Choose a folder inside your home folder (for example documents), not the home folder itself</source>
         <translation>Escolha uma pasta dentro da sua pasta pessoal (por exemplo documentos), não a pasta pessoal em si</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="181"/>
+        <location filename="../dialogs/score_export_dialog.py" line="204"/>
         <source>Write a name for the files</source>
         <translation>Escreva um nome para os arquivos</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="234"/>
+        <location filename="../dialogs/score_export_dialog.py" line="257"/>
         <source>One file per part</source>
         <translation>Um arquivo por parte</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="243"/>
+        <location filename="../dialogs/score_export_dialog.py" line="266"/>
         <source>A folder</source>
         <translation>Uma pasta</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="244"/>
+        <location filename="../dialogs/score_export_dialog.py" line="267"/>
         <source>The part files go in a folder of their own</source>
         <translation>Os arquivos das partes ficam numa pasta própria</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="245"/>
+        <location filename="../dialogs/score_export_dialog.py" line="268"/>
         <source>A zip file</source>
         <translation>Um arquivo zip</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="246"/>
+        <location filename="../dialogs/score_export_dialog.py" line="269"/>
         <source>The part files go in one zip file, easy to send</source>
         <translation>Os arquivos das partes ficam num único arquivo zip, fácil de enviar</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="258"/>
+        <location filename="../dialogs/score_export_dialog.py" line="287"/>
         <source>Parts to include</source>
         <translation>Partes a incluir</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="263"/>
+        <location filename="../dialogs/score_export_dialog.py" line="292"/>
         <source>Part files in</source>
         <translation>Arquivos das partes em</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="264"/>
+        <location filename="../dialogs/score_export_dialog.py" line="293"/>
         <source>Write</source>
         <translation>Gerar</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="300"/>
+        <location filename="../dialogs/score_export_dialog.py" line="329"/>
         <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the zip file &quot;{parts}.zip&quot;.</source>
         <translation>Cada parte é salva no seu próprio arquivo, chamado &quot;{name}{separator}parte&quot;, dentro do arquivo zip &quot;{parts}.zip&quot;.</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="303"/>
+        <location filename="../dialogs/score_export_dialog.py" line="332"/>
         <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the folder &quot;{parts}&quot;.</source>
         <translation>Cada parte é salva no seu próprio arquivo, chamado &quot;{name}{separator}parte&quot;, dentro da pasta &quot;{parts}&quot;.</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="321"/>
+        <location filename="../dialogs/score_export_dialog.py" line="350"/>
         <source>Choose the full score, one file per part or both</source>
         <translation>Escolha a partitura completa, um arquivo por parte ou os dois</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="359"/>
+        <location filename="../dialogs/score_export_dialog.py" line="388"/>
         <source>Export the score of this part</source>
         <translation>Exportar a partitura desta parte</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="362"/>
+        <location filename="../dialogs/score_export_dialog.py" line="391"/>
         <source>Export the score of {part}</source>
         <translation>Exportar a partitura de {part}</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="372"/>
+        <location filename="../dialogs/score_export_dialog.py" line="401"/>
         <source>Add tablature</source>
         <translation>Adicionar tablatura</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="384"/>
+        <location filename="../dialogs/score_export_dialog.py" line="419"/>
         <source>The notes are moved by octaves into the range of the instrument you choose, and a transposing instrument reads them in its own key.</source>
         <translation>As notas são deslocadas por oitavas para a extensão do instrumento escolhido, e um instrumento transpositor as lê no seu próprio tom.</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="387"/>
+        <location filename="../dialogs/score_export_dialog.py" line="422"/>
         <source>Write it for</source>
         <translation>Escrever para</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="410"/>
+        <location filename="../dialogs/score_export_dialog.py" line="445"/>
         <source>{instrument} (as transcribed)</source>
         <translation>{instrument} (como transcrito)</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="457"/>
+        <location filename="../dialogs/score_export_dialog.py" line="492"/>
         <source>Export score: {work}</source>
         <translation>Exportar partitura: {work}</translation>
     </message>
@@ -13203,7 +13238,7 @@ As obras existentes não são movidas.</translation>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="110"/>
-        <location filename="../viewers/strings/string_viewer.py" line="810"/>
+        <location filename="../viewers/strings/string_viewer.py" line="836"/>
         <source>Next {notes}</source>
         <translation>Próximas {notes}</translation>
     </message>
@@ -13223,67 +13258,67 @@ As obras existentes não são movidas.</translation>
         <translation>Corda {string}, casa {fret}, dedo {finger}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="426"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>guitar</source>
         <translation>violão</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="426"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>bass</source>
         <translation>baixo</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="427"/>
+        <location filename="../viewers/strings/string_viewer.py" line="431"/>
         <source>ukulele</source>
         <translation>ukulele</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="428"/>
+        <location filename="../viewers/strings/string_viewer.py" line="432"/>
         <source>violin</source>
         <translation>violino</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="429"/>
+        <location filename="../viewers/strings/string_viewer.py" line="433"/>
         <source>This part has no {instrument} notes.</source>
         <translation>Esta parte não tem notas de {instrument}.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="431"/>
+        <location filename="../viewers/strings/string_viewer.py" line="435"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>Escolha a parte de {instrument} ou transcreva-a no menu Parte.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="779"/>
+        <location filename="../viewers/strings/string_viewer.py" line="805"/>
         <source>Sounding now</source>
         <translation>Soando agora</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="785"/>
+        <location filename="../viewers/strings/string_viewer.py" line="811"/>
         <source>Number: left-hand finger</source>
         <translation>Número: dedo da mão esquerda</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="786"/>
+        <location filename="../viewers/strings/string_viewer.py" line="812"/>
         <source>Letter: note name</source>
         <translation>Letra: nome da nota</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="787"/>
+        <location filename="../viewers/strings/string_viewer.py" line="813"/>
         <source>Degree in the chord</source>
         <translation>Grau no acorde</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="797"/>
+        <location filename="../viewers/strings/string_viewer.py" line="823"/>
         <source>No notes to show</source>
         <translation>Nenhuma nota para mostrar</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="804"/>
+        <location filename="../viewers/strings/string_viewer.py" line="830"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>Próximo {chord}, em {seconds} s</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="816"/>
+        <location filename="../viewers/strings/string_viewer.py" line="842"/>
         <source>{note} open</source>
         <translation>{note} solta</translation>
     </message>
@@ -13291,156 +13326,156 @@ As obras existentes não são movidas.</translation>
 <context>
     <name>StringViewerOptions</name>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="148"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="150"/>
         <source>Tuning</source>
         <translation>Afinação</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="166"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="170"/>
         <source>Suggest capo</source>
         <translation>Sugerir capotraste</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="180"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="182"/>
         <source>Fingers</source>
         <translation>Dedos</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="182"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="184"/>
         <source>Notes</source>
         <translation>Notas</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="185"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="187"/>
         <source>Intervals</source>
         <translation>Intervalos</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="192"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="194"/>
         <source>Strumming pattern</source>
         <translation>Padrão de batida</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="140"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="142"/>
         <source>Instrument</source>
         <translation>Instrumento</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="143"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>O instrumento em que esta parte é lida. Escolha o que você toca, para a digitação se ajustar a ele.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="149"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="151"/>
         <source>How the strings are tuned. Change it if your instrument is tuned differently, for example a lower tuning.</source>
         <translation>Como as cordas estão afinadas. Mude se o seu instrumento tem outra afinação, por exemplo mais grave.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="155"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="157"/>
         <source>Capo</source>
         <translation>Capotraste</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="156"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="158"/>
         <source>The fret where the capo clamps the strings. It moves the whole neck, so the shapes get easier or harder.</source>
         <translation>O traste onde o capotraste prende as cordas. Ele move o braço inteiro, deixando as formas mais fáceis ou mais difíceis.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="173"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
         <source>Position</source>
         <translation>Posição</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="174"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="176"/>
         <source>Where on the neck the fingering is built. Leave it on automatic, or pick a position to play the part higher up the neck.</source>
         <translation>Em que parte do braço a digitação é montada. Deixe em automático, ou escolha uma posição para tocar a parte mais acima no braço.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="181"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="183"/>
         <source>Writes the finger to use inside each dot</source>
         <translation>Escreve o dedo a usar dentro de cada ponto</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="183"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="185"/>
         <source>Writes the name of the note inside each dot</source>
         <translation>Escreve o nome da nota dentro de cada ponto</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="186"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="188"/>
         <source>Writes the degree in the chord inside each dot</source>
         <translation>Escreve o grau no acorde dentro de cada ponto</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="188"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="190"/>
         <source>Dot labels</source>
         <translation>Rótulos dos pontos</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="189"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="191"/>
         <source>What is written inside each dot of the neck: the finger, the note name or, for chords, the interval. Use Fingers to learn the shape, Notes to learn the neck.</source>
         <translation>O que é escrito dentro de cada ponto do braço: o dedo, o nome da nota ou, nos acordes, o intervalo. Use Dedos para aprender a forma, Notas para aprender o braço.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="203"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="205"/>
         <source>Chord</source>
         <translation>Acorde</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="202"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="204"/>
         <source>Show the chord beside the neck</source>
         <translation>Mostrar o acorde ao lado do braço</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="204"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="206"/>
         <source>Shows the chord that sounds and the next ones beside the neck. Turn it off to give the neck more room.</source>
         <translation>Mostra o acorde que soa e os próximos ao lado do braço. Desligue para dar mais espaço ao braço.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="207"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="209"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="211"/>
         <source>Note</source>
         <translation>Nota</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="208"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
         <source>Show the note beside the neck</source>
         <translation>Mostrar a nota ao lado do braço</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="212"/>
         <source>Shows the note that sounds, with its string and finger, beside the neck. Turn it off to give the neck more room.</source>
         <translation>Mostra a nota que soa, com a corda e o dedo, ao lado do braço. Desligue para dar mais espaço ao braço.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="212"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="214"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="216"/>
         <source>Lane</source>
         <translation>Faixa</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="213"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="215"/>
         <source>Show the lane under the neck</source>
         <translation>Mostrar a faixa abaixo do braço</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="215"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="217"/>
         <source>Shows the notes running under the neck. Turn it and the chord off to see only the neck when the viewer is short of room.</source>
         <translation>Mostra as notas que correm abaixo do braço. Desligue junto com o acorde para ver só o braço quando falta espaço no visualizador.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="193"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="195"/>
         <source>How the chords are strummed. Use the suggested pattern, or keep it simple with down strokes only.</source>
         <translation>Como os acordes são tocados. Use o padrão sugerido, ou mantenha simples só com batidas para baixo.</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="242"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="244"/>
         <source>Suggests the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
         <translation>Sugere o traste do capotraste que deixa mais acordes da música em formas abertas. Se os acordes ainda não foram lidos, eles são lidos do áudio primeiro.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/strings/string_viewer_controls.py" line="254"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="256"/>
         <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
         <translation>
             <numerusform>Capotraste na {fret}: {shapes} ({open} de %n acorde aberto)</numerusform>
@@ -13448,37 +13483,37 @@ As obras existentes não são movidas.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="266"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="268"/>
         <source>No capo</source>
         <translation>Sem capotraste</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="268"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Capo {fret}</source>
         <translation>Capotraste na {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="273"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="275"/>
         <source>Automatic position</source>
         <translation>Posição automática</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="279"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="281"/>
         <source>Position {fret}</source>
         <translation>Posição {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="284"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="286"/>
         <source>Suggested pattern</source>
         <translation>Padrão sugerido</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="284"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="286"/>
         <source>Down only</source>
         <translation>Só para baixo</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="284"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="286"/>
         <source>Down and up</source>
         <translation>Para baixo e para cima</translation>
     </message>
@@ -15496,13 +15531,13 @@ Clique para tentar de novo.</translation>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="423"/>
+        <location filename="../viewers/strings/string_viewer.py" line="427"/>
         <location filename="../work/work_sources.py" line="513"/>
         <source>Loading notes...</source>
         <translation>Carregando notas...</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="425"/>
+        <location filename="../viewers/strings/string_viewer.py" line="429"/>
         <location filename="../work/work_sources.py" line="568"/>
         <source>Could not load the notes.</source>
         <translation>Não foi possível carregar as notas.</translation>

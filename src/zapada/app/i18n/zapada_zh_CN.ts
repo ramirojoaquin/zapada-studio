@@ -4953,163 +4953,163 @@
         <translation>左手：斯特拉德拉低音</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="538"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="544"/>
         <source>Instrument</source>
         <translation>乐器</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="539"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="545"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>用来读取此声部的乐器。选择你演奏的乐器,使指法与之匹配。</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="547"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="553"/>
         <source>the instrument of the part</source>
         <translation>该声部的乐器</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="553"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="563"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="569"/>
         <source>Written</source>
         <translation>记谱音</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="554"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
         <source>Show the note as written for this instrument</source>
         <translation>按该乐器的记谱方式显示音符</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="556"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="562"/>
         <source>Concert</source>
         <translation>实际音高</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="557"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="563"/>
         <source>Show the note as it sounds</source>
         <translation>按实际发声显示音符</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="559"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="565"/>
         <source>Written or Concert</source>
         <translation>记谱音或实际音高</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="560"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="566"/>
         <source>Written shows the notes as the player of this instrument reads them. Concert shows the notes as they sound.</source>
         <translation>记谱音按此乐器演奏者读谱的方式显示音符。实际音高按实际发声显示音符。</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="571"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="577"/>
         <source>System {system}</source>
         <translation>{system} 系统</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="573"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="579"/>
         <source>Layout of the buttons: system {system}</source>
         <translation>键钮布局:{system} 系统</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="576"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="582"/>
         <source>System</source>
         <translation>系统</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="577"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="583"/>
         <source>How the buttons of your accordion are laid out. Pick the system that matches your instrument.</source>
         <translation>你的手风琴按钮的排列方式。选择与你的乐器相符的系统。</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="580"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="586"/>
         <source>the button system</source>
         <translation>键钮系统</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="585"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="591"/>
         <source>%n rows</source>
         <translation>
             <numerusform>%n 排</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="586"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="592"/>
         <source>Keyboard with %n rows of buttons</source>
         <translation>
             <numerusform>%n 排键钮的键盘</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="588"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="594"/>
         <source>Rows</source>
         <translation>排数</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="589"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="595"/>
         <source>How many rows of buttons your keyboard has. Pick the number that matches your instrument.</source>
         <translation>你的键盘有多少排按钮。选择与你的乐器相符的数量。</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="592"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="598"/>
         <source>the number of rows</source>
         <translation>排数</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="598"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="604"/>
         <source>Writes the harmonic of each note beside its fingering in Roll (h3 is the third). The same fingering gives several notes: the harmonic tells how tight the lips go.</source>
         <translation>在钢琴卷帘中把每个音的泛音写在指法旁边(h3 是第三泛音)。同一指法能发出几个音:泛音说明嘴唇要收多紧。</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="596"/>
-        <location filename="../viewers/winds/fingering_viewers.py" line="597"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="602"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="603"/>
         <source>Harmonics</source>
         <translation>泛音</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="604"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="610"/>
         <source>harmonics off</source>
         <translation>泛音，来自</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="609"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="615"/>
         <source>Key</source>
         <translation>调</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="610"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="616"/>
         <source>The key of your harmonica. Leave it on automatic to use the key that fits the song best.</source>
         <translation>你的口琴的调。保持自动,以使用最适合这首歌的调。</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="618"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="624"/>
         <source>the suggested key</source>
         <translation>建议的调</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="645"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="651"/>
         <source>Auto ({key})</source>
         <translation>自动({key})</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="811"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="819"/>
         <source>{instrument} suggested by timbre and register (calculated, may have errors)</source>
         <translation>{instrument} 根据音色和音域推荐（计算得出，可能有误）</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="815"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="823"/>
         <source>{instrument} suggested by register (calculated, may have errors)</source>
         <translation>根据音区建议的乐器:{instrument}(计算得出,可能有误)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="818"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="826"/>
         <source>Harmonica in {key} suggested (calculated, may have errors)</source>
         <translation>建议使用 {key} 调口琴(计算得出,可能有误)</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="821"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="829"/>
         <source>Octave shift {octaves:+d}: some notes do not fit this instrument</source>
         <translation>八度移位 {octaves:+d}:有些音不在此乐器的音域内</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/winds/fingering_viewers.py" line="824"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="832"/>
         <source>%n notes without a fingering</source>
         <translation>
             <numerusform>%n 个音没有指法</numerusform>
@@ -5405,7 +5405,7 @@
         <translation>程序尚未输出任何内容</translation>
     </message>
     <message>
-        <location filename="../tasks/jobs.py" line="721"/>
+        <location filename="../tasks/jobs.py" line="722"/>
         <source>Transcribe the part: {part}</source>
         <translation>转写声部:{part}</translation>
     </message>
@@ -7501,12 +7501,17 @@
         <translation>每条已勾选且有音符的音轨都会成为 MIDI 文件中的一条音轨。</translation>
     </message>
     <message>
-        <location filename="../dialogs/midi_export_dialog.py" line="43"/>
+        <location filename="../dialogs/midi_export_dialog.py" line="35"/>
+        <source>It carries the transcribed notes, with their glides as pitch bend. For a score, use the score export.</source>
+        <translation>包含转写的音符，滑音以弯音形式保存。需要乐谱请使用乐谱导出。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/midi_export_dialog.py" line="49"/>
         <source>Export</source>
         <translation>导出</translation>
     </message>
     <message>
-        <location filename="../dialogs/midi_export_dialog.py" line="63"/>
+        <location filename="../dialogs/midi_export_dialog.py" line="70"/>
         <source>Check at least one track with notes</source>
         <translation>请至少勾选一条有音符的音轨</translation>
     </message>
@@ -7778,42 +7783,42 @@
         <translation>在此添加标注</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="165"/>
+        <location filename="../mixer/multitrack_lanes.py" line="166"/>
         <source>Queued for transcription</source>
         <translation>已排队等待转写</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="167"/>
+        <location filename="../mixer/multitrack_lanes.py" line="168"/>
         <source>Transcribing... {percent}</source>
         <translation>正在转写... {percent}</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="170"/>
+        <location filename="../mixer/multitrack_lanes.py" line="171"/>
         <source>Could not transcribe</source>
         <translation>无法转写</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="171"/>
+        <location filename="../mixer/multitrack_lanes.py" line="172"/>
         <source>No notes yet</source>
         <translation>还没有音符</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="178"/>
+        <location filename="../mixer/multitrack_lanes.py" line="179"/>
         <source>Retry</source>
         <translation>重试</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="180"/>
+        <location filename="../mixer/multitrack_lanes.py" line="181"/>
         <source>Transcribe</source>
         <translation>转写</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="187"/>
+        <location filename="../mixer/multitrack_lanes.py" line="188"/>
         <source>Muted: you play it</source>
         <translation>已静音:由你来弹</translation>
     </message>
     <message>
-        <location filename="../mixer/multitrack_lanes.py" line="188"/>
+        <location filename="../mixer/multitrack_lanes.py" line="189"/>
         <source>Guide, {percent} %</source>
         <translation>参考,{percent} %</translation>
     </message>
@@ -8186,17 +8191,17 @@
 <context>
     <name>NoteChoiceController</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="444"/>
+        <location filename="../viewers/note_choice_options.py" line="436"/>
         <source>Transcribing {part} with {engine}: follow it in the Jobs panel</source>
         <translation>正在用 {engine} 转写 {part}:请在“任务”面板中查看进度</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="466"/>
+        <location filename="../viewers/note_choice_options.py" line="458"/>
         <source>Could not change the notes of the part: {error}</source>
         <translation>无法更改该声部的音符:{error}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="499"/>
+        <location filename="../viewers/note_choice_options.py" line="491"/>
         <source>Open a part transcribed by itself in a viewer to adjust its notes</source>
         <translation>在视图中打开单独转写的声部,即可调整其音符</translation>
     </message>
@@ -8204,60 +8209,60 @@
 <context>
     <name>NoteChoiceOptions</name>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="137"/>
+        <location filename="../viewers/note_choice_options.py" line="129"/>
         <source>{engine} (transcribe)</source>
         <translation>{engine}(转写)</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="144"/>
+        <location filename="../viewers/note_choice_options.py" line="136"/>
         <source>Automatic: {engine}</source>
         <translation>自动:{engine}</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="151"/>
+        <location filename="../viewers/note_choice_options.py" line="143"/>
         <source>Scores {score} of 100 against this track&apos;s audio</source>
         <translation>与此音轨音频对比得分 {score}/100</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="175"/>
-        <location filename="../viewers/note_choice_options.py" line="187"/>
+        <location filename="../viewers/note_choice_options.py" line="167"/>
+        <location filename="../viewers/note_choice_options.py" line="179"/>
         <source>Sensitivity</source>
         <translation>灵敏度</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="185"/>
+        <location filename="../viewers/note_choice_options.py" line="177"/>
         <source>How many notes are kept. Slide right to show more notes, left to hide the doubtful ones (ghost notes). 0 is the cut measured for this part.</source>
         <translation>保留多少音符。向右滑动显示更多音符,向左滑动隐藏可疑的音符(幽灵音符)。0 是为此声部测得的阈值。</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="206"/>
+        <location filename="../viewers/note_choice_options.py" line="198"/>
         <source>The engine that turned the audio into notes. Automatic keeps the one whose notes best match this track&apos;s audio; choose another by name to keep it instead. One marked (transcribe) is transcribed in the Jobs panel.</source>
         <translation>将音频转为音符的引擎。“自动”会保留音符与此音轨音频最吻合的引擎;按名称选择其他引擎即可改用它。标有(转写)的会在任务面板中转写。</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="219"/>
+        <location filename="../viewers/note_choice_options.py" line="211"/>
         <source>the automatic engine</source>
         <translation>自动引擎</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="265"/>
+        <location filename="../viewers/note_choice_options.py" line="257"/>
         <source>Chosen by comparing the notes of each engine with this track&apos;s audio</source>
         <translation>通过将每个引擎的音符与此音轨的音频比较而选出</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="222"/>
+        <location filename="../viewers/note_choice_options.py" line="214"/>
         <source>Transcribes this part again so its notes can be adjusted with Sensitivity and Engine.</source>
         <translation>重新转录此声部,以便用灵敏度和引擎调整其音符。</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="203"/>
-        <location filename="../viewers/note_choice_options.py" line="209"/>
+        <location filename="../viewers/note_choice_options.py" line="195"/>
+        <location filename="../viewers/note_choice_options.py" line="201"/>
         <source>Engine</source>
         <translation>引擎</translation>
     </message>
     <message>
-        <location filename="../viewers/note_choice_options.py" line="220"/>
-        <location filename="../viewers/note_choice_options.py" line="221"/>
+        <location filename="../viewers/note_choice_options.py" line="212"/>
+        <location filename="../viewers/note_choice_options.py" line="213"/>
         <source>Transcribe again</source>
         <translation>重新转写</translation>
     </message>
@@ -9727,28 +9732,28 @@
 <context>
     <name>RollLane</name>
     <message>
-        <location filename="../viewers/roll_lane.py" line="286"/>
+        <location filename="../viewers/roll_lane.py" line="297"/>
         <source>{fingering} h{harmonic}</source>
         <comment>fingering and harmonic number on a note block; h abbreviates harmonic</comment>
         <translation>{fingering} h{harmonic}</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="532"/>
+        <location filename="../viewers/roll_lane.py" line="543"/>
         <source>Harmonic {number}</source>
         <translation>第 {number} 泛音</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="534"/>
+        <location filename="../viewers/roll_lane.py" line="545"/>
         <source>Lasts {seconds} s</source>
         <translation>持续 {seconds} 秒</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="633"/>
+        <location filename="../viewers/roll_lane.py" line="655"/>
         <source>Now</source>
         <translation>现在</translation>
     </message>
     <message>
-        <location filename="../viewers/roll_lane.py" line="664"/>
+        <location filename="../viewers/roll_lane.py" line="686"/>
         <source>Each block is a note: higher is higher pitch, longer lasts longer, the fingering is inside. Point at a note to see it in full.</source>
         <translation>每个方块是一个音符：越高音越高，越长时值越长，指法在里面。指向某个音符可查看完整内容。</translation>
     </message>
@@ -9763,27 +9768,27 @@
         <translation>第 {string} 弦，{finger} 指</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="273"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="279"/>
         <source>Valves {fingering}</source>
         <translation>活塞键 {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="275"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="281"/>
         <source>Slide position {fingering}</source>
         <translation>拉管位置 {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="277"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="283"/>
         <source>Hole {fingering}</source>
         <translation>孔 {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="279"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="285"/>
         <source>Bass button {fingering}</source>
         <translation>低音按钮 {fingering}</translation>
     </message>
     <message>
-        <location filename="../viewers/winds/fingering_viewers.py" line="280"/>
+        <location filename="../viewers/winds/fingering_viewers.py" line="286"/>
         <source>Button {fingering}</source>
         <translation>按钮 {fingering}</translation>
     </message>
@@ -9791,82 +9796,82 @@
 <context>
     <name>ScoreActions</name>
     <message>
-        <location filename="../work/score_actions.py" line="60"/>
+        <location filename="../work/score_actions.py" line="62"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="61"/>
+        <location filename="../work/score_actions.py" line="63"/>
         <source>MusicXML (*.musicxml)</source>
         <translation>MusicXML (*.musicxml)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="62"/>
+        <location filename="../work/score_actions.py" line="64"/>
         <source>MIDI (*.mid)</source>
         <translation>MIDI (*.mid)</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="82"/>
+        <location filename="../work/score_actions.py" line="84"/>
         <source>View score</source>
         <translation>查看乐谱</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="93"/>
+        <location filename="../work/score_actions.py" line="95"/>
         <source>Export {format}...</source>
         <translation>导出 {format}...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="109"/>
+        <location filename="../work/score_actions.py" line="111"/>
         <source>Export score...</source>
         <translation>导出乐谱...</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="114"/>
+        <location filename="../work/score_actions.py" line="116"/>
         <source>Exporting the score to {path}: follow it in the Jobs panel</source>
         <translation>正在将乐谱导出到 {path}：请在“任务”面板中查看进度</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="120"/>
+        <location filename="../work/score_actions.py" line="122"/>
         <source>Show the score</source>
         <translation>显示乐谱</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="143"/>
+        <location filename="../work/score_actions.py" line="145"/>
         <source>This work cannot make a score.</source>
         <translation>此作品无法生成乐谱。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="188"/>
+        <location filename="../work/score_actions.py" line="190"/>
         <source>The score has no PDF yet.</source>
         <translation>乐谱还没有 PDF。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="191"/>
+        <location filename="../work/score_actions.py" line="193"/>
         <source>The system could not open {path}</source>
         <translation>系统无法打开 {path}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="201"/>
+        <location filename="../work/score_actions.py" line="203"/>
         <source>The score has no {format} file yet.</source>
         <translation>乐谱还没有 {format} 文件。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="210"/>
+        <location filename="../work/score_actions.py" line="212"/>
         <source>There are no transcribed notes to export yet.</source>
         <translation>还没有可导出的转写音符。</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="218"/>
+        <location filename="../work/score_actions.py" line="220"/>
         <source>Export score</source>
         <translation>导出乐谱</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="226"/>
+        <location filename="../work/score_actions.py" line="232"/>
         <source>Could not export the score: {error}</source>
         <translation>无法导出乐谱:{error}</translation>
     </message>
     <message>
-        <location filename="../work/score_actions.py" line="229"/>
+        <location filename="../work/score_actions.py" line="235"/>
         <source>Score exported to {path}.</source>
         <translation>乐谱已导出到 {path}。</translation>
     </message>
@@ -9892,169 +9897,199 @@
 <context>
     <name>ScoreExportDialog</name>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="226"/>
-        <location filename="../dialogs/score_export_dialog.py" line="229"/>
+        <location filename="../dialogs/score_export_dialog.py" line="249"/>
+        <location filename="../dialogs/score_export_dialog.py" line="252"/>
         <source>Export score</source>
         <translation>导出乐谱</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="134"/>
+        <location filename="../dialogs/score_export_dialog.py" line="150"/>
         <source>Choose...</source>
         <translation>选择...</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="204"/>
+        <location filename="../dialogs/score_export_dialog.py" line="227"/>
         <source>Export</source>
         <translation>导出</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="185"/>
+        <location filename="../dialogs/score_export_dialog.py" line="208"/>
         <source>Format</source>
         <translation>格式</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="186"/>
+        <location filename="../dialogs/score_export_dialog.py" line="131"/>
+        <source>To print or read.</source>
+        <translation>用于打印或阅读。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="132"/>
+        <source>To open and keep editing the score in Sibelius, Finale, Dorico or MuseScore, with all its notation.</source>
+        <translation>用于在 Sibelius、Finale、Dorico 或 MuseScore 中打开并继续编辑乐谱，保留全部记谱。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="135"/>
+        <source>The same, in a smaller file.</source>
+        <translation>内容相同,文件更小。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="136"/>
+        <source>To listen to it or use it in a DAW. Glissandos, articulations, dynamics, lyrics and chords are heard, but a score editor does not turn them back into symbols.</source>
+        <translation>用于聆听或在 DAW 中使用。滑音、奏法、力度、歌词和和弦都能听到，但乐谱编辑器不会把它们还原成符号。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="209"/>
         <source>Folder</source>
         <translation>文件夹</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="187"/>
+        <location filename="../dialogs/score_export_dialog.py" line="210"/>
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="152"/>
+        <location filename="../dialogs/score_export_dialog.py" line="168"/>
         <source>Save the score in</source>
         <translation>乐谱保存到</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="323"/>
+        <location filename="../dialogs/score_export_dialog.py" line="352"/>
         <source>Check at least one part</source>
         <translation>请至少勾选一个声部</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="173"/>
-        <source>Choose PDF, MusicXML or both</source>
-        <translation>请选择 PDF、MusicXML 或两者</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/score_export_dialog.py" line="106"/>
-        <location filename="../dialogs/score_export_dialog.py" line="231"/>
+        <location filename="../dialogs/score_export_dialog.py" line="109"/>
+        <location filename="../dialogs/score_export_dialog.py" line="254"/>
         <source>Full score</source>
         <translation>总谱</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="107"/>
+        <location filename="../dialogs/score_export_dialog.py" line="110"/>
         <source>Transcribed with Zapada Studio</source>
         <translation>由 Zapada Studio 记谱</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="108"/>
+        <location filename="../dialogs/score_export_dialog.py" line="111"/>
         <source>Parts</source>
         <translation>分谱</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="176"/>
+        <location filename="../dialogs/score_export_dialog.py" line="181"/>
+        <source>MusicXML (compressed)</source>
+        <translation>MusicXML (压缩)</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="182"/>
+        <source>Compressed MusicXML (.mxl): the same score in a smaller file. Sibelius, Finale, Dorico and MuseScore open it.</source>
+        <translation>压缩 MusicXML (.mxl): 同一份乐谱，文件更小 Sibelius、Finale、Dorico 和 MuseScore 都能打开。</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="196"/>
+        <source>Choose at least one format</source>
+        <translation>请至少选择一种格式</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/score_export_dialog.py" line="199"/>
         <source>Choose the folder where to save the score</source>
         <translation>请选择保存乐谱的文件夹</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="178"/>
+        <location filename="../dialogs/score_export_dialog.py" line="201"/>
         <source>Choose a folder inside your home folder (for example documents), not the home folder itself</source>
         <translation>请选择主文件夹内的一个文件夹（例如文档），而不是主文件夹本身</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="181"/>
+        <location filename="../dialogs/score_export_dialog.py" line="204"/>
         <source>Write a name for the files</source>
         <translation>请输入文件名</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="234"/>
+        <location filename="../dialogs/score_export_dialog.py" line="257"/>
         <source>One file per part</source>
         <translation>每个声部一个文件</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="243"/>
+        <location filename="../dialogs/score_export_dialog.py" line="266"/>
         <source>A folder</source>
         <translation>文件夹</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="244"/>
+        <location filename="../dialogs/score_export_dialog.py" line="267"/>
         <source>The part files go in a folder of their own</source>
         <translation>各声部的文件放在单独的文件夹中</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="245"/>
+        <location filename="../dialogs/score_export_dialog.py" line="268"/>
         <source>A zip file</source>
         <translation>zip 文件</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="246"/>
+        <location filename="../dialogs/score_export_dialog.py" line="269"/>
         <source>The part files go in one zip file, easy to send</source>
         <translation>各声部的文件放在一个 zip 文件中，便于发送</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="258"/>
+        <location filename="../dialogs/score_export_dialog.py" line="287"/>
         <source>Parts to include</source>
         <translation>包含的声部</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="263"/>
+        <location filename="../dialogs/score_export_dialog.py" line="292"/>
         <source>Part files in</source>
         <translation>分谱文件保存在</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="264"/>
+        <location filename="../dialogs/score_export_dialog.py" line="293"/>
         <source>Write</source>
         <translation>生成</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="300"/>
+        <location filename="../dialogs/score_export_dialog.py" line="329"/>
         <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the zip file &quot;{parts}.zip&quot;.</source>
         <translation>每个声部保存为单独的文件，名为“{name}{separator}声部”，放在 zip 文件“{parts}.zip”中。</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="303"/>
+        <location filename="../dialogs/score_export_dialog.py" line="332"/>
         <source>Each part is saved in its own file, named &quot;{name}{separator}part&quot;, inside the folder &quot;{parts}&quot;.</source>
         <translation>每个声部保存为单独的文件，名为“{name}{separator}声部”，放在文件夹“{parts}”中。</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="321"/>
+        <location filename="../dialogs/score_export_dialog.py" line="350"/>
         <source>Choose the full score, one file per part or both</source>
         <translation>请选择总谱、每个声部一个文件，或两者都要</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="359"/>
+        <location filename="../dialogs/score_export_dialog.py" line="388"/>
         <source>Export the score of this part</source>
         <translation>导出此声部的乐谱</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="362"/>
+        <location filename="../dialogs/score_export_dialog.py" line="391"/>
         <source>Export the score of {part}</source>
         <translation>导出{part}的乐谱</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="372"/>
+        <location filename="../dialogs/score_export_dialog.py" line="401"/>
         <source>Add tablature</source>
         <translation>添加六线谱</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="384"/>
+        <location filename="../dialogs/score_export_dialog.py" line="419"/>
         <source>The notes are moved by octaves into the range of the instrument you choose, and a transposing instrument reads them in its own key.</source>
         <translation>音符会按八度移入所选乐器的音域，移调乐器则按其自身的调来读谱。</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="387"/>
+        <location filename="../dialogs/score_export_dialog.py" line="422"/>
         <source>Write it for</source>
         <translation>写给</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="410"/>
+        <location filename="../dialogs/score_export_dialog.py" line="445"/>
         <source>{instrument} (as transcribed)</source>
         <translation>{instrument}（按记谱原样）</translation>
     </message>
     <message>
-        <location filename="../dialogs/score_export_dialog.py" line="457"/>
+        <location filename="../dialogs/score_export_dialog.py" line="492"/>
         <source>Export score: {work}</source>
         <translation>导出乐谱：{work}</translation>
     </message>
@@ -13173,7 +13208,7 @@ Existing works are not moved.</source>
     </message>
     <message>
         <location filename="../viewers/strings/string_panel.py" line="110"/>
-        <location filename="../viewers/strings/string_viewer.py" line="810"/>
+        <location filename="../viewers/strings/string_viewer.py" line="836"/>
         <source>Next {notes}</source>
         <translation>下一个 {notes}</translation>
     </message>
@@ -13193,67 +13228,67 @@ Existing works are not moved.</source>
         <translation>第 {string} 弦,第 {fret} 品,{finger} 指</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="426"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>guitar</source>
         <translation>吉他</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="426"/>
+        <location filename="../viewers/strings/string_viewer.py" line="430"/>
         <source>bass</source>
         <translation>贝斯</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="427"/>
+        <location filename="../viewers/strings/string_viewer.py" line="431"/>
         <source>ukulele</source>
         <translation>尤克里里</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="428"/>
+        <location filename="../viewers/strings/string_viewer.py" line="432"/>
         <source>violin</source>
         <translation>小提琴</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="429"/>
+        <location filename="../viewers/strings/string_viewer.py" line="433"/>
         <source>This part has no {instrument} notes.</source>
         <translation>此声部没有{instrument}的音符。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="431"/>
+        <location filename="../viewers/strings/string_viewer.py" line="435"/>
         <source>Choose the {instrument} part or transcribe it from the Part menu.</source>
         <translation>请选择{instrument}声部,或从“声部”菜单中转写它。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="779"/>
+        <location filename="../viewers/strings/string_viewer.py" line="805"/>
         <source>Sounding now</source>
         <translation>当前发声</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="785"/>
+        <location filename="../viewers/strings/string_viewer.py" line="811"/>
         <source>Number: left-hand finger</source>
         <translation>数字:左手手指</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="786"/>
+        <location filename="../viewers/strings/string_viewer.py" line="812"/>
         <source>Letter: note name</source>
         <translation>字母:音名</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="787"/>
+        <location filename="../viewers/strings/string_viewer.py" line="813"/>
         <source>Degree in the chord</source>
         <translation>和弦中的级数</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="797"/>
+        <location filename="../viewers/strings/string_viewer.py" line="823"/>
         <source>No notes to show</source>
         <translation>没有可显示的音符</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="804"/>
+        <location filename="../viewers/strings/string_viewer.py" line="830"/>
         <source>Next {chord}, in {seconds} s</source>
         <translation>下一个 {chord},{seconds} 秒后</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="816"/>
+        <location filename="../viewers/strings/string_viewer.py" line="842"/>
         <source>{note} open</source>
         <translation>{note} 空弦</translation>
     </message>
@@ -13261,193 +13296,193 @@ Existing works are not moved.</source>
 <context>
     <name>StringViewerOptions</name>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="148"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="150"/>
         <source>Tuning</source>
         <translation>调弦</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="166"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="168"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="170"/>
         <source>Suggest capo</source>
         <translation>建议变调夹</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="180"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="182"/>
         <source>Fingers</source>
         <translation>手指</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="182"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="184"/>
         <source>Notes</source>
         <translation>音符</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="185"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="187"/>
         <source>Intervals</source>
         <translation>音程</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="192"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="194"/>
         <source>Strumming pattern</source>
         <translation>扫弦节奏型</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="140"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="142"/>
         <source>Instrument</source>
         <translation>乐器</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="141"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="143"/>
         <source>The instrument this part is read on. Pick the one you play, so the fingering fits it.</source>
         <translation>用来读取此声部的乐器。选择你演奏的乐器,使指法与之匹配。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="149"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="151"/>
         <source>How the strings are tuned. Change it if your instrument is tuned differently, for example a lower tuning.</source>
         <translation>琴弦的定弦方式。如果你的乐器定弦不同,例如更低,请更改。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="155"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="157"/>
         <source>Capo</source>
         <translation>变调夹</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="156"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="158"/>
         <source>The fret where the capo clamps the strings. It moves the whole neck, so the shapes get easier or harder.</source>
         <translation>变调夹夹住琴弦的品位。它会移动整个琴颈,使和弦更容易或更难按。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="173"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="175"/>
         <source>Position</source>
         <translation>把位</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="174"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="176"/>
         <source>Where on the neck the fingering is built. Leave it on automatic, or pick a position to play the part higher up the neck.</source>
         <translation>指法建立在琴颈的哪个位置。保持自动,或选择一个把位,在琴颈更高处演奏此声部。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="181"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="183"/>
         <source>Writes the finger to use inside each dot</source>
         <translation>在每个圆点内写出要用的手指</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="183"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="185"/>
         <source>Writes the name of the note inside each dot</source>
         <translation>在每个圆点内写出音名</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="186"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="188"/>
         <source>Writes the degree in the chord inside each dot</source>
         <translation>在每个圆点内写出和弦中的音级</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="188"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="190"/>
         <source>Dot labels</source>
         <translation>圆点标签</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="189"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="191"/>
         <source>What is written inside each dot of the neck: the finger, the note name or, for chords, the interval. Use Fingers to learn the shape, Notes to learn the neck.</source>
         <translation>琴颈每个圆点内写的内容:手指、音名,对和弦则是音程。用手指来学习指型,用音符来学习琴颈。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="201"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="203"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="205"/>
         <source>Chord</source>
         <translation>和弦</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="202"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="204"/>
         <source>Show the chord beside the neck</source>
         <translation>在琴颈旁显示和弦</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="204"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="206"/>
         <source>Shows the chord that sounds and the next ones beside the neck. Turn it off to give the neck more room.</source>
         <translation>在琴颈旁显示正在发声的和弦和接下来的和弦。关闭后琴颈有更多空间。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="207"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="209"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="211"/>
         <source>Note</source>
         <translation>音</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="208"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
         <source>Show the note beside the neck</source>
         <translation>在琴颈旁显示音</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="210"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="212"/>
         <source>Shows the note that sounds, with its string and finger, beside the neck. Turn it off to give the neck more room.</source>
         <translation>在琴颈旁显示正在发声的音及其琴弦和手指。关闭后琴颈有更多空间。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="212"/>
         <location filename="../viewers/strings/string_viewer_controls.py" line="214"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="216"/>
         <source>Lane</source>
         <translation>轨道</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="213"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="215"/>
         <source>Show the lane under the neck</source>
         <translation>在琴颈下方显示轨道</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="215"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="217"/>
         <source>Shows the notes running under the neck. Turn it and the chord off to see only the neck when the viewer is short of room.</source>
         <translation>显示在琴颈下方移动的音符。查看器空间不足时，将它和和弦一起关闭即可只看琴颈。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="193"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="195"/>
         <source>How the chords are strummed. Use the suggested pattern, or keep it simple with down strokes only.</source>
         <translation>和弦的扫法。使用建议的节奏型,或保持简单,只用下扫。</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="242"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="244"/>
         <source>Suggests the capo fret that leaves the most chords of the song in open shapes. If the chords are not read yet, they are read from the audio first.</source>
         <translation>建议让这首歌最多和弦保持开放指型的变调夹品位。如果尚未识别和弦,会先从音频中识别。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../viewers/strings/string_viewer_controls.py" line="254"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="256"/>
         <source>Capo {fret}: {shapes} ({open} of %n chords open)</source>
         <translation>
             <numerusform>变调夹 {fret} 品:{shapes}(%n 个和弦中有 {open} 个是开放指型)</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="266"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="268"/>
         <source>No capo</source>
         <translation>不用变调夹</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="268"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="270"/>
         <source>Capo {fret}</source>
         <translation>变调夹 {fret} 品</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="273"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="275"/>
         <source>Automatic position</source>
         <translation>自动把位</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="279"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="281"/>
         <source>Position {fret}</source>
         <translation>把位 {fret}</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="284"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="286"/>
         <source>Suggested pattern</source>
         <translation>建议的节奏型</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="284"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="286"/>
         <source>Down only</source>
         <translation>仅下扫</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer_controls.py" line="284"/>
+        <location filename="../viewers/strings/string_viewer_controls.py" line="286"/>
         <source>Down and up</source>
         <translation>下扫和上扫</translation>
     </message>
@@ -15456,13 +15491,13 @@ Click to try again.</source>
 <context>
     <name>WorkView</name>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="423"/>
+        <location filename="../viewers/strings/string_viewer.py" line="427"/>
         <location filename="../work/work_sources.py" line="513"/>
         <source>Loading notes...</source>
         <translation>正在加载音符...</translation>
     </message>
     <message>
-        <location filename="../viewers/strings/string_viewer.py" line="425"/>
+        <location filename="../viewers/strings/string_viewer.py" line="429"/>
         <location filename="../work/work_sources.py" line="568"/>
         <source>Could not load the notes.</source>
         <translation>无法加载音符。</translation>

@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel
 
 UNSAFE_NAME = re.compile(r"[/\\\x00-\x1f]+")
@@ -68,6 +69,13 @@ class ValidatedDialog(QDialog):
         self.error_label.setText(problem)
         self.error_label.setVisible(bool(problem))
         self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(not problem)
+
+    def showEvent(self, event: QShowEvent) -> None:
+        """Grows to the height its wrapped texts need at the width it opens with."""
+        super().showEvent(event)
+        layout = self.layout()
+        if layout is not None and layout.hasHeightForWidth():
+            self.resize(self.width(), max(self.height(), layout.totalHeightForWidth(self.width())))
 
     def accept(self) -> None:
         if not self.problem():

@@ -42,10 +42,10 @@ from zapada.score.score_parts import STAFF_PERCUSSION, ScorePart, select_score_p
 from zapada.score.score_plan import PlannedPart, plan_score
 from zapada.score.work_key import work_key
 from zapada.structure.document import read_structure_file
+from zapada.transcription.glides import GLIDE_KEY, Glide, parse_glide
 from zapada.works import score_export
 from zapada.works.multitrack import read_work_chords
 from zapada.works.score_export import (
-    FORMAT_MUSICXML,
     FORMAT_PDF,
     LABEL_CREDIT,
     LABEL_SUBTITLE,
@@ -54,6 +54,7 @@ from zapada.works.score_export import (
     ScoreExportRequest,
     full_score_file,
     part_file_name,
+    score_text_content,
     write_file,
     write_part_files,
 )
@@ -182,6 +183,12 @@ def score_bytes(inputs: list[ExportInput], grid: BarGrid, key: Key, content: Sco
                                playback_tempos(grid))
 
 
+def part_glides(loaded: LoadedWork, inputs: list[ExportInput]) -> list[list[Glide]]:
+    """The real glide curves of the notes of each part, in time order (the MIDI follows them in its pitch bend)."""
+    return [[glide for note in sorted(loaded.notes[entry.planned.part.track], key=lambda note: note["start"])
+             if (glide := parse_glide(note.get(GLIDE_KEY))) is not None] for entry in inputs]
+
+
 def export_transcribed_score(request: ScoreExportRequest, reporter: ProgressReporter) -> list[Path]:
     paths = WorkPaths(request.work_root)
     with reporter.step(READ_STEP):
@@ -195,24 +202,28 @@ def export_transcribed_score(request: ScoreExportRequest, reporter: ProgressRepo
                            tempos=tempo_marks(grid), lane_names=request.prefixed_labels(LANE_LABEL_PREFIX))
     inputs = export_inputs(planned, loaded, grid)
     documents: list[tuple[str, bytes, bool]] = []  # (file name or "" for the full score, MusicXML, is a part)
+    glides: list[list[list[Glide]]] = []  # the glide curves of the parts of each document
+    curves = part_glides(loaded, inputs)
     total = int(request.is_full_score) + (len(inputs) if request.is_part_files else 0)
     if request.is_full_score:
         layout = Layout(request.paper, loaded.title, request.label(LABEL_SUBTITLE), request.label(LABEL_CREDIT),
                         loaded.composer)
         documents.append(("", score_bytes(inputs, grid, key, content, layout), False))
+        glides.append(curves)
         reporter.update(BUILD_STEP, 1, total, "sheets")
     if request.is_part_files:
         for entry in inputs:
             layout = Layout(request.paper, loaded.title, entry.planned.part.name, request.label(LABEL_CREDIT),
                             loaded.composer, is_part=True)
             documents.append((entry.planned.part.name, score_bytes([entry], grid, key, content, layout), True))
+            glides.append([curves[inputs.index(entry)]])
             reporter.update(BUILD_STEP, len(documents), total, "sheets")
     reporter.done(BUILD_STEP)
-    return write_documents(request, documents, reporter)
+    return write_documents(request, documents, reporter, glides)
 
 
 def write_documents(request: ScoreExportRequest, documents: list[tuple[str, bytes, bool]],
-                    reporter: ProgressReporter) -> list[Path]:
+                    reporter: ProgressReporter, glides: list[list[list[Glide]]]) -> list[Path]:
     written: list[Path] = []
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
@@ -226,9 +237,12 @@ def write_documents(request: ScoreExportRequest, documents: list[tuple[str, byte
         part_files: dict[str, bytes | Path] = {}
         for index, (name, musicxml, is_part) in enumerate(documents):
             for score_format in request.formats:
-                content: bytes | Path = musicxml if score_format == FORMAT_MUSICXML else pdfs[index]
+                file_name = part_file_name(request, name, score_format) if is_part else \
+                    full_score_file(request, score_format).name
+                content: bytes | Path = pdfs[index] if score_format == FORMAT_PDF else score_text_content(
+                    musicxml, score_format, Path(file_name).stem, glides[index])
                 if is_part:
-                    part_files[part_file_name(request, name, score_format)] = content
+                    part_files[file_name] = content
                 else:
                     written.append(write_file(full_score_file(request, score_format), content))
         if part_files:

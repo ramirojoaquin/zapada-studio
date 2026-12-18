@@ -1,11 +1,12 @@
 """The two Export score dialogs.
 
 `ScoreExportDialog` (the work's Export panel): the parts the scores carry (all of them checked), and what to write with
-them: the full score, one score per part (in a folder or a zip) or both, as PDF, MusicXML or both.
+them: the full score, one score per part (in a folder or a zip) or both, as PDF, MusicXML (3.0, the version Sibelius and
+the other programs open), compressed MusicXML (.mxl) and/or MIDI (with a note on what MIDI does not carry).
 
 `PartScoreExportDialog` (the bar of a viewer): the score of the part that viewer shows, written for its own instrument
 or for another one of the catalog (the piano part for guitar, the vocals for flute), with tablature for a fretted
-instrument, as PDF or MusicXML.
+instrument, in the same formats.
 
 On accept, `request()` is the `export-score` job request (zapada.works.score_export) with the names of the parts, the
 instruments and the sections in the person's language and the paper of their country."""
@@ -15,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PySide6.QtCore import QLocale
+from PySide6.QtCore import QLocale, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -45,9 +46,11 @@ from zapada.works.score_export import (
     CONTAINER_FOLDER,
     CONTAINER_SINGLE,
     CONTAINER_ZIP,
+    FORMAT_EXTENSIONS,
+    FORMAT_MIDI,
     FORMAT_MUSICXML,
+    FORMAT_MXL,
     FORMAT_PDF,
-    FORMATS,
     LABEL_CREDIT,
     LABEL_PARTS,
     LABEL_SUBTITLE,
@@ -88,7 +91,7 @@ def default_name(title: str, folder: Path) -> str:
     """The work title, with a number if the folder already has a score with that name."""
     name = safe_file_stem(title)
     candidate, number = name, 2
-    while any((folder / f"{candidate}.{score_format}").exists() for score_format in FORMATS):
+    while any((folder / f"{candidate}.{extension}").exists() for extension in FORMAT_EXTENSIONS.values()):
         candidate = f"{name} ({number})"
         number += 1
     return candidate
@@ -122,13 +125,26 @@ class ScoreFileOptions:
         self.title = title
         self.pdf_check = QCheckBox("PDF")
         self.musicxml_check = QCheckBox("MusicXML")
+        self.mxl_check = QCheckBox()
+        bind_call(self.mxl_check, self._refresh_mxl_texts)
+        self.midi_check = QCheckBox("MIDI")
+        self.pdf_note = caption_label(lambda: translate("ScoreExportDialog", "To print or read."))
+        self.musicxml_note = caption_label(lambda: translate(
+            "ScoreExportDialog", "To open and keep editing the score in Sibelius, Finale, Dorico or MuseScore, "
+                                 "with all its notation."))
+        self.mxl_note = caption_label(lambda: translate("ScoreExportDialog", "The same, in a smaller file."))
+        self.midi_note = caption_label(lambda: translate(
+            "ScoreExportDialog", "To listen to it or use it in a DAW. Glissandos, articulations, dynamics, lyrics and "
+                                 "chords are heard, but a score editor does not turn them back into symbols."))
         self.formats_box = QWidget()
-        formats_layout = QHBoxLayout(self.formats_box)
+        formats_layout = QVBoxLayout(self.formats_box)
         formats_layout.setContentsMargins(0, 0, 0, 0)
-        formats_layout.setSpacing(theme.SPACE_4)
-        formats_layout.addWidget(self.pdf_check)
-        formats_layout.addWidget(self.musicxml_check)
-        formats_layout.addStretch(1)
+        formats_layout.setSpacing(theme.SPACE_1)
+        for check, note in ((self.pdf_check, self.pdf_note), (self.musicxml_check, self.musicxml_note),
+                            (self.mxl_check, self.mxl_note), (self.midi_check, self.midi_note)):
+            note.setContentsMargins(theme.SPACE_5, 0, 0, theme.SPACE_2)
+            formats_layout.addWidget(check, 0, Qt.AlignmentFlag.AlignLeft)
+            formats_layout.addWidget(note)
         self.folder_edit = QLineEdit(str(output_folder))
         self.choose_button = QPushButton()
         bind_text(self.choose_button, lambda: translate("ScoreExportDialog", "Choose..."))
@@ -143,8 +159,8 @@ class ScoreFileOptions:
 
     def connect_changes(self) -> None:
         """Validates the dialog again on each change (once the dialog is built)."""
-        for signal in (self.pdf_check.toggled, self.musicxml_check.toggled, self.folder_edit.textChanged,
-                       self.name_edit.textChanged):
+        for signal in (self.pdf_check.toggled, self.musicxml_check.toggled, self.mxl_check.toggled,
+                       self.midi_check.toggled, self.folder_edit.textChanged, self.name_edit.textChanged):
             signal.connect(self.dialog.validate)
 
     def choose_folder(self) -> None:
@@ -161,16 +177,23 @@ class ScoreFileOptions:
             return None
         return path
 
+    def _refresh_mxl_texts(self) -> None:
+        self.mxl_check.setText(translate("ScoreExportDialog", "MusicXML (compressed)"))
+        self.mxl_check.setToolTip(translate(
+            "ScoreExportDialog", "Compressed MusicXML (.mxl): the same score in a smaller file. Sibelius, Finale, "
+                                 "Dorico and MuseScore open it."))
+
     def selected_formats(self) -> tuple[str, ...]:
         return tuple(score_format for score_format, check in
-                     ((FORMAT_PDF, self.pdf_check), (FORMAT_MUSICXML, self.musicxml_check)) if check.isChecked())
+                     ((FORMAT_PDF, self.pdf_check), (FORMAT_MUSICXML, self.musicxml_check),
+                      (FORMAT_MXL, self.mxl_check), (FORMAT_MIDI, self.midi_check)) if check.isChecked())
 
     def name(self) -> str:
         return self.name_edit.text().strip()
 
     def problem(self) -> str:
         if not self.selected_formats():
-            return translate("ScoreExportDialog", "Choose PDF, MusicXML or both")
+            return translate("ScoreExportDialog", "Choose at least one format")
         folder = self.output_folder()
         if folder is None:
             return translate("ScoreExportDialog", "Choose the folder where to save the score")
@@ -222,7 +245,7 @@ class ScoreExportDialog(ValidatedDialog):
         super().__init__(parent)
         self.setObjectName("ScoreExportDialog")
         self.context = context
-        self.setMinimumWidth(480)
+        self.setMinimumWidth(640)
         bind_call(self, lambda: self.setWindowTitle(translate("ScoreExportDialog", "Export score")))
         title = QLabel()
         title.setObjectName("Title")
@@ -253,6 +276,12 @@ class ScoreExportDialog(ValidatedDialog):
         self.files.pdf_check.setChecked(True)
         self.pdf_check = self.files.pdf_check
         self.musicxml_check = self.files.musicxml_check
+        self.mxl_check = self.files.mxl_check
+        self.midi_check = self.files.midi_check
+        self.midi_note = self.files.midi_note
+        self.pdf_note = self.files.pdf_note
+        self.musicxml_note = self.files.musicxml_note
+        self.mxl_note = self.files.mxl_note
         self.folder_edit = self.files.folder_edit
         self.name_edit = self.files.name_edit
         self.parts_caption = caption_label(lambda: translate("ScoreExportDialog", "Parts to include"))
@@ -355,7 +384,7 @@ class PartScoreExportDialog(ValidatedDialog):
         super().__init__(parent)
         self.setObjectName("PartScoreExportDialog")
         self.context = context
-        self.setMinimumWidth(460)
+        self.setMinimumWidth(620)
         bind_call(self, lambda: self.setWindowTitle(translate("ScoreExportDialog", "Export the score of this part")))
         title = QLabel()
         title.setObjectName("Title")
@@ -377,6 +406,12 @@ class PartScoreExportDialog(ValidatedDialog):
         self.files.musicxml_check.setChecked(context.score_format == FORMAT_MUSICXML)
         self.pdf_check = self.files.pdf_check
         self.musicxml_check = self.files.musicxml_check
+        self.mxl_check = self.files.mxl_check
+        self.midi_check = self.files.midi_check
+        self.midi_note = self.files.midi_note
+        self.pdf_note = self.files.pdf_note
+        self.musicxml_note = self.files.musicxml_note
+        self.mxl_note = self.files.mxl_note
         self.name_edit = self.files.name_edit
         self.error_label = QLabel()
         self.error_label.setObjectName("Error")

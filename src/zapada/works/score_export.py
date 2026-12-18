@@ -1,7 +1,7 @@
-"""The `export-score` job: the score of a work as PDF and/or MusicXML, the full score of the chosen parts and/or one
-score per part.
+"""The `export-score` job: the score of a work as PDF, MusicXML, compressed MusicXML (.mxl) and/or MIDI, the full score
+of the chosen parts and/or one score per part.
 
-    zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml]...
+    zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml|mxl|midi]...
         [--track <track>]... [--no-full-score] [--part-files] [--parts-container folder|zip|flat|single]
         [--part-name <track>=<name>]... [--target <track>=<instrument>]... [--tablature <track>]...
         [--paper a4|letter] [--label <key>=<text>]...
@@ -16,6 +16,9 @@ Files: the full score is `<name>.<extension>`; the part scores are `<name> - <pa
 zip named `<name> - <parts label>` (`folder`, `zip`), next to the full score (`flat`), or, for a single part, the file
 `<name>.<extension>` itself (`single`). This module holds the request, its command line and the score work path;
 it does not import music21.
+
+Every MusicXML written (`musicxml`, `mxl` and the MIDI made from it) is MusicXML 3.0, the version Sibelius and the other
+notation programs open (`zapada.score.musicxml_compat`); the MIDI file has the extension `.mid`.
 """
 from __future__ import annotations
 
@@ -24,7 +27,7 @@ import logging
 import shutil
 import tempfile
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -33,8 +36,11 @@ from zapada.errors import CodedError
 from zapada.files import atomic_destination
 from zapada.progress import ProgressReporter
 from zapada.runtime.musescore import engrave_pdf
+from zapada.score.musicxml_compat import musicxml_package, to_musicxml_3_0
+from zapada.score.musicxml_midi import musicxml_to_midi_bytes
 from zapada.score.part_selection import indices_of_tracks, read_score_part_rows, select_parts
 from zapada.score.score_parts import select_score_parts
+from zapada.transcription.glides import Glide
 from zapada.works import pipeline
 from zapada.works.audio_export import parse_track_name, safe_name
 from zapada.works.media import MediaKind, work_kind
@@ -46,7 +52,10 @@ logger = logging.getLogger(__name__)
 
 FORMAT_PDF = "pdf"
 FORMAT_MUSICXML = "musicxml"
-FORMATS = (FORMAT_PDF, FORMAT_MUSICXML)
+FORMAT_MXL = "mxl"
+FORMAT_MIDI = "midi"
+FORMATS = (FORMAT_PDF, FORMAT_MUSICXML, FORMAT_MXL, FORMAT_MIDI)
+FORMAT_EXTENSIONS = {FORMAT_PDF: "pdf", FORMAT_MUSICXML: "musicxml", FORMAT_MXL: "mxl", FORMAT_MIDI: "mid"}
 CONTAINER_FOLDER = "folder"
 CONTAINER_ZIP = "zip"
 CONTAINER_FLAT = "flat"
@@ -140,13 +149,14 @@ def score_tracks(work_root: Path) -> MidiTracks:
 
 
 def full_score_file(request: ScoreExportRequest, score_format: str) -> Path:
-    return request.output_dir / f"{safe_name(request.name)}.{score_format}"
+    return request.output_dir / f"{safe_name(request.name)}.{FORMAT_EXTENSIONS[score_format]}"
 
 
 def part_file_name(request: ScoreExportRequest, part_name: str, score_format: str) -> str:
+    extension = FORMAT_EXTENSIONS[score_format]
     if request.parts_container == CONTAINER_SINGLE:
-        return f"{safe_name(request.name)}.{score_format}"
-    return f"{safe_name(f'{request.name}{PART_NAME_SEPARATOR}{part_name}')}.{score_format}"
+        return f"{safe_name(request.name)}.{extension}"
+    return f"{safe_name(f'{request.name}{PART_NAME_SEPARATOR}{part_name}')}.{extension}"
 
 
 def parts_container_path(request: ScoreExportRequest) -> Path:
@@ -216,8 +226,9 @@ def export_imported_score(request: ScoreExportRequest, reporter: ProgressReporte
                     name = (request.part_names or {}).get(track) or row.name
                     musicxml = select_parts(files.musicxml, row.indices)
                     for score_format in request.formats:
-                        part_files[part_file_name(request, name, score_format)] = _part_content(
-                            musicxml, score_format, Path(folder) / f"part-{number}", engrave)
+                        file_name = part_file_name(request, name, score_format)
+                        part_files[file_name] = _part_content(
+                            musicxml, score_format, Path(folder) / f"part-{number}", engrave, Path(file_name).stem)
                     if reporter is not None:
                         reporter.update(WRITE_STEP, number, len(chosen), "tracks")
                 written += write_part_files(request, part_files)
@@ -226,12 +237,28 @@ def export_imported_score(request: ScoreExportRequest, reporter: ProgressReporte
     return written
 
 
+def score_text_content(musicxml: bytes, score_format: str, stem: str,
+                       glides: Sequence[Sequence[Glide]] = ()) -> bytes:
+    """A score of the formats made from the MusicXML itself, as it is handed to other programs: MusicXML 3.0
+    (`musicxml`), the same compressed with `<stem>.musicxml` as its root file (`mxl`) or the MIDI of its notes
+    (`midi`, whose glissandos follow the real curves `glides` of each part when given); the last step before
+    writing, whatever version the MusicXML came in."""
+    musicxml_3 = to_musicxml_3_0(musicxml)
+    if score_format == FORMAT_MXL:
+        return musicxml_package(musicxml_3, f"{stem}.{FORMAT_EXTENSIONS[FORMAT_MUSICXML]}")
+    if score_format == FORMAT_MIDI:
+        return musicxml_to_midi_bytes(musicxml_3, glides)
+    return musicxml_3
+
+
 def _write_formats(request: ScoreExportRequest, musicxml: Path | bytes, pdf: Path | None, folder: Path,
                    engrave: Callable[[Path, Path], None], target: Callable[[str], Path]) -> list[Path]:
     written = []
     for score_format in request.formats:
-        if score_format == FORMAT_MUSICXML:
-            written.append(write_file(target(score_format), musicxml))
+        if score_format != FORMAT_PDF:
+            content = musicxml.read_bytes() if isinstance(musicxml, Path) else musicxml
+            written.append(write_file(target(score_format),
+                                      score_text_content(content, score_format, target(score_format).stem)))
         elif pdf is not None:
             written.append(write_file(target(score_format), pdf))
         else:
@@ -240,10 +267,10 @@ def _write_formats(request: ScoreExportRequest, musicxml: Path | bytes, pdf: Pat
 
 
 def _part_content(musicxml: Path | bytes, score_format: str, folder: Path,
-                  engrave: Callable[[Path, Path], None]) -> bytes | Path:
+                  engrave: Callable[[Path, Path], None], stem: str = "score") -> bytes | Path:
     content = musicxml.read_bytes() if isinstance(musicxml, Path) else musicxml
-    if score_format == FORMAT_MUSICXML:
-        return content
+    if score_format != FORMAT_PDF:
+        return score_text_content(content, score_format, stem)
     folder.mkdir(parents=True, exist_ok=True)
     source = folder / "score.musicxml"
     source.write_bytes(content)
@@ -263,7 +290,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--format", dest="formats", action="append", choices=FORMATS, default=None,
-                        help="pdf or musicxml (repeatable); without any, pdf")
+                        help="pdf, musicxml, mxl or midi (repeatable); without any, pdf")
     parser.add_argument("--track", action="append", default=[],
                         help="a part the scores carry (repeatable); without any, all of them")
     parser.add_argument("--no-full-score", action="store_true", help="do not write the full score")

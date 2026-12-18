@@ -7,6 +7,10 @@ The request each dialog hands to ScoreActions has exactly what was chosen, and S
 (a transcribed work needs no draft score; a score work makes its score first)."""
 from __future__ import annotations
 
+import sys
+import zipfile
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton
@@ -23,7 +27,9 @@ from zapada.works.score_export import (
     CONTAINER_FOLDER,
     CONTAINER_SINGLE,
     CONTAINER_ZIP,
+    FORMAT_MIDI,
     FORMAT_MUSICXML,
+    FORMAT_MXL,
     FORMAT_PDF,
     LABEL_CREDIT,
     PAPERS,
@@ -120,6 +126,49 @@ def test_one_musicxml_file_per_part_in_a_zip(qtbot, window, vocals_work, request
     assert request.formats == (FORMAT_MUSICXML,) and request.tracks == ()
     assert not request.is_full_score and request.is_part_files and request.parts_container == CONTAINER_ZIP
     assert request.name == "Chart"
+
+
+def test_musicxml_mxl_and_midi_are_picked_with_clicks_and_each_format_says_what_it_is_for(
+        qtbot, window, vocals_work, requests, tmp_path):
+    open_band_work(qtbot, window, vocals_work)
+    dialog = open_dialog(qtbot, window, tmp_path / "out")
+    notes = (dialog.pdf_note, dialog.musicxml_note, dialog.mxl_note, dialog.midi_note)
+    assert all(note.isVisibleTo(dialog) and note.text() for note in notes)
+    assert "Sibelius" in dialog.musicxml_note.text() and "DAW" in dialog.midi_note.text()
+    assert "symbols" in dialog.midi_note.text()
+    click(dialog.pdf_check)
+    assert not dialog.export_button.isEnabled()
+    tick(dialog.musicxml_check)
+    tick(dialog.mxl_check)
+    assert dialog.mxl_check.text() == "MusicXML (compressed)" and "Sibelius" in dialog.mxl_check.toolTip()
+    tick(dialog.midi_check)
+    assert dialog.export_button.isEnabled()
+    click(dialog.export_button)
+    assert requests[0].formats == (FORMAT_MUSICXML, FORMAT_MXL, FORMAT_MIDI)
+
+
+def test_the_three_text_formats_end_up_as_files_on_disk(qtbot, window, vocals_work, tmp_path, monkeypatch):
+    """The dialog's request, run by the real export-score engine on the work's notes (a transcribed band)."""
+    from zapada.progress import ProgressReporter
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engines" / "omr"))
+    export_cli = pytest.importorskip("omr_tools.export_cli")
+    received = []
+    monkeypatch.setattr(window.work_view.score_actions, "export_to_folder",
+                        lambda root, title, request: received.append(request))
+    open_band_work(qtbot, window, vocals_work)
+    out = tmp_path / "out"
+    dialog = open_dialog(qtbot, window, out)
+    dialog.name_edit.setText("Chart")
+    click(dialog.pdf_check)
+    for check in (dialog.musicxml_check, dialog.mxl_check, dialog.midi_check):
+        tick(check)
+    click(dialog.export_button)
+    export_cli.export_transcribed_score(received[0], ProgressReporter())
+    assert sorted(path.name for path in out.iterdir()) == ["Chart.mid", "Chart.musicxml", "Chart.mxl"]
+    assert "MusicXML 3.0 Partwise" in (out / "Chart.musicxml").read_text(encoding="utf-8")
+    assert (out / "Chart.mid").read_bytes().startswith(b"MThd")
+    assert zipfile.ZipFile(out / "Chart.mxl").namelist()[0] == "mimetype"
 
 
 def test_nothing_to_write_or_no_part_blocks_the_export(qtbot, window, vocals_work, requests, tmp_path):

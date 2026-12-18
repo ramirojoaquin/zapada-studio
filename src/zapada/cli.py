@@ -168,11 +168,12 @@ COMMANDS: dict[str, Command] = {
         "MIDI of every part or .zapada package of the work",
         "zapada.works.export_job"),
     "export-score": Command(
-        "export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml ...] "
+        "export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml|mxl|midi ...] "
         "[--track <track> ...] [--no-full-score] [--part-files] [--parts-container folder|zip|flat|single] "
         "[--part-name <track>=<name> ...] [--target <track>=<instrument> ...] [--tablature <track> ...] "
         "[--paper a4|letter] [--label <key>=<text> ...]",
-        "The full score of the chosen parts and/or one score per part, as PDF and/or MusicXML (docs/formats.md)",
+        "The full score of the chosen parts and/or one score per part, as PDF, MusicXML 3.0, .mxl and/or MIDI "
+        "(docs/formats.md)",
         engines.run_export_score),
     "sing-lyrics": module_command("sing-lyrics <work-folder>",
                                   "The lyrics sung by the CHiAKi voice over the lead vocals notes (CPU, "

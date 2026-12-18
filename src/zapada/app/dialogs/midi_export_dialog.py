@@ -29,6 +29,12 @@ class MidiExportDialog(ValidatedDialog):
         hint.setWordWrap(True)
         bind_text(hint, lambda: translate("MidiExportDialog", "Each checked track with notes becomes a track of the "
                                                               "MIDI file."))
+        scope = QLabel()
+        scope.setObjectName("Caption")
+        scope.setWordWrap(True)
+        bind_text(scope, lambda: translate(
+            "MidiExportDialog", "It carries the transcribed notes, with their glides as pitch bend. "
+                                "For a score, use the score export."))
         self.checklist = TrackChecklist(tracks)
         self.checklist.changed.connect(self.validate)
         self.track_checks = self.checklist.track_checks
@@ -48,6 +54,7 @@ class MidiExportDialog(ValidatedDialog):
         layout.setSpacing(theme.SPACE_4)
         layout.addWidget(title)
         layout.addWidget(hint)
+        layout.addWidget(scope)
         layout.addWidget(self.checklist)
         layout.addWidget(self.error_label)
         layout.addStretch(1)

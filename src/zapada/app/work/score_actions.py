@@ -29,7 +29,9 @@ from zapada.app.tasks.task_session import TaskRequest
 from zapada.app.ui.live_text import translate
 from zapada.app.viewers.score.score_loading import work_score_sources
 from zapada.app.viewers.score.score_view import ScoreSources
+from zapada.files import atomic_destination
 from zapada.runtime import addons
+from zapada.score.musicxml_compat import to_musicxml_3_0
 from zapada.works import library, pipeline
 from zapada.works.media import MediaKind, work_kind
 from zapada.works.pipeline import StageStatus
@@ -220,8 +222,12 @@ class ScoreActions(QObject):
         if target is None:
             return
         try:
-            shutil.copyfile(source, target)
-        except OSError as error:
+            if score_format is ScoreFormat.MUSICXML:
+                with atomic_destination(target) as temporary:
+                    temporary.write_bytes(to_musicxml_3_0(source.read_bytes()))
+            else:
+                shutil.copyfile(source, target)
+        except (OSError, ValueError) as error:
             logger.error("Could not export %s to %s: %s", source, target, error)
             self.message_posted.emit(translate("ScoreActions", "Could not export the score: {error}").format(
                 error=exception_text(error)), "error")

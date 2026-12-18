@@ -554,11 +554,11 @@ zapada-studio export-audio <work-folder> --output-dir <folder> --name <name> [--
 ## Score export (`export-score`)
 
 A job on request (`zapada.works.score_export` holds the request and its command line; the score engine runs it,
-`engines/omr/omr_tools/export_cli.py`): it writes the full score of the chosen parts and/or one score per part, as PDF
-and/or MusicXML. It adds nothing to the work folder: the output goes to the folder requested.
+`engines/omr/omr_tools/export_cli.py`): it writes the full score of the chosen parts and/or one score per part, as PDF,
+MusicXML, compressed MusicXML (`.mxl`) and/or MIDI. It adds nothing to the work folder: the output goes to the folder requested.
 
 ```
-zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml ...]
+zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--format pdf|musicxml|mxl|midi ...]
     [--track <track> ...] [--no-full-score] [--part-files] [--parts-container folder|zip|flat|single]
     [--part-name <track>=<name> ...] [--target <track>=<instrument> ...] [--tablature <track> ...]
     [--paper a4|letter] [--label <key>=<text> ...]
@@ -609,7 +609,7 @@ zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--
     its own 1-line staff named as its lane (one sound on the line, two drums above and below it)
     (`score.percussion_notation`, data in `instruments/data/percussion_notation.toml`). The `score` draft of the
     viewer writes its percussion with the same notation.
-  - The MusicXML is version 4.0 (`omr_tools.musicxml_finish`): each part with its abbreviation, its
+  - The score is built as MusicXML 4.0 (`omr_tools.musicxml_finish`): each part with its abbreviation, its
     `<score-instrument>` with the MusicXML standard `<instrument-sound>` and its `<midi-instrument>` (General MIDI
     program, volume and pan); in percussion one instrument per sound with its General MIDI key on channel 10, and each
     note pointing to its instrument; `<transpose>` on transposing parts; brackets per family and braces on keyboards;
@@ -631,6 +631,43 @@ zapada-studio export-score <work-folder> --output-dir <folder> --name <name> [--
 - Errors: `notes-empty` (`source`), `score-export-no-score`, `score-export-no-pdf`, `score-export-part-missing`
   (`track`), `score-parts-unreadable` (`path`), the MuseScore errors (`musescore-missing`, `musescore-failed`,
   `musescore-timeout`) and `export-unwritable` (`path`).
+
+
+### Formats of the export
+
+- **MusicXML (`.musicxml`) is version 3.0.** Sibelius refuses a file that declares a newer version, so the last step
+  before writing (`zapada.score.musicxml_compat.to_musicxml_3_0`, for the transcribed score and for an imported one,
+  whole or reduced to parts) sets `version="3.0"` and the `-//Recordare//DTD MusicXML 3.0 Partwise//EN` DOCTYPE
+  (`http://www.musicxml.org/dtds/partwise.dtd`), removes every element that is not in the 3.0 schema
+  (`ELEMENTS_3_0`, for example `for-part`, `listen`, `swing` or a `numeral` harmony) and every attribute that 3.1 or
+  4.0 added (`NEWER_ATTRIBUTES`, for example `id`, `smufl`, `print-leger`), and drops a `direction`, `notations`,
+  `articulations`, `technical` or `ornaments` left empty by that. What the score says in 3.0 stays as it is. The
+  score files inside the work (`score/<source>.musicxml`) are not changed: only the export is downgraded. A test
+  (`tests/test_score_export_engine.py`) checks the export declares 3.0 and holds no element or attribute outside
+  those lists.
+- **Compressed MusicXML (`.mxl`)** is a zip of the same score: `mimetype` first and stored without compression
+  (`application/vnd.recordare.musicxml`), `META-INF/container.xml` with a `<rootfile full-path="<name>.musicxml"
+  media-type="application/vnd.recordare.musicxml+xml"/>` and the MusicXML (deflated) under that name.
+- **MIDI (`.mid`)** is made from the exported MusicXML (`zapada.score.musicxml_midi`), so its bars, time signatures,
+  tempo and instruments are the score's: type 1, 480 ticks per beat, a first track with the title, a `set_tempo` for
+  each `<sound tempo>` and a `time_signature` for each meter change, and one track per `<part>` with its General MIDI
+  program (`<midi-program>`), percussion on channel 10 with the `<midi-unpitched>` key. The score is played as it
+  would be: repeats, 1st and 2nd endings, D.C., D.S., To Coda and Fine are unrolled (`musicxml_midi.play_order`; after
+  a jump the repeats are not taken again and the last ending is played), so bars, tempo and meters follow the bars
+  played; if a jump has no place to go the score is exported as written and the reason is logged. Notes sound at
+  their pitch plus `<transpose>`; the `<pitch>` data of MusicXML is already the sounding pitch, so an `<octave-shift>`
+  (8va, 8vb, 15ma) does not move the notes again. Tied notes are one note and grace notes are left out. The velocity
+  follows the dynamics marks (`<dynamics>` names and `<sound dynamics>`, a percentage of 90), the accents (x1.2) and
+  marcatos (x1.35), and is 80 before the first one. What MIDI can express is played: a `<glissando>` or `<slide>` is a
+  pitch bend from its note to the one it stops on across the first note's length (the same pitch bend range of 12
+  semitones and reset as the transcription MIDI, `notes_io.bend_range_messages`), along the real curve of the glide in
+  the work's `notes.json` when the export has it (matched by interval, in time order, per part) and in a straight line
+  otherwise; each `<lyric>` syllable is a lyric meta event (FF 05, hyphen when the word goes on) on its note; each
+  `<harmony>` is a text meta event at its beat; staccato sounds half of the note, staccatissimo a quarter, tenuto the
+  whole note, and the notes under a `<slur>` last until the next note of their voice. Text is written as UTF-8. It does
+  not carry how a note is spelled (C sharp and D flat are the same key): a program that opens the MIDI plays all this
+  but does not turn it back into symbols, and Sibelius re-quantizes it when it opens it.
+- Each format adds its extension to the name, also for the files of each part and inside the zip of parts.
 
 ## Lyrics (`Transcription/lyrics/lyrics.json`)
 
@@ -1362,7 +1399,7 @@ Every step runs as `zapada-studio <command>` (or `python -m zapada <command>`); 
 | `transcribe-tracks <work-folder> [--redo]` | Notes of every separated track whose separation ended |
 | `export-video <work-folder> --output <file.mp4> [--orientation O] [--fps N] [--viewer <viewer[:part]> ...] [--layout L] [--overlay-position P] [--overlay-size S] [--no-watermark] [--split-sizes <a,b>] [--piano-sizes <a,b>] [--roll-mode M] [--lookahead S] [--source S] [--compare C] [--tablature-instrument I] [--play-along-track T] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...] [--palette P] [--high-contrast] [--format F] [--encoder E] [--workers N] [--language L] [--karaoke <name>=<value> ...]` | MP4 video of the viewers with the current mix (options in "Video export") |
 | `export-audio <work-folder> --output-dir <folder> --name <name> [--format wav\|flac\|mp3] [--mix] [--track <track> ...] [--start S] [--end S] [--fine F] [--original-audio] [--speed S] [--pitch N] [--coupled] [--gain <track>=<gain> ...] [--pan <track>=<pan> ...] [--eq <track>=<json> ...]` | Audio of the current mix and of separated tracks in 24-bit WAV, FLAC or MP3 (options in "Audio export") |
-| `export-score <work-folder> --output-dir <folder> --name <name> [--format pdf\|musicxml ...] [--track <track> ...] [--part-files] [--target <track>=<instrument> ...] [options]` | The full score of the chosen parts and/or one score per part, as PDF and/or MusicXML ("Score export") |
+| `export-score <work-folder> --output-dir <folder> --name <name> [--format pdf\|musicxml\|mxl\|midi ...] [--track <track> ...] [--part-files] [--target <track>=<instrument> ...] [options]` | The full score of the chosen parts and/or one score per part, as PDF, MusicXML 3.0, `.mxl` and/or MIDI ("Score export") |
 | `export-work <work-folder> --format midi\|package --output <file> [--no-audio] [--track <track> ...] [--part-name <track>=<name> ...]` | MIDI of every part or .zapada package of the work |
 | `render-parts <work-folder> [--part <track>]` | MIDI audio of each part with the sound of its instrument (cached in midi/renders) |
 | `install-piano-sound` | Installs the open piano (Salamander) and builds sfizz (Linux and macOS) |
