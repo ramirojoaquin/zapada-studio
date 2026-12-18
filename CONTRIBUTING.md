@@ -120,6 +120,10 @@ manifests and unpacks a synthetic `.deb`. With `--unpack-sample <installer>` it 
 the add-on installer's unpacker for its kind (`msiexec /a`, `hdiutil` and `ditto`, or the AppImage's extraction);
 the release workflow passes it on the 3 systems.
 
+Publishing is gated on the tests: the first job of the release workflow waits for the `Tests` workflow of the tagged commit
+(up to 90 minutes) and fails if it failed or never ran, and the "GitHub Release" job needs it. The builds run in
+parallel with the wait, so only the publication is held back. Tag a commit only after its `Tests` run has started on `main`.
+
 Release notes in every language: the English notes of a version are its `## [x.y.z]` section of `CHANGELOG.md`. Before
 tagging, translate that section into the 31 languages of `src/zapada/runtime/translation_languages.py` and save each one
 as `release-notes/x.y.z/<code>.md` (`es.md`, `pt_BR.md`, `zh_CN.md`...; see `release-notes/0.3.7/` for the format). Keep

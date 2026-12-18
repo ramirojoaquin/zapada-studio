@@ -34,8 +34,9 @@ SIGNAL_EXIT_OFFSET = 128
 UNEXPECTED_ERROR = "unexpected-error"
 # A disk, or the quota of a user on it, is full. The step is not broken: it can be retried after freeing space.
 DISK_FULL = "disk-full"
-# errno.EDQUOT does not exist on Windows; 122 is its value on Linux.
-DISK_FULL_ERRNOS = frozenset({errno.ENOSPC, getattr(errno, "EDQUOT", 122)})
+# The number of EDQUOT depends on the system (122 on Linux, 69 on macOS), so it is always read from errno; where it
+# does not exist, only ENOSPC counts.
+DISK_FULL_ERRNOS = frozenset(number for number in (errno.ENOSPC, getattr(errno, "EDQUOT", None)) if number is not None)
 DISK_FULL_MESSAGES = ("no space left on device", "disk quota exceeded")
 EXCEPTION_CHAIN_LIMIT = 16
 

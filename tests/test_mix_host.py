@@ -41,6 +41,17 @@ def wait_for_report(host: MixHost, timeout: float = 2.0) -> tuple:
     raise AssertionError("the mixer did not report the position")
 
 
+def wait_for_position(host: MixHost, timeout: float = 2.0) -> tuple:
+    """The next position report: on a slow runner the output may also report underflows in between, which this
+    skips."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        report = wait_for_report(host, max(deadline - time.monotonic(), 0.01))
+        if report[0] == "position":
+            return report
+    raise AssertionError("the mixer did not report a position")
+
+
 def test_orders_before_loading_are_ignored():
     assert MixHost().handle(("play", True)) is None
 
@@ -67,7 +78,7 @@ def test_playing_reports_the_heard_position_and_the_levels(host):
     started = time.monotonic()
     host.handle(("play", True))
     time.sleep(0.3)  # let it sound for a while, so the levels have something to measure
-    name, seconds, stamp, levels, master, seeks_received = wait_for_report(host)
+    name, seconds, stamp, levels, master, seeks_received = wait_for_position(host)
     assert name == "position" and seeks_received == 1
     assert seconds == pytest.approx(1.0 + (stamp - started), abs=0.15)
     assert max(levels["vocals"]) > 0.05 and levels["bass"] == (0.0, 0.0)
@@ -112,7 +123,7 @@ def test_switching_to_a_proxy_keeps_the_position(host, tmp_path, open_stretcher_
     assert host.output.media_frame() == pytest.approx(2.0 * RATE, abs=2)
     host.handle(("play", True))
     time.sleep(0.2)
-    _name, seconds, _stamp, levels, _master, _seeks = wait_for_report(host)
+    _name, seconds, _stamp, levels, _master, _seeks = wait_for_position(host)
     assert seconds > 2.0 and not any(any(pair) for pair in levels.values())
     host.handle(("proxy", None, 1.0))
     host.report(time.monotonic())
@@ -141,9 +152,9 @@ def test_a_panned_track_sounds_on_one_channel_in_the_levels(host):
     host.handle(("open",))
     host.handle(("play", True))
     time.sleep(0.3)
-    wait_for_report(host)
+    wait_for_position(host)
     time.sleep(0.2)
-    _name, _seconds, _stamp, levels, master, _seeks = wait_for_report(host)
+    _name, _seconds, _stamp, levels, master, _seeks = wait_for_position(host)
     left, right = levels["vocals"]
     assert left > 0.05 and right == pytest.approx(0.0, abs=1e-6)
     assert master[0] > 0.05 and master[1] == pytest.approx(0.0, abs=1e-6)

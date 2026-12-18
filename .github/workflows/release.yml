@@ -17,6 +17,38 @@ env:
   RELEASE_DOWNLOADS: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}
 
 jobs:
+  tests-gate:
+    # Publishing needs the Tests workflow green for this same commit. The builds do not wait for it (the release takes
+    # no longer); only the "GitHub Release" job does. Tests starts on the push of the commit, so it may still be
+    # running or not yet listed when the tag arrives: wait up to 90 minutes, and fail if it failed or never appeared.
+    name: Tests are green for this commit
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for the Tests workflow of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 180); do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow Tests --commit "$GITHUB_SHA" \
+              --json status,conclusion,url --jq '.')
+            if [ "$(echo "$runs" | jq length)" -gt 0 ]; then
+              unfinished=$(echo "$runs" | jq '[.[] | select(.status != "completed")] | length')
+              passed=$(echo "$runs" | jq '[.[] | select(.conclusion == "success")] | length')
+              if [ "$unfinished" -eq 0 ]; then
+                if [ "$passed" -gt 0 ]; then echo "Tests passed for $GITHUB_SHA"; exit 0; fi
+                echo "::error::The Tests workflow did not pass for $GITHUB_SHA: $(echo "$runs" | jq -r '.[0].url')"
+                exit 1
+              fi
+            fi
+            sleep 30
+          done
+          echo "::error::No finished Tests run for $GITHUB_SHA after 90 minutes"
+          exit 1
+
   sdist-wheels:
     # Wheels of the engine packages published only as source (diffq, sox, ncls on Windows...), so nobody needs a
     # compiler. Linux builds in the manylinux_2_34 image, the glibc floor of the PySide6 wheel.
@@ -348,7 +380,7 @@ jobs:
 
   release:
     name: GitHub Release
-    needs: [linux, linux-repo, windows, macos]
+    needs: [tests-gate, linux, linux-repo, windows, macos]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:

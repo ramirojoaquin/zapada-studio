@@ -13,6 +13,7 @@ import hashlib
 import json
 import logging
 import os
+import time
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
@@ -41,6 +42,18 @@ def paths_from_arguments(arguments: list[str]) -> list[str]:
             and Path(argument).exists()][:MAX_PATHS]
 
 
+def _wait_for_line(socket: QLocalSocket) -> bytes:
+    """The next line the running instance sent, or b"" if none came in time. The answer may already be in the buffer
+    when the wait for the write ends (on a Windows named pipe, waiting for the write reads what arrived), and then
+    waiting for `readyRead` would only time out: look at the buffer before each wait."""
+    deadline = time.monotonic() + ANSWER_TIMEOUT_MILLISECONDS / 1000
+    while not socket.canReadLine():
+        remaining = int((deadline - time.monotonic()) * 1000)
+        if remaining <= 0 or not socket.waitForReadyRead(remaining):
+            break
+    return bytes(socket.readLine().data()) if socket.canReadLine() else b""
+
+
 def send_to_running_instance(paths: list[str], name: str | None = None) -> bool:
     """Gives `paths` to the app that is already running; True only if it answered, so it will bring itself to the
     front and open them."""
@@ -49,8 +62,8 @@ def send_to_running_instance(paths: list[str], name: str | None = None) -> bool:
     if not socket.waitForConnected(CONNECT_TIMEOUT_MILLISECONDS):
         return False
     socket.write(json.dumps({"paths": paths}).encode("utf-8") + b"\n")
-    is_acknowledged = socket.waitForBytesWritten(ANSWER_TIMEOUT_MILLISECONDS) and socket.waitForReadyRead(
-        ANSWER_TIMEOUT_MILLISECONDS) and bytes(socket.readLine().data()) == ACKNOWLEDGEMENT
+    is_acknowledged = (socket.waitForBytesWritten(ANSWER_TIMEOUT_MILLISECONDS)
+                       and _wait_for_line(socket) == ACKNOWLEDGEMENT)
     socket.disconnectFromServer()
     return is_acknowledged
 

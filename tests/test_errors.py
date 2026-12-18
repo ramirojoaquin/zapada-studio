@@ -124,7 +124,8 @@ class AudioExportError(Exception):
     """Like audio-separator's: it wraps what ffmpeg printed."""
 
 
-@pytest.mark.parametrize("number", [errno.ENOSPC, 122])
+# EDQUOT is a different number on Linux (122), macOS (69) and Windows (10069): the test takes the runner's own.
+@pytest.mark.parametrize("number", [errno.ENOSPC, errno.EDQUOT])
 def test_an_os_error_of_a_full_disk_or_quota_gets_the_disk_full_code_with_its_folder(number, tmp_path):
     error = OSError(number, os.strerror(number), str(tmp_path / "work" / "mix.wav"))
     info = ErrorInfo.from_process_exception(error)

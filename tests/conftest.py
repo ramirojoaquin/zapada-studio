@@ -1,5 +1,6 @@
 """Common test configuration."""
 import faulthandler
+import logging
 import os
 import shutil
 import sys
@@ -280,6 +281,18 @@ def restore_default_language(qapp):
     yield
     if i18n.installed_language != i18n.DEFAULT_LANGUAGE or QLocale().language() != QLocale.Language.English:
         i18n.install_language(i18n.DEFAULT_LANGUAGE)
+
+
+@pytest.fixture(autouse=True)
+def restore_root_log_level():
+    """Every test starts with the default root log level (WARNING) and ends with it: importing an engine library
+    (basic-pitch and its TensorFlow raise the root logger to ERROR) would otherwise hide the warnings that `caplog`
+    reads in the tests that run after it in the same worker, which change from run to run with the xdist
+    distribution."""
+    root = logging.getLogger()
+    root.setLevel(logging.WARNING)
+    yield
+    root.setLevel(logging.WARNING)
 
 
 @pytest.fixture
