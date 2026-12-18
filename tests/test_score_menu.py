@@ -112,15 +112,17 @@ def test_viewing_the_missing_score_queues_it_and_opens_it_when_done(window, tmp_
     assert opened == [WorkPaths(root).score_dir / "piano-stem.pdf"]
 
 
-def test_exporting_musicxml_copies_the_file(window, tmp_path, monkeypatch):
+def test_exporting_musicxml_writes_it_as_version_3(window, tmp_path, monkeypatch):
     root = create_work(tmp_path, "work")
     leave_score(root)
     destination = tmp_path / "output.musicxml"
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(destination), ""))
     messages = []
     window.score_actions.message_posted.connect(lambda text, kind: messages.append(kind))
+    (WorkPaths(root).score_dir / "piano-stem.musicxml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="4.0"><part-list/></score-partwise>\n')
     window.score_actions.export(root, "work", ScoreFormat.MUSICXML)
-    assert destination.read_text() == "<score/>"
+    assert 'version="3.0"' in destination.read_text()
     assert messages == ["success"]
 
 
