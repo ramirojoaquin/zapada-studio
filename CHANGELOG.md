@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-18
+
+### Fixed
+
+- Opening Zapada Studio a second time on Windows always reads the open window's reply, so it hands over its files and closes instead of failing when the reply arrived too fast.
+
 ## [0.3.11] - 2026-12-18
 
 ### Added
