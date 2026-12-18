@@ -119,6 +119,16 @@ jobs:
       - name: Tests (without the ones that need a GPU, models or media)
         run: uv run pytest -q -rs -m "not needs_media and not realtime"
 
+      # A worker that dies with a segmentation fault prints only its Python stack (faulthandler); macOS writes the
+      # native one, with the Qt frames, to its crash reports.
+      - name: Native crash reports (macOS)
+        if: failure() && runner.os == 'macOS'
+        run: |
+          for report in ~/Library/Logs/DiagnosticReports/*.ips ~/Library/Logs/DiagnosticReports/*.crash; do
+            [ -f "$report" ] && { echo "::group::$report"; head -c 60000 "$report"; echo "::endgroup::"; }
+          done
+          true
+
   # AMD's PyTorch (ROCm, Linux and Windows) and Intel's (XPU, Windows) are not installed on the runners, which have no
   # such accelerators: the lock is checked to resolve them completely, without downloading the wheels.
   accelerator-locks:
