@@ -42,6 +42,9 @@ QT_QPA_PLATFORM=offscreen uv run pytest -q -m "not needs_media and not realtime"
 uv run ruff check .                                                 # 0 warnings
 ```
 
+Every test must pass on Linux, Windows and macOS, in parallel and in random order (pytest-randomly): the rules and the
+autouse guards are in [CONTRIBUTING.md](CONTRIBUTING.md), "Tests that pass on every runner".
+
 Tests with real media read their paths from a `.env` at the root (see `.env.example`); without them they are skipped.
 The `tests/test_*_e2e.py` tests drive the interface with real clicks (QtTest).
 

@@ -35,6 +35,7 @@ def is_ready(view, layout):
 def view(application, qtbot):
     clock = PlaybackClock()
     score_view = ScoreView(clock)
+    qtbot.addWidget(score_view)
     score_view.resize(1000, 700)
     score_view.show()
     score_view.set_layout("pages")
@@ -45,8 +46,9 @@ def view(application, qtbot):
     score_view.close()
 
 
-def test_without_sources_it_offers_to_create_the_score(application):
+def test_without_sources_it_offers_to_create_the_score(application, qtbot):
     score_view = ScoreView(PlaybackClock())
+    qtbot.addWidget(score_view)
     score_view.show()
     score_view.set_sources(None)
     assert score_view.state == "empty"

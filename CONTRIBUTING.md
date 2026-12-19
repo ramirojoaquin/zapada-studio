@@ -167,6 +167,31 @@ The tests run without a window (`QT_QPA_PLATFORM=offscreen`). New logic gets uni
 component an end-to-end test with real clicks (QtTest); the `tests/test_*_e2e.py` files show the style. The full suite
 has to pass before opening the pull request.
 
+### Tests that pass on every runner
+
+The suite runs on Linux, Windows and macOS, in parallel and in random order (pytest-randomly prints the seed at the top
+of the run; `--randomly-seed=N` repeats an order and `-p no:randomly`
+to go back to the file order). Every rule below comes from a real failure of the GitHub Actions run:
+
+- No number or platform path where the system has a name: `errno.EDQUOT` and the `os` constants, never `122`; no
+  `/proc`, `/dev` or `/tmp` literals (`tmp_path`, `tempfile`).
+- A test leaves global state as it found it: logging (root level and handlers), `os.environ`, the working directory,
+  `QSettings`, the locale and `sys.path`. Change them only through `monkeypatch` (`setenv`, `chdir`, `syspath_prepend`)
+  or `caplog.set_level`, which put them back. The autouse guard in `tests/conftest.py` fails a test that leaves the
+  root logger, the environment, the working directory, a visible top-level widget or a non-daemon thread changed.
+- Wait for a condition, never for an order or a fixed time: `qtbot.waitUntil(lambda: ...)` for a signal that may come
+  before or after another one, and for a layout or geometry that settles on a later event loop turn. No `sleep`, no
+  `qWait(100)` followed by an assertion.
+- Check the buffer before waiting: a reply may already be read when `waitForBytesWritten` or `waitForReadyRead` is
+  called (Windows named pipes), so a wait that is only made after checking `bytesAvailable()` or the flag it sets.
+- Every top-level Qt object belongs to someone: widgets go to `qtbot.addWidget`, and any other parentless `QObject`
+  (queues, timers, processes) to `qt_lifetimes.keep_alive`, which keeps it alive until the test's teardown and deletes
+  it there in order. Python destroys a parentless object when its last reference goes, and on macOS that happened
+  while events were pending (a segmentation fault in `processEvents`). A dialog with `WA_DeleteOnClose` is gone after
+  it closes: check `qt_lifetimes.is_gone(dialog)` before touching it.
+- A change to behaviour updates the tests that assert the old one: run the tests of every module the change touches
+  (`grep -rl` the function or class in `tests/`), not only the file you wrote, before opening the pull request.
+
 ## Style
 
 - Lint with [Ruff](https://docs.astral.sh/ruff/) (configuration in `pyproject.toml`): `uv run ruff check .` with no

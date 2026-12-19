@@ -229,6 +229,7 @@ dev = [
     "lxml==6.2.1",
     "pytest>=9.2.0",
     "pytest-qt==4.5.0",
+    "pytest-randomly==5.1.0",
     "pytest-xdist==3.8.0",
     "ruff>=0.15",
 ]

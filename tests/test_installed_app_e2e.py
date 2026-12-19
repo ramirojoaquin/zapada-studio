@@ -8,6 +8,7 @@ import threading
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QPushButton
+from qt_lifetimes import is_gone
 
 from zapada.app import main_window
 from zapada.app.dialogs import engine_setup_dialog
@@ -100,5 +101,5 @@ def test_an_old_engine_is_checked_in_the_window_and_never_on_the_interface_threa
     window.start_installed_app_tasks()
     dialog = window.findChildren(EngineSetupDialog)[0]
     assert dialog.message.text() == "Checking the installed AI engine..."
-    qtbot.waitUntil(lambda: not dialog.isVisible(), timeout=5000)
+    qtbot.waitUntil(lambda: is_gone(dialog) or not dialog.isVisible(), timeout=5000)
     assert asked_from and interface_thread not in asked_from and dialog.job is None

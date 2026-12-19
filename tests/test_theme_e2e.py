@@ -38,9 +38,10 @@ def end_on_dark_standard(qapp):
 
 @pytest.fixture(autouse=True)
 def follow_system(qapp):
-    """Like a fresh install: follows the system (dark without a scheme on the test platform). Restyling the
-    application costs seconds with a window open, so it only happens when the previous test left something else."""
-    if theme.theme_choice() != theme.SYSTEM:
+    """Like a fresh install: follows the system (dark without a scheme on the test platform) with its style sheet.
+    Restyling the application costs seconds with a window open, so it only happens when the previous test left
+    something else; the conftest gives the style sheet back empty after each test, so an empty one counts too."""
+    if theme.theme_choice() != theme.SYSTEM or not qapp.styleSheet():
         theme.apply_theme(theme.SYSTEM, qapp)
     if theme.active_palette() != color_palettes.STANDARD:
         theme.apply_palette(color_palettes.STANDARD)
@@ -121,6 +122,20 @@ def test_cancel_restores_the_previous_theme(qtbot, window, band_work):
     click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Cancel))
     assert not theme.is_light() and theme.theme_choice() == theme.SYSTEM
     assert window.settings.theme == theme.SYSTEM
+
+
+def test_cancel_leaves_the_style_sheet_and_the_chips_as_they_were(qtbot, window, band_work, qapp):
+    before_sheet, before = qapp.styleSheet(), snapshot(window)
+    dialog = open_settings(qtbot, window)
+    choose_theme(qtbot, dialog, theme.LIGHT)
+    assert qapp.styleSheet() != before_sheet
+    click(dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Cancel))
+    after = snapshot(window)
+    assert qapp.styleSheet() == before_sheet
+    assert after["chip"] == before["chip"] and after["transport"] == before["transport"]
+    for name in ("window", "logo", "white_key"):
+        assert after[name] == before[name]
+    assert abs(after["background"] - before["background"]) < 4
 
 
 def test_the_own_viewers_repaint_without_restarting(qapp):

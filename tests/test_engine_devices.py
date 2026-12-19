@@ -81,6 +81,7 @@ def test_the_separator_runs_on_the_zapada_device_and_not_the_one_audio_separator
     assert separate_module.build_separator(Path("unused-output")).torch_device.type == torch_type
 
 
+@pytest.mark.usefixtures("isolated_environment")
 def test_separation_without_gpu_hides_nvidia_and_amd_from_torch(monkeypatch, separate_module):
     monkeypatch.setenv(device.DEVICE_ENV, "cpu")
     monkeypatch.setattr(separate_module, "select_device", lambda _torch: "cpu")

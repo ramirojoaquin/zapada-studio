@@ -14,7 +14,8 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent, Qt
+from PySide6.QtCore import Qt
+from qt_lifetimes import keep_alive
 
 from zapada.app.i18n import install_language
 from zapada.app.tasks import jobs as jobs_module
@@ -71,22 +72,6 @@ reporter.done(stage)
 '''
 
 
-KEPT_ALIVE: list = []
-
-
-@pytest.fixture(autouse=True)
-def keep_alive():
-    """What each test creates (queues, rows, panels) lives until its teardown, in a known order. Without it Python
-    destroyed the queue and its widgets when the test function returned, before the events pytest-qt processes after
-    the test body: on the macOS runner the worker crashed there (segmentation fault in processEvents)."""
-    yield
-    for each in reversed(KEPT_ALIVE):
-        each.deleteLater()
-    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
-    QCoreApplication.processEvents()
-    KEPT_ALIVE.clear()
-
-
 def make_queue(monkeypatch, tmp_path: Path, failures: int, failing_stage: str = "separate-others",
                machine: list | None = None, code: str = GPU_OUT_OF_MEMORY) -> tuple[JobQueue, Path, list]:
     """`machine`, a one-item list the test can change, is the free memory the queue reads (plenty by default); `code`,
@@ -108,7 +93,7 @@ def make_queue(monkeypatch, tmp_path: Path, failures: int, failing_stage: str = 
                      read_machine=lambda: machine[0],
                      has_gpu=lambda: True, read_step_usage=lambda pid: (1000, 1000),
                      record_peak=lambda *arguments: recorded.append(arguments))
-    KEPT_ALIVE.append(queue)
+    keep_alive(queue)
     return queue, counter, recorded
 
 
@@ -248,7 +233,7 @@ def wait_for_waiting(qtbot, job: Job) -> None:
 def show_row(qtbot, tmp_path: Path, job: Job) -> StageRow:
     row = StageRow("separate-drums")
     qtbot.addWidget(row)
-    KEPT_ALIVE.append(row)
+    keep_alive(row)
     row.show_state(WorkPaths(tmp_path / "b"), StageState("separate-drums", StageStatus.MISSING), job, None, "", 0.0)
     return row
 
@@ -267,7 +252,7 @@ def test_the_row_says_waiting_for_memory_until_the_machine_frees_it_and_then_the
     assert row.status.text() == "Waiting for memory" and "on its own" in row.status.toolTip()
     panel = OtherWorksStrip(queue)
     qtbot.addWidget(panel)
-    KEPT_ALIVE.append(panel)
+    keep_alive(panel)
     assert panel.describe(drums).startswith("Waiting for memory: ")
     qtbot.wait(400)
     assert drums.status == JobStatus.QUEUED and counter.read_text() == "1"

@@ -147,9 +147,10 @@ def test_the_preference_is_saved_and_an_invalid_value_goes_back_to_auto(tmp_path
     assert settings.transcription_device == "auto"
 
 
-def test_the_dialog_saves_the_processor(qapp, tmp_path):
+def test_the_dialog_saves_the_processor(qapp, qtbot, tmp_path):
     settings = AppSettings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     dialog = SettingsDialog(settings)
+    qtbot.addWidget(dialog)
     dialog.show()
     assert dialog.device_choice.current() == "auto"
     assert dialog.device_choice.button("cpu").text() == "CPU only"

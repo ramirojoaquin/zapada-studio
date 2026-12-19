@@ -52,6 +52,7 @@ def test_an_unknown_command_exits_with_1_and_says_so_on_stderr(capsys):
     assert "Unknown command: missing" in capsys.readouterr().err
 
 
+@pytest.mark.usefixtures("isolated_environment")
 def test_it_dispatches_the_command_with_the_rest_of_the_arguments(monkeypatch):
     received = []
 
@@ -64,6 +65,7 @@ def test_it_dispatches_the_command_with_the_rest_of_the_arguments(monkeypatch):
     assert received == [["work", "--x"]]
 
 
+@pytest.mark.usefixtures("isolated_environment")
 def test_it_sets_the_cuda_allocator_without_overriding_the_user_one(monkeypatch):
     monkeypatch.setitem(cli.COMMANDS, "analyze", cli.Command("analyze", "x", lambda arguments: 0))
     monkeypatch.delenv(cli.CUDA_ALLOCATOR_VARIABLE, raising=False)
@@ -74,6 +76,7 @@ def test_it_sets_the_cuda_allocator_without_overriding_the_user_one(monkeypatch)
     assert os.environ[cli.CUDA_ALLOCATOR_VARIABLE] == "other"
 
 
+@pytest.mark.usefixtures("isolated_environment")
 @pytest.mark.parametrize(("command", "expected"), [("transcribe-tracks", "0"), ("transcribe-track", "0"),
                                                    ("analyze", None)])
 def test_the_note_transcription_runs_without_numpy_huge_pages(monkeypatch, command, expected):

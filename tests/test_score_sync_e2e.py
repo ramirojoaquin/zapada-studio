@@ -32,6 +32,7 @@ def application():
 
 def open_view(qtbot, sources: ScoreSources) -> ScoreView:
     view = ScoreView(PlaybackClock())
+    qtbot.addWidget(view)
     view.resize(1000, 700)
     view.show()
     view.set_layout("pages")

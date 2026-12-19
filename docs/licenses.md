@@ -383,6 +383,7 @@ Used only to run or validate the tests.
 | Component | License and source |
 | --- | --- |
 | pytest-xdist (and execnet) | MIT, not applicable, PyPI `pytest-xdist` 3.8.0 (development only: runs the suite in parallel, without entering the app), Suitable |
+| pytest-randomly | MIT, PyPI `pytest-randomly` 5.1.0 (development only: runs the tests in random order with the seed printed, without entering the app), Suitable |
 | pytest, pytest-qt | MIT, `METADATA` of `pytest-qt` 4.5.0 |
 | lxml | BSD-3-Clause, PyPI `lxml` 6.2.1 (development only: validates the exported MusicXML against the MusicXML 4.0 schema in the tests), Suitable |
 | Ruff | MIT, `METADATA` of `ruff` 0.17.6 |

@@ -187,6 +187,122 @@ def pytest_runtest_teardown(item: pytest.Item, nextitem: pytest.Item | None):
     return result
 
 
+@pytest.fixture(autouse=True)
+def release_kept_objects():
+    """Deletes, in reverse order, the Qt objects a test registered with `qt_lifetimes.keep_alive` (see that module)."""
+    yield
+    if "PySide6.QtWidgets" in sys.modules:
+        from qt_lifetimes import release_kept_objects as release
+
+        release()
+
+
+@pytest.fixture
+def isolated_environment(monkeypatch):
+    """A copy of `os.environ` for the test: code under test that sets variables (the CLI sets the CUDA allocator, the
+    separation hides the GPUs from torch) changes the copy and not the process, where the next test would read them."""
+    environment = os.environ.copy()
+    monkeypatch.setattr(os, "environ", environment)
+    return environment
+
+
+def read_top_level_modules() -> set[str]:
+    return {name.partition(".")[0] for name in sys.modules}
+
+
+def describe_changes(label: str, before: dict, after: dict) -> list[str]:
+    """One line per key of `before` and `after` that differs: what a test left changed."""
+    return [f"{label} {key!r}: {before.get(key)!r} -> {after.get(key)!r}"
+            for key in sorted(before.keys() | after.keys(), key=str) if before.get(key) != after.get(key)]
+
+
+def read_environment() -> dict[str, str]:
+    """`os.environ` without what pytest sets for each phase and what the main window publishes by design on every start
+    (`AppSettings.publish_grouping`, for the readers of the track tree); those are put back by the guard without
+    counting as a violation."""
+    from zapada.separation.grouping import SPLIT_MODE_ENV, SPLIT_THRESHOLD_ENV
+
+    ignored = {"PYTEST_CURRENT_TEST", SPLIT_MODE_ENV, SPLIT_THRESHOLD_ENV}
+    return {name: value for name, value in os.environ.items() if name not in ignored}
+
+
+def read_logging_state() -> dict:
+    """The root logger's level and handlers; pytest's own capture handlers change with each phase and are left out."""
+    root = logging.getLogger()
+    own = {"LogCaptureHandler", "_LiveLoggingNullHandler", "_FileHandler", "_LiveLoggingStreamHandler"}
+    handlers = [type(handler).__name__ + f"@{id(handler):x}" for handler in root.handlers
+                if type(handler).__name__ not in own]
+    return {"level": root.level, "handlers": handlers}
+
+
+@pytest.fixture(autouse=True)
+def guard_global_state():
+    """Fails a test that leaves global state changed for the ones that follow (random order, parallel workers): the
+    root logger (level and handlers), `os.environ` (change it with monkeypatch.setenv), the working directory
+    (monkeypatch.chdir), a visible top-level widget (give it to qtbot.addWidget) and a thread that is not a daemon.
+    The state is put back first, so a violation fails only the test that caused it. Being autouse and instantiated
+    before the fixtures a test asks for, it is torn down after them, monkeypatch and qtbot included."""
+    import threading
+
+    logging_before = read_logging_state()
+    environment_before = dict(os.environ)
+    checked_before = read_environment()
+    modules_before = read_top_level_modules()
+    directory_before = os.getcwd()
+    threads_before = set(threading.enumerate())
+    yield
+    problems: list[str] = []
+    logging_after = read_logging_state()
+    if logging_after != logging_before:
+        root = logging.getLogger()
+        problems += describe_changes("root logger", logging_before, logging_after)
+        root.setLevel(logging_before["level"])
+    checked_after = read_environment()
+    if read_top_level_modules() - modules_before - {"zapada"}:
+        # The first import of a library in the process sets its own variables (OpenMP, the torch cache folder, the
+        # library path of OpenCV): once per process and not a test's doing. Only additions are let through.
+        checked_after = {name: value for name, value in checked_after.items() if name in checked_before}
+    if checked_after != checked_before:
+        problems += describe_changes("os.environ", checked_before, checked_after)
+    if dict(os.environ) != environment_before:
+        os.environ.clear()
+        os.environ.update(environment_before)
+    if os.getcwd() != directory_before:
+        problems.append(f"working directory: {directory_before} -> {os.getcwd()}")
+        os.chdir(directory_before)
+    if "PySide6.QtWidgets" in sys.modules:
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QAbstractButton, QApplication, QComboBox, QLabel, QWidget
+
+        # A button, label, combo or plain container without a parent is a control of a viewer bar that the test did not
+        # put in a bar (the score view builds its Sync chip, caption and header controls for the bar to host); a
+        # window, dialog or viewer is not. A widget the
+        # offscreen export draws with WA_DontShowOnScreen never reaches a screen either.
+        def is_bar_control(widget) -> bool:
+            return isinstance(widget, QAbstractButton | QLabel | QComboBox) or type(widget) is QWidget
+
+        visible = [widget for widget in QApplication.topLevelWidgets()
+                   if widget.isVisible() and not is_bar_control(widget)
+                   and not widget.testAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)]
+        for widget in QApplication.topLevelWidgets():
+            if widget.isVisible() and is_bar_control(widget):
+                widget.hide()
+        for widget in visible:
+            problems.append(f"a top-level widget is still visible: {type(widget).__name__} "
+                            f"{widget.objectName()!r} (hand it to qtbot.addWidget)")
+            widget.hide()
+    # The work loader's process pool keeps its management thread for the whole module (`process_pool` ends it).
+    left = [thread for thread in threading.enumerate()
+            if thread not in threads_before and not thread.daemon and type(thread).__name__ != "_ExecutorManagerThread"]
+    for thread in left:
+        thread.join(timeout=2)
+    left = [thread.name for thread in left if thread.is_alive()]
+    if left:
+        problems.append("non-daemon threads still running: " + ", ".join(left))
+    if problems:
+        pytest.fail("The test left global state changed:\n  " + "\n  ".join(problems), pytrace=False)
+
+
 class CountingStretchLibrary:
     """The native stretch library seen through a counter of the instances created and not yet destroyed."""
 
@@ -257,6 +373,17 @@ def restore_upcoming_notes():
 def restore_application_style_sheet(qapp):
     """Every test gives back the style sheet of the shared QApplication: a theme applied by one test would otherwise
     change the size of every widget measured later in the same worker, and the result would depend on test order."""
+    previous = qapp.styleSheet()
+    yield
+    if qapp.styleSheet() != previous:
+        qapp.setStyleSheet(previous)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def restore_module_style_sheet(qapp):
+    """The same for what a module's own fixtures leave when they end (a theme module restores the dark theme, which
+    sets the style sheet again): the next module in the worker would start with wider controls, and the part chips of
+    a bar would not fit."""
     previous = qapp.styleSheet()
     yield
     if qapp.styleSheet() != previous:
